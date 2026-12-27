@@ -532,7 +532,57 @@
       "tabs": {
         "label": "Import from",
         "file": "File",
-        "api": "API"
+        "api": "API",
+        "numbers": "Numbering"
+      },
+      "numbering": {
+        "heading": "Number the labels",
+        "intro": "Tapeory counts and fills the label's fields: no file needed.",
+        "variables": "Variables",
+        "variable": "Variable {{name}}",
+        "name": "Name",
+        "kind": "Counts",
+        "kindNumber": "Numbers",
+        "kindList": "A list",
+        "from": "From",
+        "to": "To",
+        "step": "Step",
+        "values": "Values (separated by commas, or one per line)",
+        "add": "Add a variable",
+        "remove": "Remove the variable {{name}}",
+        "combine": "Several variables",
+        "nested": "Every combination (the last changes fastest)",
+        "parallel": "Side by side",
+        "fields": "What to print in each field",
+        "fieldsHint": "Text with variables in braces, such as Port {n:02}. An empty field prints its default.",
+        "help": "What can be written in braces",
+        "examples": {
+          "0": "the number as it is",
+          "1": "with two digits: 01, 02, …",
+          "2": "as a letter: A, B, …",
+          "3": "100 more than n",
+          "4": "24 per group: the group (rack 1, 2, …)",
+          "5": "24 per group: the place in the group (1 to 24)"
+        },
+        "count_one": "{{count}} label",
+        "count_other": "{{count}} labels",
+        "missing": "Still needed: a text for {{fields}}.",
+        "saveHint": "Keeps the numbering and the print settings, to load them with one click next time.",
+        "errors": {
+          "variableName": "“{{name}}” can't be a variable's name: use letters and digits, starting with a letter.",
+          "variableTwice": "Two variables are called {{name}}.",
+          "variableNumbers": "{{name}} needs a start, an end and a step above 0.",
+          "variableEmpty": "The list {{name}} is empty.",
+          "lengthsDiffer": "Side by side, every variable needs the same number of values ({{counts}}).",
+          "tooMany": "That makes {{total}} labels; at most {{max}} can be printed at once.",
+          "unclosed": "A closing brace } is missing: {{text}}",
+          "syntax": "This can't be worked out: {{text}}",
+          "unknown": "There is no variable called {{name}}.",
+          "notANumber": "“{{text}}” is not a number, so it can't be calculated with.",
+          "divisionByZero": "Division by zero: {{text}}",
+          "format": "Unknown format “{{format}}”. Use for example 02, .1, A or X.",
+          "letters": "Only whole numbers from 1 can be letters, not {{value}}."
+        }
       }
     },
     "mode": {
@@ -540,7 +590,7 @@
       "single": "Single label",
       "singleHint": "Type the values for one label",
       "bulk": "Bulk print",
-      "bulkHint": "One label per row of a file or an API",
+      "bulkHint": "Numbered labels, or one per row of a file or an API",
       "bulkNeedsFields": "Bulk printing needs a template with fields."
     }
   },

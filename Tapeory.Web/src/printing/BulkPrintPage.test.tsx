@@ -514,4 +514,100 @@ describe("BulkPrintPage", () => {
     expect(screen.queryByText("Separator")).not.toBeInTheDocument();
     expect(screen.getAllByRole("option", { name: "title (column A)" }).length).toBeGreaterThan(0);
   });
+
+  describe("numbering", () => {
+    async function openNumbering() {
+      await screen.findByText("Bulk print: Shelf label");
+      fireEvent.click(screen.getByRole("tab", { name: "Numbering" }));
+    }
+
+    const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+    beforeEach(() => localStorage.clear());
+
+    it("prints labels with several numbered fields, without a file", async () => {
+      stubFetch();
+      renderPage();
+      await openNumbering();
+
+      type("To", "3");
+      type("Name *", "Port {n:02}");
+      expect(screen.getByRole("button", { name: "Check the labels" })).toBeDisabled();
+      expect(screen.getByText("Still needed: a text for Article.")).toBeInTheDocument();
+      type("Article *", "10.0.0.{n+10}");
+      expect(screen.getByRole("status")).toHaveTextContent("3 labels");
+      expect(screen.getByRole("cell", { name: "10.0.0.13" })).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Check the labels" }));
+      await screen.findByText(/3 labels will be printed/);
+      // There are no columns to match, so that step isn't shown.
+      expect(screen.queryByText("Columns")).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Continue to printing" }));
+      fireEvent.click(screen.getByRole("button", { name: "Print 3 labels" }));
+
+      await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/print-jobs/77"));
+      expect(printJobBody().items).toEqual([
+        { fieldValues: { name: "Port 01", sku: "10.0.0.11" }, quantity: 1 },
+        { fieldValues: { name: "Port 02", sku: "10.0.0.12" }, quantity: 1 },
+        { fieldValues: { name: "Port 03", sku: "10.0.0.13" }, quantity: 1 },
+      ]);
+    });
+
+    it("combines variables, and goes back to the form with everything still there", async () => {
+      stubFetch();
+      renderPage();
+      await openNumbering();
+
+      type("To", "2");
+      fireEvent.click(screen.getByRole("button", { name: "Add a variable" }));
+      const second = screen.getByRole("group", { name: "Variable m" });
+      fireEvent.change(within(second).getByLabelText("Counts"), { target: { value: "list" } });
+      fireEvent.change(within(second).getByLabelText(/^Values/), { target: { value: "L, R" } });
+      type("Name *", "{n}{m}");
+      type("Article *", "x");
+
+      expect(screen.getByRole("status")).toHaveTextContent("4 labels");
+      fireEvent.click(screen.getByRole("button", { name: "Check the labels" }));
+      await screen.findByText(/4 labels will be printed/);
+      fireEvent.click(screen.getByRole("button", { name: "Back" }));
+      expect(screen.getByLabelText("Name *")).toHaveValue("{n}{m}");
+
+      fireEvent.change(screen.getByLabelText("Several variables"), { target: { value: "parallel" } });
+      expect(screen.getByRole("status")).toHaveTextContent("2 labels");
+    });
+
+    it("says what is wrong with a text", async () => {
+      stubFetch();
+      renderPage();
+      await openNumbering();
+
+      type("Name *", "Port {x}");
+      expect(screen.getByRole("alert")).toHaveTextContent("There is no variable called x.");
+      expect(screen.getByRole("button", { name: "Check the labels" })).toBeDisabled();
+    });
+
+    it("is saved as a profile that makes the labels again with one click", async () => {
+      savedProfiles.length = 0;
+      stubFetch();
+      const { unmount } = renderPage();
+      await openNumbering();
+      type("To", "2");
+      type("Name *", "Port {n}");
+      type("Article *", "x");
+      fireEvent.click(screen.getByRole("button", { name: "Check the labels" }));
+      await screen.findByText(/2 labels will be printed/);
+      type("Save as profile", "Ports");
+      fireEvent.click(screen.getByRole("button", { name: "Save profile" }));
+      await screen.findByText("Profile “Ports” saved.");
+      expect(savedProfiles[0].settings).toMatchObject({ fileName: null, columns: [], numbering: { patterns: { name: "Port {n}", sku: "x" } } });
+      unmount();
+
+      localStorage.clear();
+      renderPage();
+      await openNumbering();
+      fireEvent.click(await screen.findByRole("button", { name: /Ports/, description: "Load “Ports”" }));
+      await screen.findByText(/2 labels will be printed/);
+      expect(screen.getByRole("cell", { name: "Port 2" })).toBeInTheDocument();
+    });
+  });
 });
