@@ -514,4 +514,33 @@ describe("BulkPrintPage", () => {
     expect(screen.queryByText("Separator")).not.toBeInTheDocument();
     expect(screen.getAllByRole("option", { name: "title (column A)" }).length).toBeGreaterThan(0);
   });
+
+  it("prints the ticked rows as one strip, with a row's copies side by side", async () => {
+    stubFetch();
+    parsePrintData.mockResolvedValue(
+      parsed({
+        rows: [["name", "sku", "qty"], ["Box", "A-1", "2"], ["Bag", "A-2", ""], ["Tin", "A-3", ""]],
+        fields: { name: 0, sku: 1 },
+        quantityColumn: 2,
+      }),
+    );
+    renderPage();
+    await chooseFile();
+    await screen.findByText(/4 labels will be printed/);
+    fireEvent.click(screen.getByLabelText("Print row 3"));
+
+    fireEvent.click(screen.getByLabelText("One strip with a fixed spacing"));
+    fireEvent.change(screen.getByLabelText("Spacing, left edge to left edge (mm)"), { target: { value: "55" } });
+    fireEvent.change(screen.getByLabelText("Number of strips"), { target: { value: "2" } });
+    expect(screen.getByRole("status")).toHaveTextContent("6 labels will be printed · about 320 mm of 9 mm tape");
+
+    fireEvent.click(screen.getByRole("button", { name: "Continue to printing" }));
+    fireEvent.click(screen.getByRole("button", { name: "Print 6 labels" }));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/print-jobs/77"));
+
+    const box = { name: "Box", sku: "A-1" };
+    expect(printJobBody().items).toEqual([
+      { fieldValues: {}, quantity: 2, strip: { pitchMm: 55, startMm: 0, endMm: 0, rows: [box, box, { name: "Bag", sku: "A-2" }] } },
+    ]);
+  });
 });

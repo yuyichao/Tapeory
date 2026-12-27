@@ -121,6 +121,7 @@ describe("bulk print helpers", () => {
       quality: "High",
       cutMode: "HalfCut",
       copies: 1,
+      strip: null,
     });
   });
 

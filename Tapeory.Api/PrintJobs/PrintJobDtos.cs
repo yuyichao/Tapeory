@@ -1,6 +1,8 @@
 namespace Tapeory.Api.PrintJobs;
 
-public sealed record PrintJobItemRequest(Dictionary<string, string>? FieldValues, int Quantity);
+/// <param name="Strip">Prints several labels as one long one, instead of <paramref name="FieldValues"/>;
+/// Quantity is then the number of strips.</param>
+public sealed record PrintJobItemRequest(Dictionary<string, string>? FieldValues, int Quantity, LabelStrip? Strip = null);
 
 /// <summary>PrinterId selects a configured Printer (its name is snapshotted onto the job).
 /// PrinterName is used as-is only when PrinterId is omitted — e.g. no printers are configured
@@ -24,7 +26,9 @@ public sealed record PrintJobItemResponse(
     int Quantity,
     string Status,
     string? ErrorMessage,
-    string? PreviewUrl);
+    string? PreviewUrl,
+    // Set when the item is one long label with several on it; FieldValues is then empty.
+    LabelStrip? Strip = null);
 
 public sealed record PrintJobResponse(
     int Id,

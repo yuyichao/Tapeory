@@ -1,5 +1,6 @@
 import type { BulkPrintProfileSettings } from "../api/bulkPrintProfiles";
 import type { PrintData } from "../api/printData";
+import type { StripLayout } from "./strip";
 
 /** Which column fills which field; null = no column (the field's default is printed). */
 export type ColumnMapping = Record<string, number | null>;
@@ -164,6 +165,7 @@ export function profileSettings(
   quantityColumn: number | null,
   print: { printerId: number | null; printerName: string | null; quality?: string; cutMode?: string },
   copies = 1,
+  strip: StripLayout | null = null,
 ): BulkPrintProfileSettings {
   const header = hasHeader ? data.rows[0] : null;
 
@@ -183,6 +185,7 @@ export function profileSettings(
     quality: print.quality ?? null,
     cutMode: print.cutMode ?? null,
     copies,
+    strip,
   };
 }
 

@@ -8,6 +8,15 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Added
+- Web app: **One strip with a fixed spacing** on both print pages puts all labels on one long
+  label, exactly as far apart as set, for example the legend of a front panel. Separate labels
+  can't do that, because the printer adds a margin to each. The spacing is measured from the left
+  edge of one label to that of the next, with optional space at both ends; a strip can be up to
+  1,000 mm long. It works for repeated single labels and for the rows of a bulk print, with a
+  preview of the whole strip, and is saved in bulk print profiles. The API takes it as `strip` in
+  a print job's items and in the template preview.
+
 ## [0.7.2] - 2026-12-28
 
 ### Changed

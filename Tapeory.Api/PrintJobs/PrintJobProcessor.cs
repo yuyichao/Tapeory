@@ -161,16 +161,18 @@ public sealed class PrintJobProcessor(
                         try
                         {
                             var submitted = JsonSerializer.Deserialize<Dictionary<string, string>>(item.FieldValuesJson) ?? [];
-                            var resolvedValues = FieldValueValidator.ResolveValues(version.Fields, submitted);
+                            var strip = LabelStrip.From(submitted);
+                            var resolvedValues = strip is null ? FieldValueValidator.ResolveValues(version.Fields, submitted) : [];
+                            var label = strip?.Compose(document, version.Fields) ?? document;
 
-                            if (BarcodeValidation.Validate(document, resolvedValues) is [_, ..] barcodeErrors)
+                            if ((strip?.ValueErrors(version.Fields, document) ?? BarcodeValidation.Validate(document, resolvedValues)) is [_, ..] barcodeErrors)
                             {
                                 anyItemFailed = true;
                                 item.Status = PrintJobStatus.Failed;
                                 item.ErrorMessage = string.Join(" ", barcodeErrors);
                                 continue;
                             }
-                            var pngBytes = renderer.RenderPng(document, resolvedValues, imageResolver.AsDelegate());
+                            var pngBytes = renderer.RenderPng(label, resolvedValues, imageResolver.AsDelegate());
 
                             await using var pngStream = new MemoryStream(pngBytes);
                             var stored = await fileStorage.SaveAsync(
@@ -196,12 +198,12 @@ public sealed class PrintJobProcessor(
                                 continue;
                             }
 
-                            var (label, labelMedia) = BrotherLabelRaster.Render(
-                                renderer, document, resolvedValues, imageResolver.AsDelegate(),
+                            var (bitmap, labelMedia) = BrotherLabelRaster.Render(
+                                renderer, label, resolvedValues, imageResolver.AsDelegate(),
                                 BrotherCatalog.Find(job.Printer!.Model), resolution!);
-                            bitmaps.Add(label);
+                            bitmaps.Add(bitmap);
                             media = labelMedia;
-                            labels.AddRange(Enumerable.Repeat(label, item.Quantity));
+                            labels.AddRange(Enumerable.Repeat(bitmap, item.Quantity));
                             batch.Add(item);
                         }
                         catch (Exception ex)

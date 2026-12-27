@@ -1,3 +1,5 @@
+import type { StripLayout } from "../printing/strip";
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
 
 export interface BulkPrintProfileColumn {
@@ -29,6 +31,8 @@ export interface BulkPrintProfileSettings {
   url?: string | null;
   urlHeaderName?: string | null;
   urlHeaderValue?: string | null;
+  /** Set when the labels are printed as one strip. */
+  strip?: StripLayout | null;
 }
 
 export interface BulkPrintProfile {

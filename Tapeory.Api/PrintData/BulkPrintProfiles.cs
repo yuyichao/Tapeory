@@ -18,6 +18,7 @@ public sealed record BulkPrintProfileColumn(string Field, int Column, string? He
 /// <param name="Url">The web address the data comes from, instead of a file; with an optional
 /// request header (<paramref name="UrlHeaderName"/>, <paramref name="UrlHeaderValue"/>).</param>
 /// <param name="Copies">How many times each label is printed (on top of a copies column).</param>
+/// <param name="Strip">Set when the labels are printed as one strip.</param>
 public sealed record BulkPrintProfileSettings(
     string? FileName,
     string? FilePath,
@@ -34,7 +35,11 @@ public sealed record BulkPrintProfileSettings(
     int? Copies = null,
     string? Url = null,
     string? UrlHeaderName = null,
-    string? UrlHeaderValue = null);
+    string? UrlHeaderValue = null,
+    BulkPrintStrip? Strip = null);
+
+/// <summary>Prints the labels as one long one, a fixed distance apart (see LabelStrip).</summary>
+public sealed record BulkPrintStrip(decimal PitchMm, decimal StartMm, decimal EndMm);
 
 /// <param name="Replace">Overwrite a profile that already has this name; without it, saving under
 /// a taken name is refused, so the caller can ask first.</param>

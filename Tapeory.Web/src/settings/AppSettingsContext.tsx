@@ -160,6 +160,8 @@ export function useUnits() {
       fromDisplay: (value: number) => fromDisplayValue(value, unit),
       number: (mm: number) => formatLengthNumber(mm, unit, locale),
       dimension: (mm: number) => formatDimension(mm, unit, locale),
+      /** With all the digits an input shows, where a rounded length would mislead. */
+      exact: (mm: number) => `${toDisplayValue(mm, unit).toLocaleString(locale, { maximumFractionDigits: 3 })} ${unitSymbol(unit)}`,
       size: (widthMm: number, heightMm: number) => formatSize(widthMm, heightMm, unit, locale),
       totalLength: (mm: number) => formatTotalLength(mm, unit, locale),
       totalArea: (mm2: number) => formatTotalArea(mm2, unit, locale),

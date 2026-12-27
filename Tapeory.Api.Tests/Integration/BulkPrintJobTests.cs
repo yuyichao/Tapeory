@@ -240,4 +240,61 @@ public sealed class BulkPrintJobTests(TapeoryWebApplicationFactory factory)
         Assert.All(job.Items, item => Assert.Equal("Completed", item.Status));
         Assert.All(job.Items, item => Assert.NotNull(item.PreviewUrl));
     }
+
+    [Fact]
+    public async Task AStrip_IsPrintedAsOneLongLabel_AndCountsAllItsLabels()
+    {
+        var printer = await CreateUsbPrinterAsync();
+        var template = await CreateTemplateAsync();
+        var strip = new LabelStrip(45m, 5m, 5m, [new() { ["name"] = "One" }, new() { ["name"] = "Two" }, new() { ["name"] = "Three" }]);
+        var before = await _client.GetFromJsonAsync<Stats.DashboardStatsResponse>("/api/stats", JsonOptions);
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/print-jobs",
+            new CreatePrintJobRequest(template.Id, printer.Id, null, [new PrintJobItemRequest(null, 2, strip)]),
+            JsonOptions);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var job = await WaitUntilFinishedAsync((await response.Content.ReadFromJsonAsync<PrintJobResponse>(JsonOptions))!.Id);
+
+        Assert.Equal("Completed", job.Status);
+        var item = Assert.Single(job.Items);
+        Assert.Empty(item.FieldValues);
+        Assert.Equal(["One", "Two", "Three"], item.Strip!.Rows!.Select(row => row["name"]));
+
+        using (var preview = SkiaSharp.SKBitmap.Decode(await _client.GetByteArrayAsync(item.PreviewUrl)))
+        {
+            Assert.Equal((int)Math.Ceiling(140 * 300 / 25.4), preview.Width);
+        }
+
+        // Also once the job is deleted, when its texts are gone.
+        Assert.Equal(HttpStatusCode.NoContent, (await _client.DeleteAsync($"/api/print-jobs/{job.Id}")).StatusCode);
+        var after = await _client.GetFromJsonAsync<Stats.DashboardStatsResponse>("/api/stats", JsonOptions);
+        Assert.Equal((6, 280m), (after!.LabelsPrinted - before!.LabelsPrinted, after.TotalPrintedLengthMm - before.TotalPrintedLengthMm));
+
+        using var scope = factory.Services.CreateScope();
+        var stored = await scope.ServiceProvider.GetRequiredService<AppDbContext>().PrintJobItems.FindAsync(item.Id);
+        Assert.DoesNotContain("Three", stored!.FieldValuesJson);
+    }
+
+    [Fact]
+    public async Task AStrip_IsRefused_WhenItIsTooLongOrALabelHasNoValue()
+    {
+        var template = await CreateTemplateAsync();
+
+        async Task<string> RefusedAsync(LabelStrip strip)
+        {
+            var response = await _client.PostAsJsonAsync(
+                "/api/print-jobs", new CreatePrintJobRequest(template.Id, null, null, [new PrintJobItemRequest(null, 1, strip)]), JsonOptions);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            return await response.Content.ReadAsStringAsync();
+        }
+
+        var row = new Dictionary<string, string> { ["name"] = "x" };
+        Assert.Contains("at most 1000 mm", await RefusedAsync(new LabelStrip(500m, 0m, 0m, [row, row, row])));
+        Assert.Contains("Label 2: A value is required", await RefusedAsync(new LabelStrip(50m, 0m, 0m, [row, []])));
+
+        var preview = await _client.PostAsJsonAsync(
+            $"/api/templates/{template.Id}/preview", new PreviewRequest(null, "png", new LabelStrip(500m, 0m, 0m, [row, row, row])), JsonOptions);
+        Assert.Equal(HttpStatusCode.BadRequest, preview.StatusCode);
+    }
 }

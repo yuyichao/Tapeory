@@ -542,6 +542,23 @@
       "bulk": "Seriendruck",
       "bulkHint": "Ein Etikett je Zeile einer Datei oder API",
       "bulkNeedsFields": "Der Seriendruck braucht eine Vorlage mit Feldern."
+    },
+    "strip": {
+      "label": "Anordnung",
+      "switch": "Ein Streifen mit festem Abstand",
+      "hint": "Alle Etiketten auf einem langen Etikett, zum Beispiel für eine Frontplatte.",
+      "pitchMm": "Abstand von linker zu linker Kante ({{unit}})",
+      "startMm": "Vor dem ersten ({{unit}})",
+      "endMm": "Nach dem letzten ({{unit}})",
+      "length": "Der Streifen ist {{length}} lang.",
+      "overlap": "Der Abstand ist kleiner als das Etikett ({{width}}), die Etiketten überlappen sich also.",
+      "pitch": "Der Abstand muss größer als 0 sein.",
+      "tooLong": "Der Streifen wäre {{length}} lang; der Drucker kann höchstens {{max}} drucken. Drucke weniger Etiketten auf einmal.",
+      "tooMany": "Ein Streifen kann höchstens {{max}} Etiketten haben.",
+      "previewAlt": "Vorschau des Streifens",
+      "onStrip_one": "Streifen mit {{count}} Etikett, Abstand {{pitch}}",
+      "onStrip_other": "Streifen mit {{count}} Etiketten, Abstand {{pitch}}",
+      "copies": "Anzahl der Streifen"
     }
   },
   "printers": {

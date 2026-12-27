@@ -48,3 +48,9 @@ public sealed record RenderableBarcode(
     public string ValueFor(IReadOnlyDictionary<string, string> fieldValues) =>
         FieldName.Length > 0 && fieldValues.TryGetValue(FieldName, out var value) && value.Length > 0 ? value : Data;
 }
+
+/// <summary>A whole label drawn at <paramref name="X"/> on a longer one, with its own field values,
+/// and cut off at its edges as if it were printed alone.</summary>
+public sealed record RenderableLabel(
+    decimal X, decimal Width, decimal Height, List<RenderableObject> Objects, IReadOnlyDictionary<string, string> FieldValues)
+    : RenderableObject(X, 0, 0, false, false);

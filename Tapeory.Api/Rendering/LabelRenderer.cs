@@ -59,7 +59,7 @@ public sealed class LabelRenderer
         {
             canvas.Clear(SKColors.White);
             canvas.Scale(pxPerMmX, pxPerMmY);
-            DrawObjects(canvas, document, fieldValues, resolveImage, snapToPixels: true);
+            DrawObjects(canvas, document.Objects, fieldValues, resolveImage, snapToPixels: true);
         }
 
         return bitmap;
@@ -78,7 +78,7 @@ public sealed class LabelRenderer
         {
             using var canvas = pdfDocument.BeginPage(widthPt, heightPt);
             canvas.Scale(PtPerMm);
-            DrawObjects(canvas, document, fieldValues, resolveImage, snapToPixels: false);
+            DrawObjects(canvas, document.Objects, fieldValues, resolveImage, snapToPixels: false);
             pdfDocument.EndPage();
             pdfDocument.Close();
         }
@@ -154,12 +154,12 @@ public sealed class LabelRenderer
 
     private void DrawObjects(
         SKCanvas canvas,
-        RenderableDocument document,
+        List<RenderableObject> objects,
         IReadOnlyDictionary<string, string> fieldValues,
         ImageResolver resolveImage,
         bool snapToPixels)
     {
-        foreach (var obj in document.Objects)
+        foreach (var obj in objects)
         {
             if (obj.Hidden)
             {
@@ -203,6 +203,20 @@ public sealed class LabelRenderer
 
                 case RenderableBarcode barcode:
                     DrawBarcode(canvas, barcode, barcode.ValueFor(fieldValues), snapToPixels);
+                    break;
+
+                case RenderableLabel label:
+                    if (snapToPixels)
+                    {
+                        // Starting between two pixels, equal labels would come out differently:
+                        // a thin line or barcode bar shows on one and is lost on the next.
+                        var matrix = canvas.TotalMatrix;
+                        matrix.TransX = MathF.Round(matrix.TransX);
+                        canvas.SetMatrix(matrix);
+                    }
+
+                    canvas.ClipRect(SKRect.Create((float)label.Width, (float)label.Height));
+                    DrawObjects(canvas, label.Objects, label.FieldValues, resolveImage, snapToPixels);
                     break;
             }
 

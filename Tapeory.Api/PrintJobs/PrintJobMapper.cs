@@ -5,13 +5,20 @@ namespace Tapeory.Api.PrintJobs;
 
 public static class PrintJobMapper
 {
-    public static PrintJobItemResponse ToItemResponse(PrintJobItem item) => new(
-        item.Id,
-        DeserializeFieldValues(item.FieldValuesJson),
-        item.Quantity,
-        item.Status.ToString(),
-        item.ErrorMessage,
-        item.RenderedImageFileId is null ? null : $"/api/print-jobs/items/{item.Id}/preview");
+    public static PrintJobItemResponse ToItemResponse(PrintJobItem item)
+    {
+        var fieldValues = DeserializeFieldValues(item.FieldValuesJson);
+        var strip = LabelStrip.From(fieldValues);
+
+        return new PrintJobItemResponse(
+            item.Id,
+            strip is null ? fieldValues : [],
+            item.Quantity,
+            item.Status.ToString(),
+            item.ErrorMessage,
+            item.RenderedImageFileId is null ? null : $"/api/print-jobs/items/{item.Id}/preview",
+            strip);
+    }
 
     public static PrintJobResponse ToResponse(PrintJob job)
     {

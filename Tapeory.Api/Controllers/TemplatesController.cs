@@ -349,6 +349,16 @@ public sealed class TemplatesController(
             HeightMm = template.CurrentVersion.HeightMm
         };
 
+        if (request?.Strip is { } strip)
+        {
+            if (strip.Problem(document.WidthMm) is { } problem)
+            {
+                return Problem(problem, statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            document = strip.Compose(document, template.CurrentVersion.Fields);
+        }
+
         if (string.Equals(request?.Format, "pdf", StringComparison.OrdinalIgnoreCase))
         {
             var pdfBytes = labelRenderer.RenderPdf(document, resolvedValues, imageResolver.AsDelegate());
