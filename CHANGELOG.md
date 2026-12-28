@@ -27,6 +27,10 @@ versions may include breaking changes.
   a numbering, and make new ones, which they can change later in the same browser. The print history
   shows their jobs as "Guest". The history itself, printers, settings and everything else still need
   an account.
+- Web app: **Find printers on the network** in the printer form lists the label printers that answer
+  on the server's local network. Choosing one fills in its model, address, port and name, and
+  printers already added are marked. In a Docker container it needs the host's network. The API has
+  it as `GET /api/printers/network`.
 
 ### Changed
 - Once accounts exist, `/api/health` tells the server's storage folder only to signed-in accounts.
