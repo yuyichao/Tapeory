@@ -93,6 +93,17 @@ export function getMediaPreset(id: string | undefined | null): MediaPreset | und
   return id ? MEDIA_PRESETS.find((preset) => preset.id === id) : undefined;
 }
 
+/**
+ * The medium for what a printer reports as loaded. It only tells the width, so a QL printer gets
+ * the continuous roll of that width. Undefined for a width that isn't one of Brother's.
+ */
+export function presetForLoadedTape(tapeMm: number, rolls: boolean): MediaPreset | undefined {
+  const groups: MediaGroup[] = rolls ? ["dkContinuous"] : ["tze", "hse"];
+  return groups
+    .map((group) => MEDIA_PRESETS.find((preset) => preset.group === group && same(preset.heightMm, tapeMm)))
+    .find((preset) => preset !== undefined);
+}
+
 function matches(preset: MediaPreset, widthMm: number, heightMm: number): boolean {
   return same(preset.heightMm, heightMm) && (preset.widthMm === undefined || same(preset.widthMm, widthMm));
 }

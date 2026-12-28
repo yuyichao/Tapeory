@@ -84,7 +84,12 @@ export interface PrinterStatusResponse {
 }
 
 /** Brother TZe tape widths, in mm. */
-export const TAPE_WIDTHS_MM = [3.5, 6, 9, 12, 18, 24];
+export const TAPE_WIDTHS_MM = [3.5, 6, 9, 12, 18, 24, 36];
+
+/** Whether the model is a QL label printer, which prints on DK rolls instead of tape. */
+export function usesRolls(model: string | null | undefined): boolean {
+  return /ql-?\d/i.test(model ?? "");
+}
 
 /** The tape a label of this height prints on: the closest width, as the server picks it. */
 export function tapeForLabelHeight(heightMm: number): number {

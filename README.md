@@ -50,6 +50,7 @@ upload, and print job stays with you.
   Data Matrix, PDF417, and Aztec, with a fixed value or one filled in from a field when printing.
   Bars are snapped to the printer's dots, so they stay scannable at 180 dpi.
 - Brother media presets: TZe/HGe tape, HSe heat-shrink tube, DK continuous and die-cut rolls
+- **Tape in a printer** sets a label's height to the tape that is in a printer right now
 - Preview mode that fills dynamic fields with sample values
 - The editor uses the server's own fonts, so the preview matches the printed output. Thirteen
   Google Fonts ship with Tapeory (Roboto, Open Sans, Lato, Montserrat, Inter, IBM Plex Sans and

@@ -31,9 +31,15 @@ versions may include breaking changes.
   on the server's local network. Choosing one fills in its model, address, port and name, and
   printers already added are marked. In a Docker container it needs the host's network. The API has
   it as `GET /api/printers/network`.
+- Web app: **Tape in a printer** next to the label's height in the editor asks a printer which tape
+  is loaded and sets the height to it.
 
 ### Changed
 - Once accounts exist, `/api/health` tells the server's storage folder only to signed-in accounts.
+
+### Fixed
+- Web app: the print page no longer asks for 24 mm tape when a 36 mm label goes to a printer with
+  36 mm tape, and no longer compares rolls in QL printers with tape widths.
 
 ## [0.7.2] - 2026-12-28
 

@@ -257,6 +257,13 @@
     },
     "mediaCustom": "Benutzerdefiniert · {{size}}",
     "widthFixedByLabel": "Bei gestanzten Etiketten ist die Breite fest vorgegeben.",
+    "loadedTape": {
+      "label": "Band im Drucker",
+      "choose": "Größe übernehmen von…",
+      "asking": "Drucker wird gefragt…",
+      "found": "{{printer}}: {{size}}",
+      "unknown": "{{printer}} meldet nicht, welches Band eingelegt ist."
+    },
     "mediaGroup": {
       "tze": "TZe-Schriftband",
       "hse": "HSe-Schrumpfschlauch",

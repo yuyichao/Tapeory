@@ -258,6 +258,13 @@
     },
     "mediaCustom": "Personalizado · {{size}}",
     "widthFixedByLabel": "Las etiquetas precortadas tienen un ancho fijo.",
+    "loadedTape": {
+      "label": "Cinta en la impresora",
+      "choose": "Tomar el tamaño de…",
+      "asking": "Consultando la impresora…",
+      "found": "{{printer}}: {{size}}",
+      "unknown": "{{printer}} no indica qué cinta tiene cargada."
+    },
     "mediaGroup": {
       "tze": "Cinta laminada TZe",
       "hse": "Tubo termorretráctil HSe",

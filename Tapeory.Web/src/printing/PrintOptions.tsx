@@ -5,6 +5,7 @@ import {
   getPrinterStatus,
   listPrinters,
   tapeForLabelHeight,
+  usesRolls,
   type PrinterResponse,
   type PrintQuality,
 } from "../api/printers";
@@ -100,7 +101,9 @@ export function usePrintOptions(labelHeightMm: number | null) {
     setWanted(null);
   }, [wanted, printers]);
 
-  const neededTapeMm = labelHeightMm === null ? null : tapeForLabelHeight(labelHeightMm);
+  // Not for QL printers: a die-cut label may lie either way round on its roll. The server compares
+  // those before it prints.
+  const neededTapeMm = labelHeightMm === null || usesRolls(selectedPrinter?.model) ? null : tapeForLabelHeight(labelHeightMm);
   const loadedTapeMm = loadedTape?.printerId === selectedPrinter?.id ? loadedTape?.mm ?? null : null;
   const tapeMismatch = loadedTapeMm !== null && neededTapeMm !== null && loadedTapeMm !== neededTapeMm;
   const resolutions = selectedPrinter?.resolutions ?? [];
