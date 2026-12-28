@@ -19,6 +19,7 @@ public sealed record BulkPrintProfileColumn(string Field, int Column, string? He
 /// request header (<paramref name="UrlHeaderName"/>, <paramref name="UrlHeaderValue"/>).</param>
 /// <param name="Copies">How many times each label is printed (on top of a copies column).</param>
 /// <param name="Numbering">How the labels are numbered, instead of coming from data.</param>
+/// <param name="Strip">Set when the labels are printed as one strip.</param>
 public sealed record BulkPrintProfileSettings(
     string? FileName,
     string? FilePath,
@@ -36,7 +37,8 @@ public sealed record BulkPrintProfileSettings(
     string? Url = null,
     string? UrlHeaderName = null,
     string? UrlHeaderValue = null,
-    BulkPrintNumbering? Numbering = null);
+    BulkPrintNumbering? Numbering = null,
+    BulkPrintStrip? Strip = null);
 
 /// <summary>Labels the web app numbers itself, without data (numbering.ts there works them out).</summary>
 /// <param name="Combine">"nested" (every combination of the variables) or "parallel".</param>
@@ -48,6 +50,9 @@ public sealed record BulkPrintNumbering(
 
 /// <param name="Kind">"number" (From, To, Step) or "list" (Values).</param>
 public sealed record BulkPrintNumberingVariable(string Name, string Kind, decimal From, decimal To, decimal Step, string Values);
+
+/// <summary>Prints the labels as one long one, a fixed distance apart (see LabelStrip).</summary>
+public sealed record BulkPrintStrip(decimal PitchMm, decimal StartMm, decimal EndMm);
 
 /// <param name="Replace">Overwrite a profile that already has this name; without it, saving under
 /// a taken name is refused, so the caller can ask first.</param>

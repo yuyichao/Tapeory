@@ -1,4 +1,5 @@
 import type { Numbering } from "../printing/numbering";
+import type { StripLayout } from "../printing/strip";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
 
@@ -33,6 +34,8 @@ export interface BulkPrintProfileSettings {
   urlHeaderValue?: string | null;
   /** How the labels are numbered, instead of coming from data. */
   numbering?: Numbering | null;
+  /** Set when the labels are printed as one strip. */
+  strip?: StripLayout | null;
 }
 
 export interface BulkPrintProfile {

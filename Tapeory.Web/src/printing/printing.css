@@ -57,6 +57,75 @@
   animation: fade-in-up 0.45s var(--ease) both;
 }
 
+/* A long strip keeps a readable height and scrolls sideways. */
+.print-preview--strip {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  overflow-x: auto;
+  text-align: start;
+}
+
+.print-form > .print-preview--strip {
+  width: auto;
+}
+
+.print-preview--strip img,
+.print-job-item.print-job-item--strip img {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: 88px;
+}
+
+.print-job-item--strip {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.print-preview[hidden] {
+  display: none;
+}
+
+.strip-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.7rem 0.9rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+}
+
+.strip-fields legend {
+  padding: 0 0.4rem;
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+
+.strip-fields__switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.strip-fields__lengths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.6rem;
+  align-items: end;
+}
+
+.strip-fields__lengths .properties-field:first-child {
+  grid-column: 1 / -1;
+}
+
+.strip-fields__lengths input {
+  width: 100%;
+  min-width: 0;
+}
+
 .print-job-summary {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -214,8 +283,12 @@
     margin-bottom: 0.6rem;
   }
 
+  .print-form > .print-preview--strip {
+    width: 100%;
+  }
+
   .print-job-item,
-  .print-job-item img {
+  .print-job-item:not(.print-job-item--strip) img {
     max-width: 100%;
   }
 }

@@ -607,6 +607,24 @@
       "bulk": "Impresión en serie",
       "bulkHint": "Etiquetas numeradas, o una por fila de un archivo o una API",
       "bulkNeedsFields": "La impresión en serie necesita una plantilla con campos."
+    },
+    "strip": {
+      "label": "Disposición",
+      "switch": "Una sola tira con separación fija",
+      "hint": "Todas las etiquetas en una etiqueta larga, por ejemplo para un panel frontal.",
+      "pitchMm": "Separación, de borde izquierdo a borde izquierdo ({{unit}})",
+      "startMm": "Antes de la primera ({{unit}})",
+      "endMm": "Después de la última ({{unit}})",
+      "length": "La tira mide {{length}}.",
+      "overlap": "La separación es menor que la etiqueta ({{width}}), así que las etiquetas se solapan.",
+      "pitch": "La separación debe ser mayor que 0.",
+      "tooLong": "La tira mediría {{length}}; la impresora puede imprimir como máximo {{max}}. Imprime menos etiquetas a la vez.",
+      "tooMany": "Una tira puede tener como máximo {{max}} etiquetas.",
+      "previewAlt": "Vista previa de la tira",
+      "onStrip_one": "Tira con {{count}} etiqueta, separación {{pitch}}",
+      "onStrip_many": "Tira con {{count}} etiquetas, separación {{pitch}}",
+      "onStrip_other": "Tira con {{count}} etiquetas, separación {{pitch}}",
+      "copies": "Número de tiras"
     }
   },
   "printers": {

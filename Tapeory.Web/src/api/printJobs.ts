@@ -4,9 +4,23 @@ export type CutMode = "AutoCut" | "HalfCut" | "CutAtEnd" | "ChainPrinting" | "Cu
 
 export const CUT_MODES: CutMode[] = ["AutoCut", "HalfCut", "CutAtEnd", "ChainPrinting", "CutMarks"];
 
+/** Several labels at a fixed distance on one long label. */
+export interface LabelStrip {
+  /** From the left edge of one label to that of the next. */
+  pitchMm: number;
+  /** Empty tape before the first and after the last label. */
+  startMm: number;
+  endMm: number;
+  /** The field values of each label, in order. */
+  rows: Record<string, string>[];
+}
+
 export interface PrintJobItemRequest {
   fieldValues: Record<string, string>;
+  /** With `strip`, the number of strips. */
   quantity: number;
+  /** Prints these labels as one long one, instead of `fieldValues`. */
+  strip?: LabelStrip;
 }
 
 export interface CreatePrintJobRequest {
@@ -25,6 +39,8 @@ export interface PrintJobItemResponse {
   status: string;
   errorMessage: string | null;
   previewUrl: string | null;
+  /** Set when the item is one long label with several on it; `fieldValues` is then empty. */
+  strip?: LabelStrip | null;
 }
 
 export interface PrintJobResponse {
@@ -117,11 +133,12 @@ export async function previewTemplate(
   id: number,
   fieldValues: Record<string, string>,
   format: "png" | "pdf" = "png",
+  strip?: LabelStrip,
 ): Promise<Blob> {
   const response = await fetch(`${API_BASE_URL}/templates/${id}/preview`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ fieldValues, format }),
+    body: JSON.stringify({ fieldValues, format, strip }),
   });
 
   if (!response.ok) {

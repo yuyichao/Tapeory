@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { cancelPrintJob, getPrintJob, reprintUnprinted, type PrintJobResponse } from "../api/printJobs";
 import { Pager } from "../components/Pager";
 import { ProgressBar } from "../components/ProgressBar";
+import { useUnits } from "../settings/AppSettingsContext";
 import "./printing.css";
 
 const POLL_INTERVAL_MS = 1500;
@@ -24,6 +25,7 @@ export function PrintJobDetailPage() {
   const [stopping, setStopping] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const units = useUnits();
 
   async function stop() {
     setStopping(true);
@@ -187,7 +189,10 @@ export function PrintJobDetailPage() {
 
       <div className="print-job-items">
         {job.items.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((item) => (
-          <div key={item.id} className="print-job-item">
+          <div key={item.id} className={`print-job-item${item.strip ? " print-job-item--strip" : ""}`}>
+            {item.strip && (
+              <p>{t("printing.strip.onStrip", { count: item.strip.rows.length, pitch: units.exact(item.strip.pitchMm) })}</p>
+            )}
             <p>
               {t("printing.printJobDetail.quantity", { count: item.quantity })} —{" "}
               <span className={`status-badge status-badge--${item.status.toLowerCase()}`}>

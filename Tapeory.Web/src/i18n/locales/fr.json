@@ -607,6 +607,24 @@
       "bulk": "Impression en série",
       "bulkHint": "Étiquettes numérotées, ou une par ligne d’un fichier ou d’une API",
       "bulkNeedsFields": "L'impression en série nécessite un modèle avec des champs."
+    },
+    "strip": {
+      "label": "Disposition",
+      "switch": "Une seule bande à espacement fixe",
+      "hint": "Toutes les étiquettes sur une longue étiquette, par exemple pour une face avant.",
+      "pitchMm": "Espacement, de bord gauche à bord gauche ({{unit}})",
+      "startMm": "Avant la première ({{unit}})",
+      "endMm": "Après la dernière ({{unit}})",
+      "length": "La bande mesure {{length}}.",
+      "overlap": "L’espacement est inférieur à l’étiquette ({{width}}) : les étiquettes se chevauchent.",
+      "pitch": "L’espacement doit être supérieur à 0.",
+      "tooLong": "La bande mesurerait {{length}} ; l’imprimante peut imprimer au plus {{max}}. Imprimez moins d’étiquettes à la fois.",
+      "tooMany": "Une bande peut contenir au plus {{max}} étiquettes.",
+      "previewAlt": "Aperçu de la bande",
+      "onStrip_one": "Bande de {{count}} étiquette, espacement {{pitch}}",
+      "onStrip_many": "Bande de {{count}} étiquettes, espacement {{pitch}}",
+      "onStrip_other": "Bande de {{count}} étiquettes, espacement {{pitch}}",
+      "copies": "Nombre de bandes"
     }
   },
   "printers": {

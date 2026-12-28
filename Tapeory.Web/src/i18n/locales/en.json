@@ -592,6 +592,23 @@
       "bulk": "Bulk print",
       "bulkHint": "Numbered labels, or one per row of a file or an API",
       "bulkNeedsFields": "Bulk printing needs a template with fields."
+    },
+    "strip": {
+      "label": "Layout",
+      "switch": "One strip with a fixed spacing",
+      "hint": "All labels on one long label, for example for a front panel.",
+      "pitchMm": "Spacing, left edge to left edge ({{unit}})",
+      "startMm": "Before the first ({{unit}})",
+      "endMm": "After the last ({{unit}})",
+      "length": "The strip is {{length}} long.",
+      "overlap": "The spacing is smaller than the label ({{width}}), so labels overlap.",
+      "pitch": "The spacing must be greater than 0.",
+      "tooLong": "The strip would be {{length}} long; the printer can print at most {{max}}. Print fewer labels at once.",
+      "tooMany": "A strip can have at most {{max}} labels.",
+      "previewAlt": "Preview of the strip",
+      "onStrip_one": "Strip with {{count}} label, spacing {{pitch}}",
+      "onStrip_other": "Strip with {{count}} labels, spacing {{pitch}}",
+      "copies": "Number of strips"
     }
   },
   "printers": {

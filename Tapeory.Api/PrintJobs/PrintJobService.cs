@@ -78,9 +78,19 @@ public sealed class PrintJobService(
         {
             var item = request.Items[i];
             var values = item.FieldValues ?? [];
-            var validation = FieldValueValidator.Validate(fields, values);
+            var validation = item.Strip is null ? FieldValueValidator.Validate(fields, values) : FieldValidationResult.Valid();
 
-            if (!validation.IsValid)
+            if (item.Strip is { } strip)
+            {
+                errors.AddRange(
+                    (strip.Problem(template.CurrentVersion.WidthMm) is { } problem ? [problem] : strip.ValueErrors(fields, document))
+                    .Select(error => $"Item {i + 1}: {error}"));
+            }
+            else if (LabelStrip.From(values) is not null)
+            {
+                errors.Add($"Item {i + 1}: The field values contain a reserved name.");
+            }
+            else if (!validation.IsValid)
             {
                 errors.AddRange(validation.Errors.Select(error => $"Item {i + 1}: {error}"));
             }
@@ -111,6 +121,14 @@ public sealed class PrintJobService(
             {
                 errors.Add(
                     $"{printer.Name} is connected to {printer.ComputerName ?? "another computer"}. Print from Tapeory on that computer.");
+            }
+            else if (errors.Count == 0)
+            {
+                errors.AddRange(request.Items
+                    .Select(item => item.Strip?.MediaProblem(
+                        BrotherCatalog.Find(printer.Model), template.CurrentVersion.WidthMm, template.CurrentVersion.HeightMm, document?.Media))
+                    .OfType<string>()
+                    .Distinct());
             }
         }
 
@@ -164,7 +182,7 @@ public sealed class PrintJobService(
         {
             job.Items.Add(new PrintJobItem
             {
-                FieldValuesJson = JsonSerializer.Serialize(item.FieldValues ?? []),
+                FieldValuesJson = JsonSerializer.Serialize(item.Strip?.ToFieldValues() ?? item.FieldValues ?? []),
                 Quantity = item.Quantity
             });
         }
@@ -238,8 +256,10 @@ public sealed class PrintJobService(
         var unprinted = job.Items
             .Where(item => item.Status is PrintJobStatus.Failed or PrintJobStatus.Cancelled)
             .OrderBy(item => item.Id)
-            .Select(item => new PrintJobItemRequest(
-                JsonSerializer.Deserialize<Dictionary<string, string>>(item.FieldValuesJson) ?? [], item.Quantity))
+            .Select(item => LabelStrip.FromItemJson(item.FieldValuesJson) is { } strip
+                ? new PrintJobItemRequest(null, item.Quantity, strip)
+                : new PrintJobItemRequest(
+                    JsonSerializer.Deserialize<Dictionary<string, string>>(item.FieldValuesJson) ?? [], item.Quantity))
             .ToList();
 
         if (unprinted.Count == 0)
@@ -328,7 +348,9 @@ public sealed class PrintJobService(
 
             foreach (var item in job.Items)
             {
-                item.FieldValuesJson = "{}";
+                item.FieldValuesJson = LabelStrip.FromItemJson(item.FieldValuesJson) is { } strip
+                    ? JsonSerializer.Serialize(strip.WithoutTexts().ToFieldValues())
+                    : "{}";
 
                 if (item.RenderedImageFile is { } rendered)
                 {

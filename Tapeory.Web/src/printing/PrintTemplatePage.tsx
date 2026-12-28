@@ -7,6 +7,8 @@ import { NumberInput } from "../components/NumberInput";
 import { PrinterIcon } from "../components/icons";
 import { PrintModeSwitch } from "./PrintModeSwitch";
 import { PrintOptionsFields, usePrintOptions } from "./PrintOptions";
+import { StripFields, StripPreview } from "./StripFields";
+import { stripProblem, toLabelStrip, type StripLayout } from "./strip";
 import "./printing.css";
 
 /** How long typing must pause before the preview re-renders. */
@@ -23,6 +25,8 @@ export function PrintTemplatePage() {
 
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
   const [quantity, setQuantity] = useState(1);
+  // Set to print the labels as one strip.
+  const [layout, setLayout] = useState<StripLayout | null>(null);
 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -96,13 +100,20 @@ export function PrintTemplatePage() {
 
   const options = usePrintOptions(template ? template.currentVersion.heightMm : null);
 
+  const problem = layout && template ? stripProblem(layout, template.currentVersion.widthMm, quantity) : null;
+  const strip = layout && !problem ? toLabelStrip(layout, Array.from({ length: quantity }, () => fieldValues)) : null;
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setSubmitting(true);
     setSubmitError(null);
 
     try {
-      const job = await createPrintJob({ templateId, ...options.target, items: [{ fieldValues, quantity }] });
+      const job = await createPrintJob({
+        templateId,
+        ...options.target,
+        items: [strip ? { fieldValues: {}, quantity: 1, strip } : { fieldValues, quantity }],
+      });
       navigate(`/print-jobs/${job.id}`);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : t("printing.printTemplate.submitErrorFallback"));
@@ -144,10 +155,12 @@ export function PrintTemplatePage() {
             <NumberInput integer min={1} value={quantity} onChange={setQuantity} />
           </label>
 
+          <StripFields value={layout} onChange={setLayout} labelWidthMm={template.currentVersion.widthMm} count={quantity} />
+
           <PrintOptionsFields options={options} />
 
           <div className="print-form__actions">
-            <button type="submit" className="btn btn-primary btn-print" disabled={submitting}>
+            <button type="submit" className="btn btn-primary btn-print" disabled={submitting || problem !== null}>
               <PrinterIcon />
               {submitting ? t("printing.printTemplate.submitting") : t("printing.printTemplate.submit")}
             </button>
@@ -157,7 +170,8 @@ export function PrintTemplatePage() {
           {submitError && <p role="alert">{submitError}</p>}
         </div>
 
-        <div className="print-preview" aria-busy={previewLoading}>
+        {strip && <StripPreview templateId={templateId} strip={strip} />}
+        <div className="print-preview" aria-busy={previewLoading} hidden={strip !== null}>
           {previewUrl ? (
             <img src={previewUrl} alt={t("printing.printTemplate.previewImageAlt")} />
           ) : (

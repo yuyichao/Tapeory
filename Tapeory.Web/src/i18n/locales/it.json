@@ -607,6 +607,24 @@
       "bulk": "Stampa in serie",
       "bulkHint": "Etichette numerate, o una per riga di un file o di un’API",
       "bulkNeedsFields": "La stampa in serie richiede un modello con campi."
+    },
+    "strip": {
+      "label": "Disposizione",
+      "switch": "Un’unica striscia a distanza fissa",
+      "hint": "Tutte le etichette su una lunga etichetta, per esempio per un pannello frontale.",
+      "pitchMm": "Distanza, da bordo sinistro a bordo sinistro ({{unit}})",
+      "startMm": "Prima della prima ({{unit}})",
+      "endMm": "Dopo l’ultima ({{unit}})",
+      "length": "La striscia è lunga {{length}}.",
+      "overlap": "La distanza è minore dell’etichetta ({{width}}), quindi le etichette si sovrappongono.",
+      "pitch": "La distanza deve essere maggiore di 0.",
+      "tooLong": "La striscia sarebbe lunga {{length}}; la stampante può stampare al massimo {{max}}. Stampa meno etichette alla volta.",
+      "tooMany": "Una striscia può avere al massimo {{max}} etichette.",
+      "previewAlt": "Anteprima della striscia",
+      "onStrip_one": "Striscia con {{count}} etichetta, distanza {{pitch}}",
+      "onStrip_many": "Striscia con {{count}} etichette, distanza {{pitch}}",
+      "onStrip_other": "Striscia con {{count}} etichette, distanza {{pitch}}",
+      "copies": "Numero di strisce"
     }
   },
   "printers": {

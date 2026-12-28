@@ -333,6 +333,20 @@ a small label centred on the tape; its size can be set in the printer's settings
 
 <img src="docs/screenshots/printers.png" alt="Printers page with a PT-P750W, a QL-820NWB and a PT-P950NW behind a CUPS server" width="720">
 
+## Strips with a fixed spacing
+
+Both print pages have the option **One strip with a fixed spacing** (web app): all labels are
+printed as one long label, exactly as far apart as you set, for example to label the sockets of a
+front panel. Separate labels can't be lined up like that, because the printer adds a margin to
+each one.
+
+- **Spacing** is measured from the left edge of one label to the left edge of the next, so it is
+  the distance between the sockets. Design the template at most that wide, with its text centred.
+- **Before the first** and **After the last** add empty tape at the ends.
+- On the single print page, **Quantity** repeats the same label along the strip. In the bulk
+  print, every ticked row is one label of the strip.
+- A strip can be up to 1,000 mm long and needs continuous tape, not die-cut labels.
+
 ## Bulk printing
 
 The print page of a template has a switch at the top: **Single label** or **Bulk print**. Bulk

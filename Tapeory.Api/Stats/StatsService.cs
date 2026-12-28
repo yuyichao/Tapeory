@@ -1,6 +1,7 @@
 using System.Globalization;
 using Tapeory.Api.Data;
 using Tapeory.Api.Data.Entities;
+using Tapeory.Api.PrintJobs;
 using Tapeory.Api.Templates;
 using Microsoft.EntityFrameworkCore;
 
@@ -52,7 +53,7 @@ public sealed class StatsService(AppDbContext db, IHttpContextAccessor? http = n
 
         // Only successfully printed items count. Dimensions come from the exact template version
         // the job rendered, not the template's current version, so later edits don't rewrite history.
-        var printed = await (
+        var printedItems = await (
                 from item in db.PrintJobItems
                 join job in jobs on item.PrintJobId equals job.Id
                 join version in db.TemplateVersions
@@ -63,6 +64,7 @@ public sealed class StatsService(AppDbContext db, IHttpContextAccessor? http = n
                 select new
                 {
                     item.Quantity,
+                    StripJson = item.FieldValuesJson.StartsWith(LabelStrip.ItemJsonPrefix) ? item.FieldValuesJson : null,
                     version.WidthMm,
                     version.HeightMm,
                     job.TemplateId,
@@ -72,10 +74,25 @@ public sealed class StatsService(AppDbContext db, IHttpContextAccessor? http = n
                 })
             .ToListAsync(cancellationToken);
 
+        // A strip is one long label with several on it: each of them counts, and so does the tape between them.
+        var printed = printedItems
+            .Select(p => (Item: p, Strip: p.StripJson is null ? null : LabelStrip.FromItemJson(p.StripJson)))
+            .Select(p => new
+            {
+                Labels = p.Item.Quantity * (p.Strip?.Rows!.Count ?? 1),
+                LengthMm = p.Item.Quantity * (p.Strip?.LengthMm(p.Item.WidthMm) ?? p.Item.WidthMm),
+                p.Item.HeightMm,
+                p.Item.TemplateId,
+                p.Item.TemplateName,
+                p.Item.IsPublic,
+                p.Item.OwnerUserId
+            })
+            .ToList();
+
         var mostPrinted = printed
             .Where(p => viewer.IsAdmin || p.IsPublic || p.OwnerUserId == viewer.UserId)
             .GroupBy(p => new { p.TemplateId, p.TemplateName })
-            .Select(g => new { g.Key.TemplateName, Count = g.Sum(p => p.Quantity) })
+            .Select(g => new { g.Key.TemplateName, Count = g.Sum(p => p.Labels) })
             .OrderByDescending(g => g.Count)
             .FirstOrDefault();
 
@@ -85,10 +102,10 @@ public sealed class StatsService(AppDbContext db, IHttpContextAccessor? http = n
             printJobCount,
             completedJobCount,
             failedJobCount,
-            LabelsPrinted: printed.Sum(p => p.Quantity),
+            LabelsPrinted: printed.Sum(p => p.Labels),
             // Tape printers feed labels along their width, so width is the tape length consumed.
-            TotalPrintedLengthMm: printed.Sum(p => p.Quantity * p.WidthMm),
-            TotalPrintedAreaMm2: printed.Sum(p => p.Quantity * p.WidthMm * p.HeightMm),
+            TotalPrintedLengthMm: printed.Sum(p => p.LengthMm),
+            TotalPrintedAreaMm2: printed.Sum(p => p.LengthMm * p.HeightMm),
             mostPrinted?.TemplateName,
             mostPrinted?.Count ?? 0,
             lastPrintedAt,

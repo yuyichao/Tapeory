@@ -250,4 +250,38 @@ describe("PrintTemplatePage", () => {
 
     expect(await screen.findByRole("alert")).toBeInTheDocument();
   });
+
+  it("repeats a label at a fixed spacing on one strip", async () => {
+    stubFetchRouter();
+    renderPage();
+    await screen.findByText("Print: Shipping Label");
+
+    fireEvent.change(screen.getByLabelText("Quantity"), { target: { value: "3" } });
+    fireEvent.click(screen.getByLabelText("One strip with a fixed spacing"));
+    fireEvent.change(screen.getByLabelText("Spacing, left edge to left edge (mm)"), { target: { value: "60.5" } });
+    fireEvent.change(screen.getByLabelText("Before the first (mm)"), { target: { value: "2" } });
+    expect(screen.getByText("The strip is 173 mm long.")).toBeInTheDocument();
+    expect(await screen.findByAltText("Preview of the strip")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Submit Print Job" }));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/print-jobs/99"));
+
+    const row = { name: "Default Name" };
+    const strip = { pitchMm: 60.5, startMm: 2, endMm: 0, rows: [row, row, row] };
+    const bodies = (path: string) =>
+      vi.mocked(fetch).mock.calls.filter(([input]) => String(input).endsWith(path)).map(([, init]) => JSON.parse(String(init?.body)));
+    expect(bodies("/api/print-jobs")[0].items).toEqual([{ fieldValues: {}, quantity: 1, strip }]);
+    expect(bodies("/preview").at(-1).strip).toEqual(strip);
+  });
+
+  it("doesn't print a strip the printer can't make", async () => {
+    stubFetchRouter();
+    renderPage();
+    await screen.findByText("Print: Shipping Label");
+
+    fireEvent.change(screen.getByLabelText("Quantity"), { target: { value: "21" } });
+    fireEvent.click(screen.getByLabelText("One strip with a fixed spacing"));
+    expect(screen.getByRole("alert")).toHaveTextContent("1,050 mm long; the printer can print at most 1,000 mm");
+    expect(screen.getByRole("button", { name: "Submit Print Job" })).toBeDisabled();
+  });
 });

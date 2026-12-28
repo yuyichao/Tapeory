@@ -40,6 +40,8 @@ import {
 } from "./bulkPrint";
 import { NumberingForm } from "./NumberingForm";
 import { initialNumbering, numberLabels, NumberingError, rememberNumbering, type Numbering } from "./numbering";
+import { StripFields, StripPreview } from "./StripFields";
+import { stripLengthMm, stripProblem, toLabelStrip, type StripLayout } from "./strip";
 import "./printing.css";
 import "./bulkPrint.css";
 
@@ -102,6 +104,8 @@ export function BulkPrintPage() {
   // The user picked the separator (or confirmed the guess), so the question is settled.
   // How many times each label is printed, on top of a row's own copies.
   const [copies, setCopies] = useState(1);
+  // Set to print the labels as one strip; "copies" is then the number of strips.
+  const [layout, setLayout] = useState<StripLayout | null>(null);
   // A file is being dragged over the page.
   const [dragging, setDragging] = useState(false);
   const [separatorChosen, setSeparatorChosen] = useState(false);
@@ -239,6 +243,7 @@ export function BulkPrintPage() {
     setPendingProfile(null);
     setProfileName(profile.name);
     setCopies(clampCopies(profile.settings.copies));
+    setLayout(profile.settings.strip ?? null);
     setProfileNotice(null);
     options.apply({
       printerId: profile.settings.printerId,
@@ -345,7 +350,7 @@ export function BulkPrintPage() {
         templateId,
         name,
         {
-          ...profileSettings(sourceName, data, hasHeader, mapping, quantityColumn, options.target, copies),
+          ...profileSettings(sourceName, data, hasHeader, mapping, quantityColumn, options.target, copies, layout),
           ...(source.kind === "numbers" ? { fileName: null, numbering } : {}),
           ...(source.kind === "url"
             ? { fileName: null, url: source.url, urlHeaderName: source.headerName || null, urlHeaderValue: source.headerValue || null }
@@ -519,6 +524,11 @@ export function BulkPrintPage() {
   const printRows = rows.filter((_, index) => ticked[index]);
   const labelCount = printRows.reduce((sum, row) => sum + row.quantity * copies, 0);
 
+  // Each row as often as its own number of copies says, side by side.
+  const stripRows = layout ? printRows.flatMap((row) => Array.from({ length: row.quantity }, () => row.values)) : [];
+  const problem = layout && template ? stripProblem(layout, template.currentVersion.widthMm, stripRows.length) : null;
+  const strip = layout && !problem && stripRows.length > 0 ? toLabelStrip(layout, stripRows) : null;
+
   async function print() {
     setSubmitting(true);
     setError(null);
@@ -527,7 +537,9 @@ export function BulkPrintPage() {
       const job = await createPrintJob({
         templateId,
         ...options.target,
-        items: printRows.map((row) => ({ fieldValues: row.values, quantity: row.quantity * copies })),
+        items: strip
+          ? [{ fieldValues: {}, quantity: copies, strip }]
+          : printRows.map((row) => ({ fieldValues: row.values, quantity: row.quantity * copies })),
       });
       navigate(`/print-jobs/${job.id}`);
     } catch (err) {
@@ -559,7 +571,9 @@ export function BulkPrintPage() {
   const problemCount = checked.filter((row) => row.errors.length > 0 || row.warnings.length > 0).length;
   const errorCount = checked.filter((row) => row.errors.length > 0).length;
   const checking = busy?.kind === "checking";
-  const tapeLengthMm = labelCount * template.currentVersion.widthMm;
+  const tapeLengthMm = layout
+    ? copies * stripLengthMm(layout, template.currentVersion.widthMm, stripRows.length)
+    : labelCount * template.currentVersion.widthMm;
   // The profiles card lists the profiles of the import tab that is open.
   const tabProfiles = profiles.filter(
     ({ settings }) => (settings.numbering ? "numbers" : settings.url ? "api" : "file") === importTab,
@@ -1101,17 +1115,24 @@ export function BulkPrintPage() {
                   })}`}
               </p>
               {errorCount > 0 && <p className="print-form__hint">{t("printing.bulk.check.summaryErrors", { count: errorCount })}</p>}
+              <StripFields
+                value={layout}
+                onChange={setLayout}
+                labelWidthMm={template.currentVersion.widthMm}
+                count={stripRows.length}
+              />
+              {strip && <StripPreview templateId={templateId} strip={strip} />}
               <label className="properties-field bulk-copies">
-                {t("printing.bulk.check.copies")}
+                {t(layout ? "printing.strip.copies" : "printing.bulk.check.copies")}
                 <NumberInput integer min={1} max={MAX_COPIES} value={copies} onChange={setCopies} />
-                {quantityColumn !== null && <span className="print-form__hint">{t("printing.bulk.check.copiesHint")}</span>}
+                {quantityColumn !== null && !layout && <span className="print-form__hint">{t("printing.bulk.check.copiesHint")}</span>}
               </label>
               {saveProfileBlock}
               <div className="print-form__actions">
                 <button type="button" className="btn" onClick={() => setStep(data ? "match" : "file")}>
                   {t("common.back")}
                 </button>
-                <button type="button" className="btn btn-primary" disabled={labelCount === 0} onClick={() => setStep("print")}>
+                <button type="button" className="btn btn-primary" disabled={labelCount === 0 || problem !== null} onClick={() => setStep("print")}>
                   {t("printing.bulk.check.continue")}
                 </button>
               </div>

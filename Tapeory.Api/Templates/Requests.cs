@@ -1,3 +1,5 @@
+using Tapeory.Api.PrintJobs;
+
 namespace Tapeory.Api.Templates;
 
 public sealed record CreateTemplateRequest(
@@ -32,4 +34,5 @@ public sealed record DuplicateTemplateRequest(string? Name);
 
 /// <summary>Format is "png" (default) or "pdf". FieldValues omitted or missing entries fall back
 /// to each field's configured default.</summary>
-public sealed record PreviewRequest(Dictionary<string, string>? FieldValues, string? Format);
+/// <param name="Strip">Renders several labels as one long one, instead of <paramref name="FieldValues"/>.</param>
+public sealed record PreviewRequest(Dictionary<string, string>? FieldValues, string? Format, LabelStrip? Strip = null);
