@@ -8,6 +8,14 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Added
+- Web app: **Numbering** in the bulk print makes a series of labels without a file. Variables
+  count numbers (from, to, step) or go through a list, and every field gets a text with them in
+  braces, so several fields can count at once: `Port {n:02}`, `10.0.0.{n+10}`, or
+  `Rack {(n-1)//24+1}`. Several variables make every combination or advance side by side. The
+  labels go through the same check and preview as the rows of a file, and a numbering can be
+  saved as a profile.
+
 ## [0.7.2] - 2026-12-28
 
 ### Changed

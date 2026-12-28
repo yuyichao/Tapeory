@@ -38,6 +38,8 @@ import {
   type BulkRow,
   type ColumnMapping,
 } from "./bulkPrint";
+import { NumberingForm } from "./NumberingForm";
+import { initialNumbering, numberLabels, NumberingError, rememberNumbering, type Numbering } from "./numbering";
 import "./printing.css";
 import "./bulkPrint.css";
 
@@ -62,10 +64,10 @@ const PAGE_SIZE = 100;
 const SAMPLE_ROWS = 5;
 
 /** The ways to import data, one tab each; more can be added here. */
-const IMPORT_TABS = ["file", "api"] as const;
+const IMPORT_TABS = ["file", "api", "numbers"] as const;
 type ImportTab = (typeof IMPORT_TABS)[number];
 
-/** Where the data comes from: a file the user chose, or a web address the server asks. */
+/** Data to read: a file the user chose, or a web address the server asks. */
 type DataSource = { kind: "file"; file: File } | ({ kind: "url" } & DataUrl);
 
 type Busy =
@@ -86,7 +88,9 @@ export function BulkPrintPage() {
   const [busy, setBusy] = useState<Busy | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const [source, setSource] = useState<DataSource | null>(null);
+  // Where the labels come from: data that was read, or numbering, which has no columns to match.
+  const [source, setSource] = useState<DataSource | { kind: "numbers" } | null>(null);
+  const [numbering, setNumbering] = useState<Numbering | null>(null);
   // Which way of importing the first step shows.
   const [importTab, setImportTab] = useState<ImportTab>("file");
   // The web address form on the first step.
@@ -147,7 +151,9 @@ export function BulkPrintPage() {
 
     getTemplate(templateId)
       .then((detail) => {
-        if (!cancelled) setTemplate(detail);
+        if (cancelled) return;
+        setTemplate(detail);
+        setNumbering(initialNumbering(templateId, detail.currentVersion.fields));
       })
       .then(() => listBulkPrintProfiles(templateId))
       .then((saved) => {
@@ -206,17 +212,7 @@ export function BulkPrintPage() {
       setBusy(null);
 
       if (profile) {
-        setActiveProfile(profile);
-        setPendingProfile(null);
-        setProfileName(profile.name);
-        setCopies(clampCopies(profile.settings.copies));
-        setProfileNotice(null);
-        options.apply({
-          printerId: profile.settings.printerId,
-          printerName: profile.settings.printerName,
-          quality: profile.settings.quality ?? undefined,
-          cutMode: (profile.settings.cutMode as CutMode | null) ?? undefined,
-        });
+        applyPrintSettings(profile);
       }
 
       // Nothing to ask: a profile that still fits the file, or a clear separator and a header
@@ -227,7 +223,7 @@ export function BulkPrintPage() {
         : choice.separator === undefined && choice.sheet === undefined && settled && parsed.hasHeader && complete;
 
       if (nothingToAsk) {
-        await check(parsed, matched.hasHeader, matched.mapping, matched.quantityColumn);
+        await checkData(parsed, matched.hasHeader, matched.mapping, matched.quantityColumn);
       } else {
         setStep("match");
       }
@@ -235,6 +231,33 @@ export function BulkPrintPage() {
       setBusy(null);
       setError(err instanceof Error ? err.message : t("printing.bulk.file.errorFallback"));
     }
+  }
+
+  /** The profile is in use: takes over its name and print settings. */
+  function applyPrintSettings(profile: BulkPrintProfile) {
+    setActiveProfile(profile);
+    setPendingProfile(null);
+    setProfileName(profile.name);
+    setCopies(clampCopies(profile.settings.copies));
+    setProfileNotice(null);
+    options.apply({
+      printerId: profile.settings.printerId,
+      printerName: profile.settings.printerName,
+      quality: profile.settings.quality ?? undefined,
+      cutMode: (profile.settings.cutMode as CutMode | null) ?? undefined,
+    });
+  }
+
+  /** The labels of a numbering: there are no columns to match, so they are checked right away. */
+  function printNumbers(labels: BulkRow[], profile: BulkPrintProfile | null = null) {
+    setKeptFile(null);
+    setPendingProfile(null);
+    setProfileNotice(null);
+    setData(null);
+    setQuantityColumn(null);
+    setSource({ kind: "numbers" });
+    if (profile) applyPrintSettings(profile);
+    void check(labels, "file");
   }
 
   /** A file the user chose: for the profile that is waiting for one, or a fresh start. */
@@ -259,6 +282,18 @@ export function BulkPrintPage() {
   /** Loads a saved profile: its file if the browser kept it, otherwise after the user picks it. */
   async function loadProfile(profile: BulkPrintProfile) {
     setError(null);
+
+    if (profile.settings.numbering) {
+      setImportTab("numbers");
+      setNumbering(profile.settings.numbering);
+      try {
+        printNumbers(numberLabels(profile.settings.numbering, fields), profile);
+      } catch (err) {
+        // The template's fields may have changed since: the form shows what is wrong.
+        if (!(err instanceof NumberingError)) throw err;
+      }
+      return;
+    }
 
     // A profile for a web address needs nothing from the user.
     if (profile.settings.url) {
@@ -300,7 +335,7 @@ export function BulkPrintPage() {
   }
 
   async function saveProfile(replace = false) {
-    if (!data || !source) return;
+    if (!source || (source.kind !== "numbers" && !data)) return;
     setSavingProfile(true);
     setError(null);
 
@@ -311,6 +346,7 @@ export function BulkPrintPage() {
         name,
         {
           ...profileSettings(sourceName, data, hasHeader, mapping, quantityColumn, options.target, copies),
+          ...(source.kind === "numbers" ? { fileName: null, numbering } : {}),
           ...(source.kind === "url"
             ? { fileName: null, url: source.url, urlHeaderName: source.headerName || null, urlHeaderValue: source.headerValue || null }
             : {}),
@@ -321,7 +357,7 @@ export function BulkPrintPage() {
       setProfiles(await listBulkPrintProfiles(templateId));
       setActiveProfile(saved);
       setProfileNotice(
-        t(keptFile || source.kind === "url" ? "printing.bulk.profiles.saved" : "printing.bulk.profiles.savedNoFile", {
+        t(keptFile || source.kind !== "file" ? "printing.bulk.profiles.saved" : "printing.bulk.profiles.savedNoFile", {
           name: saved.name,
         }),
       );
@@ -360,15 +396,13 @@ export function BulkPrintPage() {
 
   // --- Step 3: checking and rendering every label ---
 
-  async function check(
-    source: PrintData,
-    withHeader: boolean,
-    columns: ColumnMapping,
-    quantity: number | null,
-  ) {
-    const labels = buildRows(source, withHeader, fields, columns, quantity);
-    saveMapping(templateId, source, withHeader, columns, quantity);
+  async function checkData(read: PrintData, withHeader: boolean, columns: ColumnMapping, quantity: number | null) {
+    saveMapping(templateId, read, withHeader, columns, quantity);
+    await check(buildRows(read, withHeader, fields, columns, quantity), "match");
+  }
 
+  /** Checks the labels; stopping goes back to the step they were made on. */
+  async function check(labels: BulkRow[], stepBefore: Step) {
     const abort = new AbortController();
     checkAbort.current = abort;
     setError(null);
@@ -406,7 +440,7 @@ export function BulkPrintPage() {
     } catch (err) {
       setBusy(null);
       if (abort.signal.aborted) {
-        setStep("match");
+        setStep(stepBefore);
       } else {
         setError(err instanceof Error ? err.message : t("printing.bulk.check.errorFallback"));
       }
@@ -510,7 +544,9 @@ export function BulkPrintPage() {
     return <p>{t("printing.printTemplate.loading")}</p>;
   }
 
-  const sourceName = source?.kind === "file" ? source.file.name : (source?.url ?? "");
+  const numbered = step === "file" ? importTab === "numbers" : source?.kind === "numbers";
+  const steps = numbered ? STEPS.filter((name) => name !== "match") : STEPS;
+  const sourceName = source?.kind === "file" ? source.file.name : source?.kind === "url" ? source.url : "";
   const fieldName = (name: string) => fields.find((field) => field.name === name)?.label ?? name;
   const width = data?.rows[0]?.length ?? 0;
   const header = data && hasHeader ? data.rows[0] : null;
@@ -525,10 +561,12 @@ export function BulkPrintPage() {
   const checking = busy?.kind === "checking";
   const tapeLengthMm = labelCount * template.currentVersion.widthMm;
   // The profiles card lists the profiles of the import tab that is open.
-  const tabProfiles = profiles.filter((profile) => (profile.settings.url ? "api" : "file") === importTab);
+  const tabProfiles = profiles.filter(
+    ({ settings }) => (settings.numbering ? "numbers" : settings.url ? "api" : "file") === importTab,
+  );
   const shownPage = Math.min(page, Math.max(0, Math.ceil(listed.length / PAGE_SIZE) - 1));
 
-  const saveProfileBlock = data && source && (
+  const saveProfileBlock = source && (
     <div className="bulk-save-profile">
       <label className="properties-field">
         {t("printing.bulk.profiles.saveHeading")}
@@ -547,7 +585,7 @@ export function BulkPrintPage() {
       >
         {savingProfile ? t("printing.bulk.profiles.saving") : t("printing.bulk.profiles.save")}
       </button>
-      <span className="print-form__hint">{profileNotice ?? t("printing.bulk.profiles.saveHint")}</span>
+      <span className="print-form__hint">{profileNotice ?? t(numbered ? "printing.bulk.numbering.saveHint" : "printing.bulk.profiles.saveHint")}</span>
     </div>
   );
 
@@ -564,11 +602,11 @@ export function BulkPrintPage() {
       <PrintModeSwitch templateId={templateId} mode="bulk" bulkAvailable />
 
       <ol className="bulk-steps" aria-label={t("printing.bulk.stepsLabel")}>
-        {STEPS.map((name, index) => (
+        {steps.map((name, index) => (
           <li
             key={name}
             className={`bulk-steps__step${name === step ? " bulk-steps__step--current" : ""}${
-              STEPS.indexOf(step) > index ? " bulk-steps__step--done" : ""
+              steps.indexOf(step) > index ? " bulk-steps__step--done" : ""
             }`}
             aria-current={name === step ? "step" : undefined}
           >
@@ -587,9 +625,11 @@ export function BulkPrintPage() {
       {step === "file" && (
         <div className="bulk-start">
           <div className="card bulk-card">
-            <h3>{t("printing.bulk.file.heading")}</h3>
+            <h3>{t(numbered ? "printing.bulk.numbering.heading" : "printing.bulk.file.heading")}</h3>
             <p className="bulk-card__intro">
-              {t("printing.bulk.file.intro", { fields: fields.map((field) => field.label ?? field.name).join(", ") })}
+              {numbered
+                ? t("printing.bulk.numbering.intro")
+                : t("printing.bulk.file.intro", { fields: fields.map((field) => field.label ?? field.name).join(", ") })}
             </p>
 
             {busy ? (
@@ -661,6 +701,19 @@ export function BulkPrintPage() {
                     </>
                   )}
 
+                  {importTab === "numbers" && numbering && (
+                    <NumberingForm
+                      fields={fields}
+                      value={numbering}
+                      onChange={setNumbering}
+                      onSubmit={(labels) => {
+                        rememberNumbering(templateId, numbering);
+                        setActiveProfile(null);
+                        printNumbers(labels);
+                      }}
+                    />
+                  )}
+
                   {importTab === "api" && (
                     <form
                       className="bulk-url"
@@ -722,7 +775,11 @@ export function BulkPrintPage() {
                       onClick={() => void loadProfile(profile)}
                     >
                       <strong>{profile.name}</strong>
-                      <span>{profile.settings.url ?? profile.settings.filePath ?? profile.settings.fileName ?? ""}</span>
+                      <span>
+                        {profile.settings.numbering
+                          ? Object.values(profile.settings.numbering.patterns).filter(Boolean).join(" · ")
+                          : (profile.settings.url ?? profile.settings.filePath ?? profile.settings.fileName ?? "")}
+                      </span>
                     </button>
                     <button
                       type="button"
@@ -741,7 +798,7 @@ export function BulkPrintPage() {
         </div>
       )}
 
-      {step === "match" && data && source && (
+      {step === "match" && data && source && source.kind !== "numbers" && (
         <div className="card bulk-card">
           <h3>{t("printing.bulk.match.heading")}</h3>
           <p className="bulk-card__intro">
@@ -909,7 +966,7 @@ export function BulkPrintPage() {
               type="button"
               className="btn btn-primary"
               disabled={busy !== null || askSeparator || missing.length > 0 || data.rows.length - (hasHeader ? 1 : 0) < 1}
-              onClick={() => void check(data, hasHeader, mapping, quantityColumn)}
+              onClick={() => void checkData(data, hasHeader, mapping, quantityColumn)}
             >
               {t("printing.bulk.match.continue")}
             </button>
@@ -1066,7 +1123,7 @@ export function BulkPrintPage() {
       {step === "print" && (
         <div className="card bulk-card print-form__fields bulk-print__options">
           <h3>{t("printing.bulk.print.heading", { count: labelCount })}</h3>
-          <p className="bulk-card__intro">{t("printing.bulk.print.note")}</p>
+          {!numbered && <p className="bulk-card__intro">{t("printing.bulk.print.note")}</p>}
 
           <PrintOptionsFields options={options} />
 

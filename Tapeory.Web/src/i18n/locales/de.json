@@ -532,7 +532,57 @@
       "tabs": {
         "label": "Importieren aus",
         "file": "Datei",
-        "api": "API"
+        "api": "API",
+        "numbers": "Nummerierung"
+      },
+      "numbering": {
+        "heading": "Etiketten nummerieren",
+        "intro": "Tapeory zählt und füllt die Felder des Etiketts aus, ganz ohne Datei.",
+        "variables": "Variablen",
+        "variable": "Variable {{name}}",
+        "name": "Name",
+        "kind": "Zählt",
+        "kindNumber": "Zahlen",
+        "kindList": "Eine Liste",
+        "from": "Von",
+        "to": "Bis",
+        "step": "Schritt",
+        "values": "Werte (durch Kommas getrennt oder einer pro Zeile)",
+        "add": "Variable hinzufügen",
+        "remove": "Variable {{name}} entfernen",
+        "combine": "Mehrere Variablen",
+        "nested": "Jede Kombination (die letzte wechselt am schnellsten)",
+        "parallel": "Nebeneinander",
+        "fields": "Was in jedem Feld gedruckt wird",
+        "fieldsHint": "Text mit Variablen in geschweiften Klammern, zum Beispiel Port {n:02}. Ein leeres Feld druckt seinen Standardwert.",
+        "help": "Was in den Klammern stehen kann",
+        "examples": {
+          "0": "die Zahl, wie sie ist",
+          "1": "mit zwei Ziffern: 01, 02, …",
+          "2": "als Buchstabe: A, B, …",
+          "3": "100 mehr als n",
+          "4": "24 pro Gruppe: die Gruppe (Rack 1, 2, …)",
+          "5": "24 pro Gruppe: der Platz in der Gruppe (1 bis 24)"
+        },
+        "count_one": "{{count}} Etikett",
+        "count_other": "{{count}} Etiketten",
+        "missing": "Fehlt noch: ein Text für {{fields}}.",
+        "saveHint": "Merkt sich die Nummerierung und die Druckeinstellungen, um sie beim nächsten Mal mit einem Klick zu laden.",
+        "errors": {
+          "variableName": "„{{name}}“ kann kein Variablenname sein: Verwende Buchstaben und Ziffern, beginnend mit einem Buchstaben.",
+          "variableTwice": "Zwei Variablen heißen {{name}}.",
+          "variableNumbers": "{{name}} braucht einen Anfang, ein Ende und einen Schritt über 0.",
+          "variableEmpty": "Die Liste {{name}} ist leer.",
+          "lengthsDiffer": "Nebeneinander braucht jede Variable gleich viele Werte ({{counts}}).",
+          "tooMany": "Das ergibt {{total}} Etiketten; höchstens {{max}} können auf einmal gedruckt werden.",
+          "unclosed": "Eine schließende Klammer } fehlt: {{text}}",
+          "syntax": "Das lässt sich nicht berechnen: {{text}}",
+          "unknown": "Es gibt keine Variable namens {{name}}.",
+          "notANumber": "„{{text}}“ ist keine Zahl, damit lässt sich nicht rechnen.",
+          "divisionByZero": "Division durch null: {{text}}",
+          "format": "Unbekanntes Format „{{format}}“. Verwende zum Beispiel 02, .1, A oder X.",
+          "letters": "Nur ganze Zahlen ab 1 können Buchstaben sein, nicht {{value}}."
+        }
       }
     },
     "mode": {
@@ -540,7 +590,7 @@
       "single": "Einzelnes Etikett",
       "singleHint": "Werte für ein Etikett eingeben",
       "bulk": "Seriendruck",
-      "bulkHint": "Ein Etikett je Zeile einer Datei oder API",
+      "bulkHint": "Nummerierte Etiketten oder eines je Zeile einer Datei oder API",
       "bulkNeedsFields": "Der Seriendruck braucht eine Vorlage mit Feldern."
     }
   },

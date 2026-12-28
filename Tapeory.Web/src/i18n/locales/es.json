@@ -546,7 +546,58 @@
       "tabs": {
         "label": "Importar desde",
         "file": "Archivo",
-        "api": "API"
+        "api": "API",
+        "numbers": "Numeración"
+      },
+      "numbering": {
+        "heading": "Numerar las etiquetas",
+        "intro": "Tapeory cuenta y rellena los campos de la etiqueta, sin necesidad de un archivo.",
+        "variables": "Variables",
+        "variable": "Variable {{name}}",
+        "name": "Nombre",
+        "kind": "Cuenta",
+        "kindNumber": "Números",
+        "kindList": "Una lista",
+        "from": "Desde",
+        "to": "Hasta",
+        "step": "Paso",
+        "values": "Valores (separados por comas, o uno por línea)",
+        "add": "Añadir una variable",
+        "remove": "Quitar la variable {{name}}",
+        "combine": "Varias variables",
+        "nested": "Todas las combinaciones (la última cambia más rápido)",
+        "parallel": "En paralelo",
+        "fields": "Qué se imprime en cada campo",
+        "fieldsHint": "Texto con variables entre llaves, por ejemplo Port {n:02}. Un campo vacío imprime su valor predeterminado.",
+        "help": "Qué se puede escribir entre llaves",
+        "examples": {
+          "0": "el número tal cual",
+          "1": "con dos cifras: 01, 02, …",
+          "2": "como letra: A, B, …",
+          "3": "100 más que n",
+          "4": "24 por grupo: el grupo (rack 1, 2, …)",
+          "5": "24 por grupo: el lugar en el grupo (1 a 24)"
+        },
+        "count_one": "{{count}} etiqueta",
+        "count_many": "{{count}} etiquetas",
+        "count_other": "{{count}} etiquetas",
+        "missing": "Falta todavía: un texto para {{fields}}.",
+        "saveHint": "Guarda la numeración y los ajustes de impresión, para cargarlos con un clic la próxima vez.",
+        "errors": {
+          "variableName": "«{{name}}» no puede ser el nombre de una variable: usa letras y cifras, empezando por una letra.",
+          "variableTwice": "Dos variables se llaman {{name}}.",
+          "variableNumbers": "{{name}} necesita un inicio, un final y un paso mayor que 0.",
+          "variableEmpty": "La lista {{name}} está vacía.",
+          "lengthsDiffer": "En paralelo, cada variable necesita el mismo número de valores ({{counts}}).",
+          "tooMany": "Eso son {{total}} etiquetas; se pueden imprimir como máximo {{max}} a la vez.",
+          "unclosed": "Falta una llave de cierre }: {{text}}",
+          "syntax": "Esto no se puede calcular: {{text}}",
+          "unknown": "No hay ninguna variable llamada {{name}}.",
+          "notANumber": "«{{text}}» no es un número, no se puede calcular con él.",
+          "divisionByZero": "División por cero: {{text}}",
+          "format": "Formato «{{format}}» desconocido. Usa por ejemplo 02, .1, A o X.",
+          "letters": "Solo los números enteros a partir de 1 pueden ser letras, no {{value}}."
+        }
       }
     },
     "mode": {
@@ -554,7 +605,7 @@
       "single": "Una sola etiqueta",
       "singleHint": "Escribe los valores de una etiqueta",
       "bulk": "Impresión en serie",
-      "bulkHint": "Una etiqueta por fila de un archivo o una API",
+      "bulkHint": "Etiquetas numeradas, o una por fila de un archivo o una API",
       "bulkNeedsFields": "La impresión en serie necesita una plantilla con campos."
     }
   },

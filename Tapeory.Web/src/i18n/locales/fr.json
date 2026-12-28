@@ -546,7 +546,58 @@
       "tabs": {
         "label": "Importer depuis",
         "file": "Fichier",
-        "api": "API"
+        "api": "API",
+        "numbers": "Numérotation"
+      },
+      "numbering": {
+        "heading": "Numéroter les étiquettes",
+        "intro": "Tapeory compte et remplit les champs de l’étiquette, sans fichier.",
+        "variables": "Variables",
+        "variable": "Variable {{name}}",
+        "name": "Nom",
+        "kind": "Compte",
+        "kindNumber": "Des nombres",
+        "kindList": "Une liste",
+        "from": "De",
+        "to": "À",
+        "step": "Pas",
+        "values": "Valeurs (séparées par des virgules, ou une par ligne)",
+        "add": "Ajouter une variable",
+        "remove": "Supprimer la variable {{name}}",
+        "combine": "Plusieurs variables",
+        "nested": "Toutes les combinaisons (la dernière change le plus vite)",
+        "parallel": "En parallèle",
+        "fields": "Ce qui est imprimé dans chaque champ",
+        "fieldsHint": "Du texte avec des variables entre accolades, par exemple Port {n:02}. Un champ vide imprime sa valeur par défaut.",
+        "help": "Ce qu’on peut écrire entre accolades",
+        "examples": {
+          "0": "le nombre tel quel",
+          "1": "avec deux chiffres : 01, 02, …",
+          "2": "en lettre : A, B, …",
+          "3": "100 de plus que n",
+          "4": "24 par groupe : le groupe (baie 1, 2, …)",
+          "5": "24 par groupe : la place dans le groupe (1 à 24)"
+        },
+        "count_one": "{{count}} étiquette",
+        "count_many": "{{count}} étiquettes",
+        "count_other": "{{count}} étiquettes",
+        "missing": "Il manque encore : un texte pour {{fields}}.",
+        "saveHint": "Conserve la numérotation et les réglages d’impression, pour les charger en un clic la prochaine fois.",
+        "errors": {
+          "variableName": "« {{name}} » ne peut pas être un nom de variable : utilisez des lettres et des chiffres, en commençant par une lettre.",
+          "variableTwice": "Deux variables s’appellent {{name}}.",
+          "variableNumbers": "{{name}} a besoin d’un début, d’une fin et d’un pas supérieur à 0.",
+          "variableEmpty": "La liste {{name}} est vide.",
+          "lengthsDiffer": "En parallèle, chaque variable doit avoir le même nombre de valeurs ({{counts}}).",
+          "tooMany": "Cela fait {{total}} étiquettes ; on peut en imprimer au plus {{max}} à la fois.",
+          "unclosed": "Il manque une accolade fermante } : {{text}}",
+          "syntax": "Calcul impossible : {{text}}",
+          "unknown": "Il n’y a pas de variable nommée {{name}}.",
+          "notANumber": "« {{text}} » n’est pas un nombre, on ne peut pas calculer avec.",
+          "divisionByZero": "Division par zéro : {{text}}",
+          "format": "Format « {{format}} » inconnu. Utilisez par exemple 02, .1, A ou X.",
+          "letters": "Seuls les nombres entiers à partir de 1 peuvent devenir des lettres, pas {{value}}."
+        }
       }
     },
     "mode": {
@@ -554,7 +605,7 @@
       "single": "Une seule étiquette",
       "singleHint": "Saisir les valeurs d'une étiquette",
       "bulk": "Impression en série",
-      "bulkHint": "Une étiquette par ligne d'un fichier ou d'une API",
+      "bulkHint": "Étiquettes numérotées, ou une par ligne d’un fichier ou d’une API",
       "bulkNeedsFields": "L'impression en série nécessite un modèle avec des champs."
     }
   },

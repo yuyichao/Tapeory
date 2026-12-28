@@ -1,3 +1,5 @@
+import type { Numbering } from "../printing/numbering";
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
 
 export interface BulkPrintProfileColumn {
@@ -29,6 +31,8 @@ export interface BulkPrintProfileSettings {
   url?: string | null;
   urlHeaderName?: string | null;
   urlHeaderValue?: string | null;
+  /** How the labels are numbered, instead of coming from data. */
+  numbering?: Numbering | null;
 }
 
 export interface BulkPrintProfile {

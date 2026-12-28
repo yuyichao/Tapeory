@@ -546,7 +546,58 @@
       "tabs": {
         "label": "Importa da",
         "file": "File",
-        "api": "API"
+        "api": "API",
+        "numbers": "Numerazione"
+      },
+      "numbering": {
+        "heading": "Numerare le etichette",
+        "intro": "Tapeory conta e compila i campi dell’etichetta, senza bisogno di un file.",
+        "variables": "Variabili",
+        "variable": "Variabile {{name}}",
+        "name": "Nome",
+        "kind": "Conta",
+        "kindNumber": "Numeri",
+        "kindList": "Un elenco",
+        "from": "Da",
+        "to": "A",
+        "step": "Passo",
+        "values": "Valori (separati da virgole, o uno per riga)",
+        "add": "Aggiungi una variabile",
+        "remove": "Rimuovi la variabile {{name}}",
+        "combine": "Più variabili",
+        "nested": "Tutte le combinazioni (l’ultima cambia più in fretta)",
+        "parallel": "In parallelo",
+        "fields": "Cosa stampare in ogni campo",
+        "fieldsHint": "Testo con variabili tra parentesi graffe, per esempio Port {n:02}. Un campo vuoto stampa il suo valore predefinito.",
+        "help": "Cosa si può scrivere tra parentesi graffe",
+        "examples": {
+          "0": "il numero così com’è",
+          "1": "con due cifre: 01, 02, …",
+          "2": "come lettera: A, B, …",
+          "3": "100 in più di n",
+          "4": "24 per gruppo: il gruppo (rack 1, 2, …)",
+          "5": "24 per gruppo: il posto nel gruppo (da 1 a 24)"
+        },
+        "count_one": "{{count}} etichetta",
+        "count_many": "{{count}} etichette",
+        "count_other": "{{count}} etichette",
+        "missing": "Manca ancora: un testo per {{fields}}.",
+        "saveHint": "Conserva la numerazione e le impostazioni di stampa, per caricarle con un clic la prossima volta.",
+        "errors": {
+          "variableName": "«{{name}}» non può essere il nome di una variabile: usa lettere e cifre, iniziando con una lettera.",
+          "variableTwice": "Due variabili si chiamano {{name}}.",
+          "variableNumbers": "{{name}} richiede un inizio, una fine e un passo maggiore di 0.",
+          "variableEmpty": "L’elenco {{name}} è vuoto.",
+          "lengthsDiffer": "In parallelo, ogni variabile deve avere lo stesso numero di valori ({{counts}}).",
+          "tooMany": "Sono {{total}} etichette; se ne possono stampare al massimo {{max}} alla volta.",
+          "unclosed": "Manca una parentesi graffa chiusa }: {{text}}",
+          "syntax": "Questo non si può calcolare: {{text}}",
+          "unknown": "Non c’è nessuna variabile chiamata {{name}}.",
+          "notANumber": "«{{text}}» non è un numero, quindi non ci si può calcolare.",
+          "divisionByZero": "Divisione per zero: {{text}}",
+          "format": "Formato «{{format}}» sconosciuto. Usa per esempio 02, .1, A o X.",
+          "letters": "Solo i numeri interi da 1 in poi possono essere lettere, non {{value}}."
+        }
       }
     },
     "mode": {
@@ -554,7 +605,7 @@
       "single": "Etichetta singola",
       "singleHint": "Inserisci i valori di un'etichetta",
       "bulk": "Stampa in serie",
-      "bulkHint": "Un'etichetta per riga di un file o di un'API",
+      "bulkHint": "Etichette numerate, o una per riga di un file o di un’API",
       "bulkNeedsFields": "La stampa in serie richiede un modello con campi."
     }
   },

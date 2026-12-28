@@ -76,8 +76,8 @@ upload, and print job stays with you.
 **Printing**
 - Print form with values for each field, quantity, printer choice, print quality, cutting
   (auto cut, half cut, cut at end, chain printing, cut marks), and a preview that updates as you type
-- **Bulk printing:** one label per row of an Excel, CSV or text file, checked and previewed
-  before it prints (see [Bulk printing](#bulk-printing))
+- **Bulk printing:** one label per row of an Excel, CSV or text file, or numbered labels,
+  checked and previewed before it prints (see [Bulk printing](#bulk-printing))
 - Server-side rendering to PNG (300 DPI) and PDF with SkiaSharp
 - Background print queue, with a job history and per-label previews
 - Printing on Brother P-touch (PT, 180 and 360 dpi) and QL printers (300 dpi) in Brother's raster
@@ -364,6 +364,21 @@ rows** continues with exactly the rows that didn't come out.
 **JSON.** A JSON file needs a list of records, such as `[{"name": "Box", "sku": "A-1"}, …]`. The
 property names are the column headers. The list may also sit inside the document
 (`{"data": {"items": [...]}}`), and nested objects become columns named like `address.city`.
+
+**Numbering (web app).** The **Numbering** tab makes the labels without any data. **Variables**
+count from one number to another in steps (up or down), or go through a list of texts. Every
+field then gets a text with variables in braces, so any number of fields can count at once:
+
+| Text | Prints (n = 1, 2, …) |
+| --- | --- |
+| `Port {n}` | Port 1, Port 2, … |
+| `Port {n:02}` | Port 01, Port 02, … (`:02` two digits, `:.1` one decimal, `:A` letters, `:X` hexadecimal) |
+| `10.0.0.{n+10}` | 10.0.0.11, 10.0.0.12, … |
+| `Rack {(n-1)//24+1} / {(n-1)%24+1}` | Rack 1 / 1 … Rack 1 / 24, Rack 2 / 1, … (`//` and `%` divide and round down) |
+
+With several variables, Tapeory prints every combination (the last variable changes fastest) or
+advances them side by side. `{{` and `}}` print the braces themselves. A numbering makes up to
+5,000 labels and can be saved as a profile.
 
 **From a web address (REST).** Instead of a file, enter an address such as
 `https://erp.example/api/items`. Tapeory's server (in the desktop app: the app itself) sends a

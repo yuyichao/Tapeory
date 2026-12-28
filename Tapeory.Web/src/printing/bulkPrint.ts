@@ -158,22 +158,23 @@ export function initialMapping(
 /** The settings to save as a profile: how the file was read and which column fills which field. */
 export function profileSettings(
   fileName: string,
-  data: PrintData,
+  /** Null for labels that don't come from data (numbering). */
+  data: PrintData | null,
   hasHeader: boolean,
   mapping: ColumnMapping,
   quantityColumn: number | null,
   print: { printerId: number | null; printerName: string | null; quality?: string; cutMode?: string },
   copies = 1,
 ): BulkPrintProfileSettings {
-  const header = hasHeader ? data.rows[0] : null;
+  const header = data && hasHeader ? data.rows[0] : null;
 
   return {
     fileName,
     filePath: null,
-    separator: data.kind === "text" ? data.separator : null,
-    sheet: data.kind === "spreadsheet" ? data.sheet : null,
-    hasHeader,
-    columns: Object.entries(mapping)
+    separator: data?.kind === "text" ? data.separator : null,
+    sheet: data?.kind === "spreadsheet" ? data.sheet : null,
+    hasHeader: data !== null && hasHeader,
+    columns: Object.entries(data ? mapping : {})
       .filter((entry): entry is [string, number] => entry[1] != null)
       .map(([field, column]) => ({ field, column, header: header?.[column] ?? null })),
     quantityColumn,
