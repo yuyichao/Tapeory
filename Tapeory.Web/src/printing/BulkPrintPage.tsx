@@ -17,6 +17,7 @@ import {
   saveBulkPrintProfile,
   type BulkPrintProfile,
 } from "../api/bulkPrintProfiles";
+import { useAuth } from "../auth/AuthContext";
 import { NumberInput } from "../components/NumberInput";
 import { PrinterIcon, TrashIcon } from "../components/icons";
 import { Pager } from "../components/Pager";
@@ -82,6 +83,9 @@ export function BulkPrintPage() {
   const params = useParams<{ id: string }>();
   const templateId = Number(params.id);
   const navigate = useNavigate();
+  // Profiles belong to an account, and getting data from a web address is the server's request.
+  const { isGuest } = useAuth();
+  const importTabs = IMPORT_TABS.filter((tab) => !isGuest || tab !== "api");
 
   const [template, setTemplate] = useState<TemplateDetailResponse | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -159,7 +163,7 @@ export function BulkPrintPage() {
         setTemplate(detail);
         setNumbering(initialNumbering(templateId, detail.currentVersion.fields));
       })
-      .then(() => listBulkPrintProfiles(templateId))
+      .then(() => (isGuest ? [] : listBulkPrintProfiles(templateId)))
       .then((saved) => {
         if (!cancelled) setProfiles(saved);
       })
@@ -580,7 +584,7 @@ export function BulkPrintPage() {
   );
   const shownPage = Math.min(page, Math.max(0, Math.ceil(listed.length / PAGE_SIZE) - 1));
 
-  const saveProfileBlock = source && (
+  const saveProfileBlock = !isGuest && source && (
     <div className="bulk-save-profile">
       <label className="properties-field">
         {t("printing.bulk.profiles.saveHeading")}
@@ -637,7 +641,7 @@ export function BulkPrintPage() {
       )}
 
       {step === "file" && (
-        <div className="bulk-start">
+        <div className={`bulk-start${isGuest ? " bulk-start--single" : ""}`}>
           <div className="card bulk-card">
             <h3>{t(numbered ? "printing.bulk.numbering.heading" : "printing.bulk.file.heading")}</h3>
             <p className="bulk-card__intro">
@@ -658,7 +662,7 @@ export function BulkPrintPage() {
             ) : (
               <>
                 <div className="bulk-tabs" role="tablist" aria-label={t("printing.bulk.tabs.label")}>
-                  {IMPORT_TABS.map((tab) => (
+                  {importTabs.map((tab) => (
                     <button
                       key={tab}
                       type="button"
@@ -773,42 +777,44 @@ export function BulkPrintPage() {
             )}
           </div>
 
-          <div className="card bulk-card bulk-profiles">
-            <h3>{t("printing.bulk.profiles.headingFor", { tab: t(`printing.bulk.tabs.${importTab}`) })}</h3>
-            <p className="bulk-card__intro">{t("printing.bulk.profiles.intro")}</p>
-            {tabProfiles.length === 0 ? (
-              <p className="print-form__hint">{t("printing.bulk.profiles.empty")}</p>
-            ) : (
-              <ul>
-                {tabProfiles.map((profile) => (
-                  <li key={profile.id}>
-                    <button
-                      type="button"
-                      className="bulk-profile"
-                      title={t("printing.bulk.profiles.load", { name: profile.name })}
-                      onClick={() => void loadProfile(profile)}
-                    >
-                      <strong>{profile.name}</strong>
-                      <span>
-                        {profile.settings.numbering
-                          ? Object.values(profile.settings.numbering.patterns).filter(Boolean).join(" · ")
-                          : (profile.settings.url ?? profile.settings.filePath ?? profile.settings.fileName ?? "")}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      className="icon-link icon-link--danger"
-                      aria-label={t("printing.bulk.profiles.delete", { name: profile.name })}
-                      title={t("printing.bulk.profiles.delete", { name: profile.name })}
-                      onClick={() => void removeProfile(profile)}
-                    >
-                      <TrashIcon />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          {!isGuest && (
+            <div className="card bulk-card bulk-profiles">
+              <h3>{t("printing.bulk.profiles.headingFor", { tab: t(`printing.bulk.tabs.${importTab}`) })}</h3>
+              <p className="bulk-card__intro">{t("printing.bulk.profiles.intro")}</p>
+              {tabProfiles.length === 0 ? (
+                <p className="print-form__hint">{t("printing.bulk.profiles.empty")}</p>
+              ) : (
+                <ul>
+                  {tabProfiles.map((profile) => (
+                    <li key={profile.id}>
+                      <button
+                        type="button"
+                        className="bulk-profile"
+                        title={t("printing.bulk.profiles.load", { name: profile.name })}
+                        onClick={() => void loadProfile(profile)}
+                      >
+                        <strong>{profile.name}</strong>
+                        <span>
+                          {profile.settings.numbering
+                            ? Object.values(profile.settings.numbering.patterns).filter(Boolean).join(" · ")
+                            : (profile.settings.url ?? profile.settings.filePath ?? profile.settings.fileName ?? "")}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="icon-link icon-link--danger"
+                        aria-label={t("printing.bulk.profiles.delete", { name: profile.name })}
+                        title={t("printing.bulk.profiles.delete", { name: profile.name })}
+                        onClick={() => void removeProfile(profile)}
+                      >
+                        <TrashIcon />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
       )}
 

@@ -22,6 +22,14 @@ versions may include breaking changes.
   1,000 mm long. It works for repeated single labels and for the rows of a bulk print, with a
   preview of the whole strip, and is saved in bulk print profiles. The API takes it as `strip` in
   a print job's items and in the template preview.
+- **Allow designing and printing without signing in** (Settings → Users, off by default): anyone who
+  can reach Tapeory can see, copy and print public templates, one at a time or in bulk from a file or
+  a numbering, and make new ones, which they can change later in the same browser. The print history
+  shows their jobs as "Guest". The history itself, printers, settings and everything else still need
+  an account.
+
+### Changed
+- Once accounts exist, `/api/health` tells the server's storage folder only to signed-in accounts.
 
 ## [0.7.2] - 2026-12-28
 

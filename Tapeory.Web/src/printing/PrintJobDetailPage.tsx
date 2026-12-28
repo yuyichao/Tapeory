@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { cancelPrintJob, getPrintJob, reprintUnprinted, type PrintJobResponse } from "../api/printJobs";
+import { useAuth } from "../auth/AuthContext";
 import { Pager } from "../components/Pager";
 import { ProgressBar } from "../components/ProgressBar";
 import { useUnits } from "../settings/AppSettingsContext";
@@ -26,6 +27,7 @@ export function PrintJobDetailPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const navigate = useNavigate();
   const units = useUnits();
+  const { isGuest } = useAuth();
 
   async function stop() {
     setStopping(true);
@@ -104,9 +106,11 @@ export function PrintJobDetailPage() {
           <Link className="btn" to="/templates">
             <span className="back-arrow" aria-hidden="true">←</span> {t("printing.printJobDetail.backToTemplates")}
           </Link>
-          <Link className="btn" to="/print-jobs">
-            <span className="back-arrow" aria-hidden="true">←</span> {t("printing.printJobDetail.backToHistory")}
-          </Link>
+          {!isGuest && (
+            <Link className="btn" to="/print-jobs">
+              <span className="back-arrow" aria-hidden="true">←</span> {t("printing.printJobDetail.backToHistory")}
+            </Link>
+          )}
         </div>
       </div>
 
