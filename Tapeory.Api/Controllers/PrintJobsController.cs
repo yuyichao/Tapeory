@@ -1,6 +1,7 @@
 using Tapeory.Api.Auth;
 using Tapeory.Api.Data.Entities;
 using Tapeory.Api.PrintJobs;
+using Tapeory.Api.Rendering;
 using Tapeory.Api.Storage;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,6 +19,35 @@ public sealed class PrintJobsController(PrintJobService printJobs, FileStorageSe
         CancellationToken cancellationToken)
     {
         return await CreatedAsync(await printJobs.CreateAsync(request, cancellationToken, Author()), cancellationToken);
+    }
+
+    /// <summary>Prints a text without a template, on a label laid out around it.</summary>
+    [HttpPost("quick")]
+    [AllowGuests]
+    public async Task<IActionResult> QuickPrint([FromBody] QuickPrintRequest request, CancellationToken cancellationToken)
+    {
+        return await CreatedAsync(await printJobs.QuickPrintAsync(request, cancellationToken, Author()), cancellationToken);
+    }
+
+    /// <summary>The label a quick print would make: its size, its font size and an image of it.</summary>
+    [HttpPost("quick/preview")]
+    [AllowGuests]
+    public async Task<IActionResult> PreviewQuickPrint(
+        [FromBody] QuickPreviewRequest request,
+        [FromServices] LabelRenderer renderer,
+        CancellationToken cancellationToken)
+    {
+        var (layout, error) = await printJobs.LayOutAsync(request.Label, request.PrinterId, cancellationToken);
+
+        if (layout is null)
+        {
+            return Problem(error, statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        var png = renderer.RenderPng(LabelDocumentParser.Parse(layout.EditorJson), layout.FieldValues, _ => null);
+
+        return Ok(new QuickPreviewResponse(
+            layout.WidthMm, layout.HeightMm, layout.FontSize, layout.MissingCharacters, Convert.ToBase64String(png)));
     }
 
     /// <summary>Stops a job. A waiting job is cancelled at once; one that is printing stops after

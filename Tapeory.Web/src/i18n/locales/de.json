@@ -324,8 +324,27 @@
       "loadErrorFallback": "Vorlage konnte nicht geladen werden.",
       "previewErrorFallback": "Vorschau konnte nicht gerendert werden.",
       "submitErrorFallback": "Druckauftrag konnte nicht gesendet werden.",
-      "tapeMismatch": "Im Drucker ist {{loaded}}-mm-Band eingelegt, diese Vorlage braucht aber {{needed}}-mm-Band. Lege vor dem Drucken {{needed}}-mm-Band ein.",
+      "tapeMismatch": "Im Drucker ist {{loaded}}-mm-Band eingelegt, dieses Etikett braucht aber {{needed}}-mm-Band. Lege vor dem Drucken {{needed}}-mm-Band ein.",
       "optionElsewhereSuffix": " (an {{name}})"
+    },
+    "quickPrint": {
+      "title": "Schnelldruck",
+      "another": "Neuer Schnelldruck",
+      "hint": "Druckt einen Text, ohne eine Vorlage anzulegen.",
+      "text": "Text",
+      "tape": "Band",
+      "tapeLoaded": "Im Drucker: {{size}}",
+      "tapeAsking": "Drucker wird gefragt…",
+      "more": "Schrift und Größe",
+      "fontSizeAuto": "So groß wie möglich",
+      "length": "Länge ({{unit}})",
+      "lengthAuto": "So lang wie der Text",
+      "enterText": "Gib einen Text ein, um das Etikett zu sehen.",
+      "result": "{{size}} · {{fontSize}} pt",
+      "missing": "Keine Schriftart auf dem Server enthält diese Zeichen, sie werden als Kästchen gedruckt: {{characters}}",
+      "print": "Drucken",
+      "previewError": "Vorschau konnte nicht erstellt werden.",
+      "printError": "Druckauftrag konnte nicht gesendet werden."
     },
     "printJobsList": {
       "title": "Druckverlauf",

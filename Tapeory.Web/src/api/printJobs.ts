@@ -49,6 +49,8 @@ export interface PrintJobResponse {
   templateName: string;
   /** The template has since been deleted: show its name, but it can't be opened or printed. */
   templateDeleted?: boolean;
+  /** Printed without a template: the text is the item's field "text". */
+  quickPrint?: boolean;
   templateVersionNumber: number;
   printerId: number | null;
   printerName: string | null;
@@ -68,8 +70,9 @@ async function parseJsonOrThrow<T>(response: Response): Promise<T> {
     const problem = await response.json().catch(() => null);
     const detail =
       problem?.detail ??
-      problem?.title ??
+      // Before the title, which only says that there are errors.
       (problem?.errors ? Object.values(problem.errors).flat().join(" ") : null) ??
+      problem?.title ??
       `Request failed with status ${response.status}`;
     throw new Error(detail);
   }
@@ -84,6 +87,54 @@ export async function createPrintJob(request: CreatePrintJobRequest): Promise<Pr
     body: JSON.stringify(request),
   });
   return parseJsonOrThrow(response);
+}
+
+/** A text to print without a template. What is left out is made to fit the text and the tape. */
+export interface QuickLabelRequest {
+  text: string;
+  /** The width of the tape. */
+  heightMm: number;
+  media: string;
+  /** The label's length. */
+  widthMm?: number;
+  fontSize?: number;
+  fontFamily: string;
+  bold: boolean;
+}
+
+export interface QuickPrintRequest {
+  label: QuickLabelRequest;
+  quantity: number;
+  printerId: number | null;
+  printerName: string | null;
+  quality?: string;
+  cutMode?: CutMode;
+}
+
+export interface QuickPreviewResponse {
+  widthMm: number;
+  heightMm: number;
+  fontSize: number;
+  /** Characters no font on the server has; they print as boxes. */
+  missingCharacters: string;
+  /** A PNG image in Base64. */
+  image: string;
+}
+
+function postJson(path: string, body: unknown): Promise<Response> {
+  return fetch(`${API_BASE_URL}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function quickPrint(request: QuickPrintRequest): Promise<PrintJobResponse> {
+  return parseJsonOrThrow(await postJson("/print-jobs/quick", request));
+}
+
+export async function previewQuickPrint(label: QuickLabelRequest, printerId: number | null): Promise<QuickPreviewResponse> {
+  return parseJsonOrThrow(await postJson("/print-jobs/quick/preview", { label, printerId }));
 }
 
 export async function getPrintJob(id: number): Promise<PrintJobResponse> {

@@ -829,6 +829,9 @@ export function TemplatesListPage() {
               />
             </>
           )}
+          <Link className="btn" to="/quick-print">
+            {t("printing.quickPrint.title")}
+          </Link>
           <Link className="btn btn-primary" to="/templates/new">
             {t("templates.newTemplate")}
           </Link>

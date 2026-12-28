@@ -326,8 +326,27 @@
       "loadErrorFallback": "No se pudo cargar la plantilla.",
       "previewErrorFallback": "No se pudo generar la vista previa.",
       "submitErrorFallback": "No se pudo enviar el trabajo de impresión.",
-      "tapeMismatch": "La impresora tiene cargada cinta de {{loaded}} mm, pero esta plantilla necesita cinta de {{needed}} mm. Carga cinta de {{needed}} mm antes de imprimir.",
+      "tapeMismatch": "La impresora tiene cargada cinta de {{loaded}} mm, pero esta etiqueta necesita cinta de {{needed}} mm. Carga cinta de {{needed}} mm antes de imprimir.",
       "optionElsewhereSuffix": " (en {{name}})"
+    },
+    "quickPrint": {
+      "title": "Impresión rápida",
+      "another": "Nueva impresión rápida",
+      "hint": "Imprime un texto sin crear una plantilla.",
+      "text": "Texto",
+      "tape": "Cinta",
+      "tapeLoaded": "En la impresora: {{size}}",
+      "tapeAsking": "Consultando la impresora…",
+      "more": "Fuente y tamaño",
+      "fontSizeAuto": "Lo más grande posible",
+      "length": "Longitud ({{unit}})",
+      "lengthAuto": "La del texto",
+      "enterText": "Escribe un texto para ver la etiqueta.",
+      "result": "{{size}} · {{fontSize}} pt",
+      "missing": "Ninguna fuente del servidor tiene estos caracteres, así que se imprimen como recuadros: {{characters}}",
+      "print": "Imprimir",
+      "previewError": "No se pudo generar la vista previa.",
+      "printError": "No se pudo enviar el trabajo de impresión."
     },
     "printJobsList": {
       "title": "Historial de impresión",

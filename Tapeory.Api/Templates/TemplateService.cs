@@ -159,7 +159,8 @@ public sealed class TemplateService(
 
         if (!string.IsNullOrWhiteSpace(request.Status))
         {
-            if (!Enum.TryParse<TemplateStatus>(request.Status, true, out var parsedStatus))
+            if (!Enum.TryParse<TemplateStatus>(request.Status, true, out var parsedStatus)
+                || parsedStatus == TemplateStatus.QuickPrint)
             {
                 throw new ArgumentException($"Unknown template status '{request.Status}'.");
             }

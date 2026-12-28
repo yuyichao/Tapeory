@@ -24,15 +24,20 @@ versions may include breaking changes.
   a print job's items and in the template preview.
 - **Allow designing and printing without signing in** (Settings → Users, off by default): anyone who
   can reach Tapeory can see, copy and print public templates, one at a time or in bulk from a file or
-  a numbering, and make new ones, which they can change later in the same browser. The print history
-  shows their jobs as "Guest". The history itself, printers, settings and everything else still need
-  an account.
+  a numbering, and make new ones, which they can change later in the same browser. They can also use
+  the quick print. The print history shows their jobs as "Guest". The history itself, printers,
+  settings and everything else still need an account.
 - Web app: **Find printers on the network** in the printer form lists the label printers that answer
   on the server's local network. Choosing one fills in its model, address, port and name, and
   printers already added are marked. In a Docker container it needs the host's network. The API has
   it as `GET /api/printers/network`.
 - Web app: **Tape in a printer** next to the label's height in the editor asks a printer which tape
   is loaded and sets the height to it.
+- Web app: **Quick print** on the Templates page prints a text without making a template. The label
+  takes the height of the tape in the printer, the text is as large as fits, and the label is as
+  long as the text; font size, length, font and tape can also be set. Such a job shows up in the
+  print history like any other. The API has it as `POST /api/print-jobs/quick`, with a preview at
+  `/api/print-jobs/quick/preview`.
 
 ### Changed
 - Once accounts exist, `/api/health` tells the server's storage folder only to signed-in accounts.

@@ -268,4 +268,15 @@ describe("PrintJobsListPage", () => {
     expect(screen.queryByRole("link", { name: "Old Label" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /print again/i })).not.toBeInTheDocument();
   });
+
+  it("shows the text of a quick print, which has no template", async () => {
+    const items = [{ id: 1, fieldValues: { text: "Pump 3" }, quantity: 1, status: "Completed", errorMessage: null, previewUrl: null }];
+    const quick = { ...makeJob(5, { templateName: "Quick print", templateDeleted: true }), quickPrint: true, items };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse([quick])));
+    renderPage();
+
+    expect(await screen.findByText("Pump 3")).toBeInTheDocument();
+    expect(screen.getByText("Quick print")).toBeInTheDocument();
+    expect(screen.queryByText("Template deleted")).not.toBeInTheDocument();
+  });
 });

@@ -60,6 +60,7 @@ public static class PrintJobMapper
             job.TemplateId,
             templateName,
             job.Template.DeletedAt is not null,
+            job.Template.Status == TemplateStatus.QuickPrint,
             job.TemplateVersionNumber,
             job.PrinterId,
             job.PrinterName,

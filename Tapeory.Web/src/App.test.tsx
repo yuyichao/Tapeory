@@ -98,6 +98,12 @@ describe("App routing", () => {
       }
     });
 
+    it("has the quick print", async () => {
+      openAt("/quick-print");
+
+      expect(await screen.findByRole("heading", { name: "Quick print" })).toBeInTheDocument();
+    });
+
     it.each(["/settings", "/print-jobs", "/printers", "/about"])("asks to sign in at %s", async (path) => {
       openAt(path);
 

@@ -326,8 +326,27 @@
       "loadErrorFallback": "Impossibile caricare il modello.",
       "previewErrorFallback": "Impossibile generare l'anteprima.",
       "submitErrorFallback": "Impossibile inviare il lavoro di stampa.",
-      "tapeMismatch": "Nella stampante è caricato un nastro da {{loaded}} mm, ma questo modello richiede un nastro da {{needed}} mm. Carica un nastro da {{needed}} mm prima di stampare.",
+      "tapeMismatch": "Nella stampante è caricato un nastro da {{loaded}} mm, ma questa etichetta richiede un nastro da {{needed}} mm. Carica un nastro da {{needed}} mm prima di stampare.",
       "optionElsewhereSuffix": " (su {{name}})"
+    },
+    "quickPrint": {
+      "title": "Stampa rapida",
+      "another": "Nuova stampa rapida",
+      "hint": "Stampa un testo senza creare un modello.",
+      "text": "Testo",
+      "tape": "Nastro",
+      "tapeLoaded": "Nella stampante: {{size}}",
+      "tapeAsking": "Richiesta alla stampante…",
+      "more": "Carattere e dimensioni",
+      "fontSizeAuto": "Più grande possibile",
+      "length": "Lunghezza ({{unit}})",
+      "lengthAuto": "Quella del testo",
+      "enterText": "Inserisci un testo per vedere l’etichetta.",
+      "result": "{{size}} · {{fontSize}} pt",
+      "missing": "Nessun font sul server contiene questi caratteri, quindi vengono stampati come riquadri: {{characters}}",
+      "print": "Stampa",
+      "previewError": "Impossibile generare l’anteprima.",
+      "printError": "Impossibile inviare il lavoro di stampa."
     },
     "printJobsList": {
       "title": "Cronologia di stampa",

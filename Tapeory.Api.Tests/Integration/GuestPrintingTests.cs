@@ -335,6 +335,37 @@ public sealed class GuestPrintingTests(TapeoryWebApplicationFactory factory) : I
     }
 
     [Fact]
+    public async Task Guest_PrintsATextWithoutATemplate_ForTheirEyesOnly()
+    {
+        var admin = await AdminAsync();
+        var guest = NewClient();
+        var otherGuest = NewClient();
+        var label = new QuickLabelRequest("Pump 3", 12, "tze-12", FontFamily: "Inter");
+
+        var preview = await guest.PostAsJsonAsync("/api/print-jobs/quick/preview", new QuickPreviewRequest(label, null), JsonOptions);
+        Assert.Equal(HttpStatusCode.OK, preview.StatusCode);
+
+        var printed = await guest.PostAsJsonAsync("/api/print-jobs/quick", new QuickPrintRequest(label, null, null), JsonOptions);
+        Assert.Equal(HttpStatusCode.Created, printed.StatusCode);
+        var job = (await printed.Content.ReadFromJsonAsync<PrintJobResponse>(JsonOptions))!;
+
+        Assert.True(job.QuickPrint);
+        Assert.Equal("Guest", job.PrintedBy);
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(guest, $"/api/print-jobs/{job.Id}"));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(admin, $"/api/print-jobs/{job.Id}"));
+
+        // Its label is hidden like any other quick print's, though a guest's templates are public.
+        Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(otherGuest, $"/api/print-jobs/{job.Id}"));
+
+        foreach (var client in new[] { guest, otherGuest, admin })
+        {
+            Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(client, $"/api/templates/{job.TemplateId}"));
+            Assert.DoesNotContain(
+                (await client.GetFromJsonAsync<List<TemplateSummaryResponse>>("/api/templates", JsonOptions))!, template => template.Id == job.TemplateId);
+        }
+    }
+
+    [Fact]
     public async Task TheServersFolder_IsForAccountsOnly()
     {
         static async Task<string?> PathAsync(HttpClient client) =>
@@ -393,7 +424,7 @@ public sealed class GuestPrintingTests(TapeoryWebApplicationFactory factory) : I
             "POST api/barcodes/encode",
             "POST api/print-data/parse",
             "GET api/printers", "GET api/printers/{id:int}/status", "GET api/printers/print-area",
-            "POST api/print-jobs", "GET api/print-jobs/{id:int}", "POST api/print-jobs/{id:int}/cancel",
+            "POST api/print-jobs", "POST api/print-jobs/quick", "POST api/print-jobs/quick/preview", "GET api/print-jobs/{id:int}", "POST api/print-jobs/{id:int}/cancel",
             "POST api/print-jobs/{id:int}/reprint-unprinted", "GET api/print-jobs/items/{itemId:int}/preview"
         ];
         var let = new List<string>();

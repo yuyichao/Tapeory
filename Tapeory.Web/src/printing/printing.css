@@ -428,6 +428,41 @@ a.print-mode__option:hover {
   cursor: not-allowed;
 }
 
+/* Quick print: the text is the main thing, and the label's size stands under its preview. */
+.quick-print__text {
+  width: 100%;
+  min-height: 5.5rem;
+  resize: vertical;
+}
+
+.quick-print__more summary {
+  padding: 0.3rem 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quick-print__more-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding-top: 0.6rem;
+}
+
+.quick-print__label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  max-width: 100%;
+  margin: 0;
+}
+
+.quick-print__label img {
+  max-height: 220px;
+}
+
 /* The button that sends the labels to the printer: the largest thing in its card. */
 .btn.btn-print {
   flex: 1 1 100%;
