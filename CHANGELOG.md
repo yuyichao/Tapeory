@@ -8,6 +8,10 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Fixed
+- Web app: the print page no longer asks for 24 mm tape when a 36 mm label goes to a printer with
+  36 mm tape, and no longer compares rolls in QL printers with tape widths.
+
 ## [0.7.2] - 2026-12-28
 
 ### Changed

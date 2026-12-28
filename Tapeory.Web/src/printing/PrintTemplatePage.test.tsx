@@ -250,4 +250,36 @@ describe("PrintTemplatePage", () => {
 
     expect(await screen.findByRole("alert")).toBeInTheDocument();
   });
+
+  it.each([
+    { model: "PT-P950NW", loadedTapeMm: 36, heightMm: 36, warning: null },
+    { model: "PT-P950NW", loadedTapeMm: 24, heightMm: 36, warning: "24 mm tape loaded, but this template needs 36 mm" },
+    // The roll's width isn't a tape width; the server compares it before printing.
+    { model: "QL-820NWB", loadedTapeMm: 62, heightMm: 62, warning: null },
+  ])("compares a $heightMm mm label with $loadedTapeMm mm in a $model", async ({ model, loadedTapeMm, heightMm, warning }) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith("/preview")) return { ok: true, blob: async () => new Blob(["png"]) } as Response;
+        const body = url.endsWith("/api/printers")
+          ? [{ id: 1, name: "Printer", model, isDefault: true, enabled: true, resolutions: [], cutModes: ["AutoCut"] }]
+          : url.endsWith("/api/printers/1/status")
+            ? { available: true, loadedTapeMm, display: "READY", problem: null }
+            : { ...templateDetail, currentVersion: { ...templateDetail.currentVersion, heightMm } };
+        return { ok: true, json: async () => body } as Response;
+      }),
+    );
+
+    renderPage();
+    await screen.findByText("Print: Shipping Label");
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/printers/1/status"));
+
+    if (warning) {
+      expect(await screen.findByRole("alert")).toHaveTextContent(warning);
+    } else {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    }
+  });
 });
