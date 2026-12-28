@@ -100,6 +100,22 @@
   width: 100%;
 }
 
+/* The field lines up with the others; what the printer said has a line of its own below them. */
+.editor-loaded-tape {
+  display: contents;
+}
+
+.editor-loaded-tape__message {
+  flex: 1 1 100%;
+  text-align: end;
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+
+.editor-loaded-tape__message:empty {
+  display: none;
+}
+
 .editor-toolbar__group > span {
   min-width: 3.2rem;
   text-align: center;
@@ -326,6 +342,11 @@
   .editor-metadata {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .editor-loaded-tape__message {
+    flex: none;
+    text-align: start;
   }
 
   /* Stacked, the 130px basis would become each field's height. */

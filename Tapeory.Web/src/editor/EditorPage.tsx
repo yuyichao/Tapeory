@@ -44,6 +44,7 @@ import { useKeyboardShortcuts } from "./useKeyboardShortcuts";
 import { listenForPinch, openingZoom } from "./zoom";
 import { collectGroups } from "./groups";
 import { LabelSizeFields } from "./LabelSizeFields";
+import { LoadedTapeSelect } from "./LoadedTapeSelect";
 import { useAuth } from "../auth/AuthContext";
 import "./editor.css";
 
@@ -457,6 +458,9 @@ export function EditorPage() {
             media={history.value.media}
             onChange={(patch) => history.set({ ...history.value, ...patch })}
           />
+        )}
+        {!readOnly && (
+          <LoadedTapeSelect onChange={(patch) => history.set({ ...history.value, ...patch })} />
         )}
         {hasUsers && templateId !== null && !readOnly && (
           <div className="view-toggle editor-visibility" role="group" aria-label={t("editor.visibility")}>

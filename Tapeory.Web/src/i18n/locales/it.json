@@ -258,6 +258,13 @@
     },
     "mediaCustom": "Personalizzato · {{size}}",
     "widthFixedByLabel": "Le etichette fustellate hanno una larghezza fissa.",
+    "loadedTape": {
+      "label": "Nastro nella stampante",
+      "choose": "Prendi la misura da…",
+      "asking": "Richiesta alla stampante…",
+      "found": "{{printer}}: {{size}}",
+      "unknown": "{{printer}} non indica quale nastro è caricato."
+    },
     "mediaGroup": {
       "tze": "Nastro laminato TZe",
       "hse": "Guaina termorestringente HSe",

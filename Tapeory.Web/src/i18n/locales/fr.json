@@ -258,6 +258,13 @@
     },
     "mediaCustom": "Personnalisé · {{size}}",
     "widthFixedByLabel": "Les étiquettes prédécoupées ont une largeur fixe.",
+    "loadedTape": {
+      "label": "Ruban dans l’imprimante",
+      "choose": "Reprendre la taille de…",
+      "asking": "Interrogation de l’imprimante…",
+      "found": "{{printer}} : {{size}}",
+      "unknown": "{{printer}} n’indique pas quel ruban est chargé."
+    },
     "mediaGroup": {
       "tze": "Ruban laminé TZe",
       "hse": "Gaine thermorétractable HSe",

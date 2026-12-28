@@ -257,6 +257,13 @@
     },
     "mediaCustom": "Custom · {{size}}",
     "widthFixedByLabel": "Die-cut labels have a fixed width.",
+    "loadedTape": {
+      "label": "Tape in a printer",
+      "choose": "Take the size from…",
+      "asking": "Asking the printer…",
+      "found": "{{printer}}: {{size}}",
+      "unknown": "{{printer}} doesn’t say which tape is loaded."
+    },
     "mediaGroup": {
       "tze": "TZe laminated tape",
       "hse": "HSe heat-shrink tube",

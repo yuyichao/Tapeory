@@ -8,6 +8,10 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Added
+- Web app: **Tape in a printer** next to the label's height in the editor asks a printer which tape
+  is loaded and sets the height to it.
+
 ### Fixed
 - Web app: the print page no longer asks for 24 mm tape when a 36 mm label goes to a printer with
   36 mm tape, and no longer compares rolls in QL printers with tape widths.
