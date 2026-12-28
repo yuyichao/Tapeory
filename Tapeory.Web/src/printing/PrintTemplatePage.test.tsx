@@ -229,7 +229,7 @@ describe("PrintTemplatePage", () => {
     await screen.findByText("Print: Shipping Label");
 
     // The template is 25 mm high (24 mm tape), but the printer reports 12 mm tape.
-    expect(await screen.findByRole("alert")).toHaveTextContent("12 mm tape loaded, but this template needs 24 mm");
+    expect(await screen.findByRole("alert")).toHaveTextContent("12 mm tape loaded, but this label needs 24 mm");
 
     const qualitySelect = await screen.findByLabelText("Print quality");
     expect(screen.getByRole("option", { name: "High (180 × 360 dpi)" })).toBeInTheDocument();
@@ -253,7 +253,7 @@ describe("PrintTemplatePage", () => {
 
   it.each([
     { model: "PT-P950NW", loadedTapeMm: 36, heightMm: 36, warning: null },
-    { model: "PT-P950NW", loadedTapeMm: 24, heightMm: 36, warning: "24 mm tape loaded, but this template needs 36 mm" },
+    { model: "PT-P950NW", loadedTapeMm: 24, heightMm: 36, warning: "24 mm tape loaded, but this label needs 36 mm" },
     // The roll's width isn't a tape width; the server compares it before printing.
     { model: "QL-820NWB", loadedTapeMm: 62, heightMm: 62, warning: null },
   ])("compares a $heightMm mm label with $loadedTapeMm mm in a $model", async ({ model, loadedTapeMm, heightMm, warning }) => {

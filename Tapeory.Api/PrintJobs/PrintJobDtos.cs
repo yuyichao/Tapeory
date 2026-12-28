@@ -32,6 +32,8 @@ public sealed record PrintJobResponse(
     string TemplateName,
     // The template has since been deleted, so it can't be opened or printed again.
     bool TemplateDeleted,
+    // Printed without a template; TemplateDeleted is true as well.
+    bool QuickPrint,
     int TemplateVersionNumber,
     int? PrinterId,
     string? PrinterName,

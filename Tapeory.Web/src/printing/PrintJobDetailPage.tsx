@@ -99,6 +99,11 @@ export function PrintJobDetailPage() {
       <div className="page-header">
         <h2>{t("printing.printJobDetail.title", { id: job.id })}</h2>
         <div className="page-header__actions">
+          {job.quickPrint && (
+            <Link className="btn" to="/quick-print">
+              {t("printing.quickPrint.another")}
+            </Link>
+          )}
           <Link className="btn" to="/templates">
             <span className="back-arrow" aria-hidden="true">←</span> {t("printing.printJobDetail.backToTemplates")}
           </Link>
@@ -111,8 +116,8 @@ export function PrintJobDetailPage() {
       <dl className="card print-job-summary">
         <dt>{t("printing.printJobDetail.template")}</dt>
         <dd>
-          {job.templateName}
-          {job.templateDeleted && ` (${t("printing.printJobsList.templateDeleted")})`}
+          {job.quickPrint ? t("printing.quickPrint.title") : job.templateName}
+          {job.templateDeleted && !job.quickPrint && ` (${t("printing.printJobsList.templateDeleted")})`}
         </dd>
         <dt>{t("printing.printJobDetail.printer")}</dt>
         <dd>{job.printerName ?? "—"}</dd>
@@ -170,7 +175,7 @@ export function PrintJobDetailPage() {
         </div>
       )}
 
-      {finished && unprintedItems > 0 && !job.templateDeleted && (
+      {finished && unprintedItems > 0 && (!job.templateDeleted || job.quickPrint) && (
         <div className="card print-job-progress">
           <div className="print-form__actions">
             <button type="button" className="btn btn-primary" onClick={() => void reprint()}>

@@ -324,8 +324,27 @@
       "loadErrorFallback": "Impossible de charger le modèle.",
       "previewErrorFallback": "Impossible de générer l’aperçu.",
       "submitErrorFallback": "Impossible de lancer l’impression.",
-      "tapeMismatch": "L’imprimante contient un ruban de {{loaded}} mm, mais ce modèle nécessite un ruban de {{needed}} mm. Chargez un ruban de {{needed}} mm avant d’imprimer.",
+      "tapeMismatch": "L’imprimante contient un ruban de {{loaded}} mm, mais cette étiquette nécessite un ruban de {{needed}} mm. Chargez un ruban de {{needed}} mm avant d’imprimer.",
       "optionElsewhereSuffix": " (sur {{name}})"
+    },
+    "quickPrint": {
+      "title": "Impression rapide",
+      "another": "Nouvelle impression rapide",
+      "hint": "Imprime un texte sans créer de modèle.",
+      "text": "Texte",
+      "tape": "Ruban",
+      "tapeLoaded": "Dans l’imprimante : {{size}}",
+      "tapeAsking": "Interrogation de l’imprimante…",
+      "more": "Police et taille",
+      "fontSizeAuto": "Aussi grande que possible",
+      "length": "Longueur ({{unit}})",
+      "lengthAuto": "Celle du texte",
+      "enterText": "Saisissez un texte pour voir l’étiquette.",
+      "result": "{{size}} · {{fontSize}} pt",
+      "missing": "Aucune police du serveur ne contient ces caractères, ils s’impriment sous forme de carrés : {{characters}}",
+      "print": "Imprimer",
+      "previewError": "Impossible de générer l’aperçu.",
+      "printError": "Impossible d’envoyer la tâche d’impression."
     },
     "printJobsList": {
       "title": "Historique d’impression",

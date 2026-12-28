@@ -11,6 +11,11 @@ versions may include breaking changes.
 ### Added
 - Web app: **Tape in a printer** next to the label's height in the editor asks a printer which tape
   is loaded and sets the height to it.
+- Web app: **Quick print** on the Templates page prints a text without making a template. The label
+  takes the height of the tape in the printer, the text is as large as fits, and the label is as
+  long as the text; font size, length, font and tape can also be set. Such a job shows up in the
+  print history like any other. The API has it as `POST /api/print-jobs/quick`, with a preview at
+  `/api/print-jobs/quick/preview`.
 
 ### Fixed
 - Web app: the print page no longer asks for 24 mm tape when a 36 mm label goes to a printer with

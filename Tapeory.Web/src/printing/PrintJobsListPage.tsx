@@ -154,14 +154,18 @@ export function PrintJobsListPage() {
                 <td className="data-grid__col--template">
                   <span className="data-grid__title">
                     {job.templateDeleted ? (
-                      <span className="data-grid__muted">{job.templateName}</span>
+                      <span className="data-grid__muted">
+                        {job.quickPrint ? t("printing.quickPrint.title") : job.templateName}
+                      </span>
                     ) : (
                       <Link to={`/templates/${job.templateId}/edit`}>{job.templateName}</Link>
                     )}
                     <span className="data-grid__subtitle data-grid__hide-mobile-inline">
-                      {job.templateDeleted
-                        ? t("printing.printJobsList.templateDeleted")
-                        : t("templates.versionShort", { version: job.templateVersionNumber })}
+                      {job.quickPrint
+                        ? job.items[0]?.fieldValues.text
+                        : job.templateDeleted
+                          ? t("printing.printJobsList.templateDeleted")
+                          : t("templates.versionShort", { version: job.templateVersionNumber })}
                     </span>
                   </span>
                 </td>

@@ -5,6 +5,7 @@ import { TemplatesListPage } from "./editor/TemplatesListPage";
 import { AppLayout } from "./layout/AppLayout";
 import { PrintTemplatePage } from "./printing/PrintTemplatePage";
 import { BulkPrintPage } from "./printing/BulkPrintPage";
+import { QuickPrintPage } from "./printing/QuickPrintPage";
 import { PrintJobDetailPage } from "./printing/PrintJobDetailPage";
 import { PrintJobsListPage } from "./printing/PrintJobsListPage";
 import { PrintersPage } from "./printers/PrintersPage";
@@ -26,6 +27,7 @@ export function App() {
             <Route path="/templates/:id/edit" element={<EditorPage />} />
             <Route path="/templates/:id/print" element={<PrintTemplatePage />} />
             <Route path="/templates/:id/bulk-print" element={<BulkPrintPage />} />
+            <Route path="/quick-print" element={<QuickPrintPage />} />
             <Route path="/print-jobs" element={<PrintJobsListPage />} />
             <Route path="/print-jobs/:id" element={<PrintJobDetailPage />} />
             <Route path="/printers" element={<PrintersPage />} />

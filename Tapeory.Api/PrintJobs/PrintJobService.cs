@@ -55,19 +55,75 @@ public sealed class PrintJobService(
             return CreatePrintJobResult.NotFound();
         }
 
+        return await QueueAsync(template, template.CurrentVersion, request, cancellationToken, author);
+    }
+
+    /// <summary>Prints a text without a template. The label is kept with its job, out of sight, as
+    /// the print queue and the statistics need it.</summary>
+    public async Task<CreatePrintJobResult> QuickPrintAsync(
+        QuickPrintRequest request,
+        CancellationToken cancellationToken,
+        PrintAuthor? author = null)
+    {
+        var (layout, error) = await LayOutAsync(request.Label, request.PrinterId, cancellationToken);
+
+        if (layout is null)
+        {
+            return CreatePrintJobResult.Invalid([error!]);
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        var version = layout.ToTemplateVersion();
+        var template = new Template
+        {
+            Name = "Quick print",
+            Status = TemplateStatus.QuickPrint,
+            Versions = [version],
+            DeletedAt = now
+        };
+        Viewer.ClaimNew(template);
+
+        return await QueueAsync(
+            template,
+            version,
+            new CreatePrintJobRequest(
+                0, request.PrinterId, request.PrinterName,
+                [new PrintJobItemRequest(layout.FieldValues, request.Quantity)], request.Quality, request.CutMode),
+            cancellationToken,
+            author);
+    }
+
+    /// <summary>The label a quick print makes on this printer, or why it can't make one.</summary>
+    public async Task<(QuickLabelLayout? Layout, string? Error)> LayOutAsync(
+        QuickLabelRequest? label, int? printerId, CancellationToken cancellationToken)
+    {
+        var printer = printerId is null
+            ? null
+            : await db.Printers.AsNoTracking().SingleOrDefaultAsync(p => p.Id == printerId, cancellationToken);
+
+        return QuickLabel.LayOut(label, printer is null ? null : BrotherCatalog.Find(printer.Model));
+    }
+
+    private async Task<CreatePrintJobResult> QueueAsync(
+        Template template,
+        TemplateVersion version,
+        CreatePrintJobRequest request,
+        CancellationToken cancellationToken,
+        PrintAuthor? author)
+    {
         if (request.Items is null || request.Items.Count == 0)
         {
             return CreatePrintJobResult.Invalid(["At least one item is required."]);
         }
 
         var errors = new List<string>();
-        var fields = template.CurrentVersion.Fields;
+        var fields = version.Fields;
         // A document that can't be parsed isn't rejected here: the print queue fails that job with
         // its own message.
         RenderableDocument? document;
         try
         {
-            document = LabelDocumentParser.Parse(template.CurrentVersion.EditorJson);
+            document = LabelDocumentParser.Parse(version.EditorJson);
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException)
         {
@@ -148,8 +204,8 @@ public sealed class PrintJobService(
 
         var job = new PrintJob
         {
-            TemplateId = template.Id,
-            TemplateVersionNumber = template.CurrentVersion.VersionNumber,
+            Template = template,
+            TemplateVersionNumber = version.VersionNumber,
             PrinterId = printer?.Id,
             // Printed by this installation only, when several share the database.
             InstanceId = instance.Id,
@@ -247,12 +303,23 @@ public sealed class PrintJobService(
             return CreatePrintJobResult.Invalid(["Every row of this print job was printed."]);
         }
 
-        return await CreateAsync(
-            new CreatePrintJobRequest(
-                job.TemplateId, job.PrinterId, job.PrinterId is null ? job.PrinterName : null, unprinted,
-                job.Quality.ToString(), job.CutMode.ToString()),
-            cancellationToken,
-            author);
+        var request = new CreatePrintJobRequest(
+            job.TemplateId, job.PrinterId, job.PrinterId is null ? job.PrinterName : null, unprinted,
+            job.Quality.ToString(), job.CutMode.ToString());
+
+        // The label of a quick print isn't found as a template, but whoever sees the job may print it.
+        var quickPrint = await db.TemplateVersions
+            .Include(version => version.Template)
+            .Include(version => version.Fields)
+            .SingleOrDefaultAsync(
+                version => version.TemplateId == job.TemplateId
+                    && version.VersionNumber == job.TemplateVersionNumber
+                    && version.Template!.Status == TemplateStatus.QuickPrint,
+                cancellationToken);
+
+        return quickPrint is null
+            ? await CreateAsync(request, cancellationToken, author)
+            : await QueueAsync(quickPrint.Template!, quickPrint, request, cancellationToken, author);
     }
 
     public Task<PrintJob?> GetByIdAsync(int id, CancellationToken cancellationToken) =>

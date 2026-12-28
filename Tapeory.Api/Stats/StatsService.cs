@@ -67,12 +67,14 @@ public sealed class StatsService(AppDbContext db, IHttpContextAccessor? http = n
                     version.HeightMm,
                     job.TemplateId,
                     TemplateName = template.Name,
+                    TemplateStatus = template.Status,
                     template.IsPublic,
                     template.OwnerUserId
                 })
             .ToListAsync(cancellationToken);
 
         var mostPrinted = printed
+            .Where(p => p.TemplateStatus != TemplateStatus.QuickPrint)
             .Where(p => viewer.IsAdmin || p.IsPublic || p.OwnerUserId == viewer.UserId)
             .GroupBy(p => new { p.TemplateId, p.TemplateName })
             .Select(g => new { g.Key.TemplateName, Count = g.Sum(p => p.Quantity) })

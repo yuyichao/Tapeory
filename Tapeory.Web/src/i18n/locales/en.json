@@ -322,8 +322,27 @@
       "loadErrorFallback": "Failed to load template.",
       "previewErrorFallback": "Failed to render preview.",
       "submitErrorFallback": "Failed to submit print job.",
-      "tapeMismatch": "The printer has {{loaded}} mm tape loaded, but this template needs {{needed}} mm tape. Load {{needed}} mm tape before printing.",
+      "tapeMismatch": "The printer has {{loaded}} mm tape loaded, but this label needs {{needed}} mm tape. Load {{needed}} mm tape before printing.",
       "optionElsewhereSuffix": " (on {{name}})"
+    },
+    "quickPrint": {
+      "title": "Quick print",
+      "another": "New quick print",
+      "hint": "Prints a text without making a template.",
+      "text": "Text",
+      "tape": "Tape",
+      "tapeLoaded": "In the printer: {{size}}",
+      "tapeAsking": "Asking the printer…",
+      "more": "Font and size",
+      "fontSizeAuto": "As large as fits",
+      "length": "Length ({{unit}})",
+      "lengthAuto": "As long as the text",
+      "enterText": "Enter a text to see the label.",
+      "result": "{{size}} · {{fontSize}} pt",
+      "missing": "No font on the server has these characters, so they print as boxes: {{characters}}",
+      "print": "Print",
+      "previewError": "Failed to render preview.",
+      "printError": "Failed to submit print job."
     },
     "printJobsList": {
       "title": "Print History",

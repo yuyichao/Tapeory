@@ -60,6 +60,14 @@ export function usePrintOptions(labelHeightMm: number | null) {
 
   // Ask the selected printer which tape is loaded, to warn before a label goes onto the wrong one.
   const [loadedTape, setLoadedTape] = useState<{ printerId: number; mm: number | null } | null>(null);
+  // Asked again on coming back to the page, as the tape may have been changed meanwhile.
+  const [asked, setAsked] = useState(0);
+
+  useEffect(() => {
+    const askAgain = () => setAsked((count) => count + 1);
+    window.addEventListener("focus", askAgain);
+    return () => window.removeEventListener("focus", askAgain);
+  }, []);
 
   useEffect(() => {
     if (!selectedPrinter) return;
@@ -73,12 +81,13 @@ export function usePrintOptions(labelHeightMm: number | null) {
       })
       .catch(() => {
         // The warning is a convenience; without the status, printing still checks the tape.
+        if (!cancelled) setLoadedTape({ printerId, mm: null });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [selectedPrinter]);
+  }, [selectedPrinter, asked]);
 
   // Settings to take over (from a saved profile), once the printers are known.
   const [wanted, setWanted] = useState<PrintTarget | null>(null);
@@ -139,6 +148,8 @@ export function usePrintOptions(labelHeightMm: number | null) {
     setCutMode,
     tapeMismatch,
     loadedTapeMm,
+    /** The selected printer hasn't answered yet which tape is loaded. */
+    askingForTape: selectedPrinter !== undefined && loadedTape?.printerId !== selectedPrinter.id,
     neededTapeMm,
   };
 }
