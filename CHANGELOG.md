@@ -22,7 +22,8 @@ versions may include breaking changes.
   labels, half cut, cut marks, and whether the last label is cut off, only fed out, or stays in the
   printer. For example, strips of ten labels with a half cut between them. It shows what the printer
   can do, starts from the option chosen before, and is saved in bulk print profiles. The API has it
-  as `cut` in print jobs, and the printers as `customCut`.
+  as `cut` in print jobs, and the printers as `customCut`. On the PT-P900 series, each strip of
+  several labels starts with about 22 mm of blank tape.
 
 ### Fixed
 - Web app: the print page no longer asks for 24 mm tape when a 36 mm label goes to a printer with

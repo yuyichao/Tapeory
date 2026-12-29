@@ -93,6 +93,9 @@ cut marks only.
 The printer gets a long job in parts of up to 25 labels, or more to keep together what is cut off
 together, and what is set for the last label applies to each part.
 
+A PT-P950NW can't cut after every so many labels within one job, so on the PT-P900 series each strip
+is sent as a job of its own and starts with about 22 mm of blank tape (`stripLeadMm` in the API).
+
 ## Not supported
 
 **With a computer connection, but no published raster protocol.** Brother publishes no Raster

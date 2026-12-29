@@ -450,6 +450,7 @@
     "cutSettings": {
       "cutOff": "Cortar las etiquetas",
       "cutEvery": "Cada … etiquetas",
+      "stripLead": "En esta impresora, cada tira empieza con unos {{mm}} mm de cinta en blanco.",
       "halfCut": "Medio corte entre etiquetas",
       "cutMarks": "Marcas de corte discontinuas en lugar de cortes",
       "afterLast": "Después de la última etiqueta",

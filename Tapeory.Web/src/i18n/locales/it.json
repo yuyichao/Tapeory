@@ -450,6 +450,7 @@
     "cutSettings": {
       "cutOff": "Taglia le etichette",
       "cutEvery": "Ogni … etichette",
+      "stripLead": "Con questa stampante, ogni striscia inizia con circa {{mm}} mm di nastro vuoto.",
       "halfCut": "Mezzo taglio tra le etichette",
       "cutMarks": "Segni di taglio tratteggiati invece dei tagli",
       "afterLast": "Dopo l’ultima etichetta",

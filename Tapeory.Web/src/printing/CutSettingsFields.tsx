@@ -47,6 +47,11 @@ export function CutSettingsFields({
           />
         </label>
       )}
+      {value.cutEvery > 1 && !!printer.stripLeadMm && (
+        <span className="print-form__hint cut-settings__detail">
+          {t("printing.cutSettings.stripLead", { mm: printer.stripLeadMm })}
+        </span>
+      )}
 
       {printer.halfCut && (
         <label className="properties-field properties-field--inline">
