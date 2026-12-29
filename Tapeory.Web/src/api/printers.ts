@@ -36,6 +36,8 @@ export interface CutCapabilities {
   maxCutEvery: number;
   halfCut: boolean;
   afterLast: ("Cut" | "Feed" | "Keep")[];
+  /** Blank tape at the start of every strip when labels are cut off several at a time; 0 for none. */
+  stripLeadMm?: number;
 }
 
 export interface PrinterResponse {

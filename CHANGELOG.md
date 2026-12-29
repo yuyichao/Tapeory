@@ -22,7 +22,8 @@ versions may include breaking changes.
   labels, half cut, cut marks, and whether the last label is cut off, only fed out, or stays in the
   printer. For example, strips of ten labels with a half cut between them. It shows what the printer
   can do, starts from the option chosen before, and is saved in bulk print profiles. The API has it
-  as `cut` in print jobs, and the printers as `customCut`.
+  as `cut` in print jobs, and the printers as `customCut`. On the PT-P900 series, each strip of
+  several labels starts with about 22 mm of blank tape.
 - **Allow designing and printing without signing in** (Settings → Users, off by default): anyone who
   can reach Tapeory can see, copy and print public templates, one at a time or in bulk from a file,
   and make new ones, which they can change later in the same browser. The print history shows

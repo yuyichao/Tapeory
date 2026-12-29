@@ -444,6 +444,7 @@
     "cutSettings": {
       "cutOff": "Etiketten abschneiden",
       "cutEvery": "Nach jeweils … Etiketten",
+      "stripLead": "Bei diesem Drucker beginnt jeder Streifen mit etwa {{mm}} mm leerem Band.",
       "halfCut": "Halbschnitt zwischen den Etiketten",
       "cutMarks": "Gestrichelte Schnittmarken statt Schnitten",
       "afterLast": "Nach dem letzten Etikett",

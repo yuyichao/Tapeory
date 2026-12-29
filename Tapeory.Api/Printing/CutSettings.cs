@@ -88,4 +88,7 @@ public sealed record CutSettings(
 }
 
 /// <summary>The settings a printer model takes with <see cref="CutMode.Custom"/>.</summary>
-public sealed record CutCapabilities(int MaxCutEvery, bool HalfCut, IReadOnlyList<AfterLastLabel> AfterLast);
+/// <param name="StripLeadMm">Blank tape at the start of every strip when labels are cut off several
+/// at a time, roughly; 0 if only the job's start has some.</param>
+public sealed record CutCapabilities(
+    int MaxCutEvery, bool HalfCut, IReadOnlyList<AfterLastLabel> AfterLast, int StripLeadMm = 0);

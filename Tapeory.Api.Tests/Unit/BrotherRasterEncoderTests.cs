@@ -401,24 +401,46 @@ public sealed class BrotherRasterEncoderTests
     }
 
     /// <summary>Cut after every second of five labels, half cut between them.</summary>
-    [Theory]
-    [InlineData("PT-P750W", 2, new byte[] { 0x40, 0x40, 0x40, 0x40, 0x40 })]
-    [InlineData("PT-P950NW", 1, new byte[] { 0x00, 0x40, 0x00, 0x40, 0x00 })]
-    public void Pt_CutsAfterEverySoManyLabels(string modelName, byte cutEvery, byte[] autoCut)
+    [Fact]
+    public void Pt_CutsAfterEverySoManyLabels()
     {
-        var model = BrotherCatalog.Find(modelName);
         using var label = WhiteLabel(1, 64);
 
         var job = BrotherRasterEncoder.Encode(
-            Enumerable.Repeat(label, 5).ToList(), model, Media(model, "tze-12"), cut: new CutSettings(CutEvery: 2, HalfCut: true));
+            Enumerable.Repeat(label, 5).ToList(), P750W, Media(P750W, "tze-12"), cut: new CutSettings(CutEvery: 2, HalfCut: true));
 
-        byte[] ValuesOf(byte command) => [.. Enumerable.Range(0, job.Length - 3)
-            .Where(at => job.AsSpan(at, 3).SequenceEqual(new byte[] { 0x1B, 0x69, command }))
-            .Select(at => job[at + 3])];
-        Assert.Equal(autoCut, ValuesOf(0x4D));
-        Assert.All(ValuesOf(0x41), value => Assert.Equal(cutEvery, value));
-        Assert.All(ValuesOf(0x4B), value => Assert.Equal(0x0C, value));
+        Assert.Equal([0x40, 0x40, 0x40, 0x40, 0x40], ValuesOf(job, 0x4D));
+        Assert.All(ValuesOf(job, 0x41), value => Assert.Equal(2, value));
+        Assert.All(ValuesOf(job, 0x4B), value => Assert.Equal(0x0C, value));
     }
+
+    /// <summary>A PT-P950NW can't do that within a job, so each strip is one, with a cut at its end.</summary>
+    [Theory]
+    [InlineData(AfterLastLabel.Cut)]
+    [InlineData(AfterLastLabel.Keep)]
+    public void Pt900_SendsEachStripAsAJobOfItsOwn(AfterLastLabel afterLast)
+    {
+        var model = BrotherCatalog.Find("PT-P950NW");
+        var media = Media(model, "tze-12");
+        using var label = WhiteLabel(1, 64);
+
+        var job = BrotherRasterEncoder.Encode(
+            Enumerable.Repeat(label, 5).ToList(), model, media, cut: new CutSettings(CutEvery: 2, HalfCut: true, AfterLast: afterLast));
+
+        var strip = BrotherRasterEncoder.Encode([label, label], model, media, cut: CutSettings.For(CutMode.HalfCut));
+        var last = BrotherRasterEncoder.Encode([label], model, media, cut: new CutSettings(CutEvery: 0, HalfCut: true, AfterLast: afterLast));
+        Assert.Equal([.. strip, .. strip, .. last], job);
+        Assert.All(ValuesOf(job, 0x4D), value => Assert.Equal(0x00, value));
+        Assert.Equal(afterLast == AfterLastLabel.Keep ? 0x04 : 0x0C, ValuesOf(job, 0x4B)[^1]);
+    }
+
+    /// <summary>The first parameter of each ESC i command of this kind in the job.</summary>
+    private static byte[] ValuesOf(byte[] job, byte command) =>
+    [
+        .. Enumerable.Range(0, job.Length - 3)
+            .Where(at => job.AsSpan(at, 3).SequenceEqual(new byte[] { 0x1B, 0x69, command }))
+            .Select(at => job[at + 3])
+    ];
 
     [Theory]
     [InlineData(AfterLastLabel.Cut, 0x40, 0x08)]
