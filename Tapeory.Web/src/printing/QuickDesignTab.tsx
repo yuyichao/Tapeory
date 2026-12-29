@@ -119,7 +119,7 @@ export function QuickDesignTab({ label, heading }: { label: QuickLabel; heading:
                 disabled={empty}
                 onClick={() => navigate(`${PATH}&view=single`)}
               >
-                {t("printing.bulk.check.continue")}
+                {t("editor.print")}
               </button>
             </>
           ),

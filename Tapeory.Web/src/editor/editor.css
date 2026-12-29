@@ -369,9 +369,11 @@
   box-shadow: var(--shadow-md);
 }
 
-.btn.editor-print svg {
-  width: 18px;
-  height: 18px;
+/* At the right end, also when the fields leave it a line of its own. */
+@media (min-width: 641px) {
+  .btn-primary.editor-print {
+    margin-inline-start: auto;
+  }
 }
 
 /* What the dashed line on the label means. */

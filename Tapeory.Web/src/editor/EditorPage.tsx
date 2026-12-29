@@ -31,7 +31,6 @@ import {
   type ReorderDirection,
 } from "./document";
 import { listFonts } from "../api/fonts";
-import { PrinterIcon } from "../components/icons";
 import { getPrintArea, type PrintArea } from "../api/printers";
 import { useHistory } from "./history";
 import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEP } from "./constants";
@@ -505,7 +504,6 @@ export function EditorPage({ unsaved }: { unsaved?: UnsavedDesign }) {
         )}
         {templateId !== null && (
           <Link className="btn btn-primary editor-print" to={`/templates/${templateId}/print`}>
-            <PrinterIcon />
             {t("editor.print")}
           </Link>
         )}
