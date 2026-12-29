@@ -1,4 +1,5 @@
 using Tapeory.Api;
+using Tapeory.Api.Agents;
 using Tapeory.Api.Auth;
 using Tapeory.Api.Backups;
 using Tapeory.Api.Data;
@@ -174,6 +175,7 @@ public static class TapeoryApp
         // through to index.html so React Router can handle it.
         if (!desktop)
         {
+            app.MapAgentGuide();
             app.MapFallbackToFile("index.html").AllowAnonymous();
         }
 

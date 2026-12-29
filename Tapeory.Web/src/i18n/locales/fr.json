@@ -677,7 +677,8 @@
     "elsewhereNote": "Connectée à {{name}}. Testez et imprimez avec Tapeory sur cet ordinateur."
   },
   "footer": {
-    "copyright": "© {{year}} par"
+    "copyright": "© {{year}} par",
+    "agentGuide": "Imprimer depuis des scripts et des agents IA"
   },
   "settings": {
     "title": "Paramètres",
@@ -763,7 +764,18 @@
     "usersDeleteTemplatesToo": "Les supprimer aussi",
     "usersDeleteAction": "Supprimer le compte",
     "guestPrinting": "Autoriser la création et l’impression sans connexion",
-    "guestPrintingHint": "Toute personne ayant accès à Tapeory peut alors voir, copier et imprimer les modèles publics, y compris ceux créés avant les comptes, et en créer de nouveaux, publics eux aussi. Ses impressions apparaissent dans l’historique sous « Guest ». L’historique, les imprimantes et les paramètres nécessitent toujours un compte."
+    "guestPrintingHint": "Toute personne ayant accès à Tapeory peut alors voir, copier et imprimer les modèles publics, y compris ceux créés avant les comptes, et en créer de nouveaux, publics eux aussi. Ses impressions apparaissent dans l’historique sous « Guest ». L’historique, les imprimantes et les paramètres nécessitent toujours un compte.",
+    "tokens": "Jetons d’accès",
+    "tokensIntro": "Avec un jeton, un script ou un agent IA peut créer et imprimer des étiquettes en votre nom, sans votre mot de passe. Il ne peut modifier ni les imprimantes, ni les paramètres, ni les comptes.",
+    "tokensGuide": "Comment imprimer avec",
+    "tokensCreated": "Jeton pour {{name}} :",
+    "tokensCreatedHint": "Copiez-le maintenant : il ne sera plus affiché. Il reste valable jusqu’à sa suppression ici, même après un changement de mot de passe.",
+    "tokensName": "À quoi il sert",
+    "tokensNamePlaceholder": "p. ex. Assistant du labo",
+    "tokensCreate": "Créer un jeton",
+    "tokensLastUsed": "dernière utilisation {{when}}",
+    "tokensNeverUsed": "jamais utilisé",
+    "tokensDeleteConfirm": "Supprimer le jeton « {{name}} » ? Ce qui l’utilise ne pourra plus imprimer."
   },
   "setup": {
     "title": "Bienvenue dans Tapeory",

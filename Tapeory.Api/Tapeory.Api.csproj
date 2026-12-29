@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <!-- Bundled Google Fonts (see Fonts/README.md), shipped next to the app. -->
+    <EmbeddedResource Include="Agents\guide.md" LogicalName="Tapeory.Api.Agents.guide.md" />
     <None Include="Fonts\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 

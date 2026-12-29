@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { AGENT_GUIDE_URL } from "../api/client";
 
 /** Editor and publisher of this Tapeory build; a name, so never translated. */
 const PUBLISHER = "Tunefish";
@@ -15,6 +16,8 @@ export function Footer() {
         <a href={PUBLISHER_URL} target="_blank" rel="noreferrer">
           {PUBLISHER}
         </a>
+        {" · "}
+        <a href={AGENT_GUIDE_URL}>{t("footer.agentGuide")}</a>
       </p>
     </footer>
   );

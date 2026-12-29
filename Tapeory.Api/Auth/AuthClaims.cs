@@ -10,17 +10,19 @@ public static class AuthClaims
     public const string DisplayName = "tapeory:display-name";
     public const string MustChangePassword = "tapeory:must-change-password";
 
-    public static ClaimsPrincipal For(User user) =>
+    public static ClaimsPrincipal For(User user) => For(user, user.Role, AuthSetup.Scheme);
+
+    public static ClaimsPrincipal For(User user, UserRole role, string scheme) =>
         new(new ClaimsIdentity(
             [
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new Claim(ClaimTypes.Name, user.UserName),
                 new Claim(DisplayName, user.DisplayName),
-                new Claim(ClaimTypes.Role, user.Role.ToString()),
+                new Claim(ClaimTypes.Role, role.ToString()),
                 new Claim(SecurityStamp, user.SecurityStamp),
                 new Claim(MustChangePassword, user.MustChangePassword ? "true" : "false"),
             ],
-            AuthSetup.Scheme));
+            scheme));
 
     public static int? UserId(ClaimsPrincipal principal) =>
         int.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;

@@ -406,8 +406,8 @@ read as UTF-8, or as Windows-1252 if they aren't (what Excel on Windows saves).
 ## Users
 
 The first account, created right after the database setup, is the **administrator**. Once it
-exists, everyone has to sign in, unless you allow some use without it (see below). Administrators add more accounts in **Settings → Users** and give
-each one a role:
+exists, everyone has to sign in, unless you allow some use without it (see below). Administrators
+add more accounts in **Settings → Users** and give each one a role:
 
 | Role | Can do |
 | --- | --- |
@@ -447,6 +447,15 @@ off by default. Anyone who can reach Tapeory can then:
 The print history, printers, settings, template files (import and download), bulk print profiles and
 bulk printing from a web address still need an account. Addresses and folders of the server and its
 printers aren't shown.
+
+**Scripts and AI agents** can design and print labels without the web pages. Your server explains how
+at `/llms.txt`, a page anyone can read: point an agent to it (`http://<your server>/llms.txt`), and it
+finds the printers with their descriptions, previews a label and prints it. Unless Tapeory is open or
+printing without signing in is allowed, it needs an **access token**, which any account can create in
+**Settings → Access tokens**. With one, an agent prints as that account and can use its templates, but
+can't change printers, settings or accounts, even if the account is an administrator's. A token is
+shown once, works until it is deleted (also after a new password), and stops while the account is
+disabled.
 
 **Upgrading from 0.3 or older:** existing installs stay open, as before, until someone creates
 the first account. A banner at the top of every page offers to create it.

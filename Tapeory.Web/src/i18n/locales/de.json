@@ -662,7 +662,8 @@
     "elsewhereNote": "Mit {{name}} verbunden. Teste und drucke mit Tapeory auf diesem Computer."
   },
   "footer": {
-    "copyright": "© {{year}} von"
+    "copyright": "© {{year}} von",
+    "agentGuide": "Drucken aus Skripten und KI-Agenten"
   },
   "settings": {
     "title": "Einstellungen",
@@ -748,7 +749,18 @@
     "usersDeleteTemplatesToo": "Ebenfalls löschen",
     "usersDeleteAction": "Konto löschen",
     "guestPrinting": "Gestalten und Drucken ohne Anmeldung erlauben",
-    "guestPrintingHint": "Jeder, der Tapeory erreichen kann, kann dann öffentliche Vorlagen sehen, kopieren und drucken, auch solche aus der Zeit vor den Konten, und neue anlegen, die ebenfalls öffentlich sind. Diese Aufträge stehen als „Guest“ im Druckverlauf. Für Druckverlauf, Drucker und Einstellungen ist weiterhin ein Konto nötig."
+    "guestPrintingHint": "Jeder, der Tapeory erreichen kann, kann dann öffentliche Vorlagen sehen, kopieren und drucken, auch solche aus der Zeit vor den Konten, und neue anlegen, die ebenfalls öffentlich sind. Diese Aufträge stehen als „Guest“ im Druckverlauf. Für Druckverlauf, Drucker und Einstellungen ist weiterhin ein Konto nötig.",
+    "tokens": "Zugriffstoken",
+    "tokensIntro": "Mit einem Token kann ein Skript oder ein KI-Agent in deinem Namen Etiketten gestalten und drucken, ohne dein Passwort. Drucker, Einstellungen und Konten kann er nicht ändern.",
+    "tokensGuide": "So wird damit gedruckt",
+    "tokensCreated": "Token für {{name}}:",
+    "tokensCreatedHint": "Kopiere es jetzt: Es wird nicht noch einmal angezeigt. Es gilt, bis du es hier löschst, auch nach einer Passwortänderung.",
+    "tokensName": "Wofür es ist",
+    "tokensNamePlaceholder": "z. B. Laborassistent",
+    "tokensCreate": "Token erstellen",
+    "tokensLastUsed": "zuletzt verwendet {{when}}",
+    "tokensNeverUsed": "nie verwendet",
+    "tokensDeleteConfirm": "Das Token „{{name}}“ löschen? Was es verwendet, kann dann nicht mehr drucken."
   },
   "setup": {
     "title": "Willkommen bei Tapeory",

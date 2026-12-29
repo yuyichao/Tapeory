@@ -677,7 +677,8 @@
     "elsewhereNote": "Conectada a {{name}}. Prueba e imprime con Tapeory en ese ordenador."
   },
   "footer": {
-    "copyright": "© {{year}} por"
+    "copyright": "© {{year}} por",
+    "agentGuide": "Imprimir desde scripts y agentes de IA"
   },
   "settings": {
     "title": "Configuración",
@@ -763,7 +764,18 @@
     "usersDeleteTemplatesToo": "Eliminarlas también",
     "usersDeleteAction": "Eliminar cuenta",
     "guestPrinting": "Permitir diseñar e imprimir sin iniciar sesión",
-    "guestPrintingHint": "Cualquiera que tenga acceso a Tapeory podrá ver, copiar e imprimir las plantillas públicas, incluidas las anteriores a las cuentas, y crear otras nuevas, que también serán públicas. Sus trabajos aparecen en el historial como «Guest». El historial, las impresoras y la configuración siguen necesitando una cuenta."
+    "guestPrintingHint": "Cualquiera que tenga acceso a Tapeory podrá ver, copiar e imprimir las plantillas públicas, incluidas las anteriores a las cuentas, y crear otras nuevas, que también serán públicas. Sus trabajos aparecen en el historial como «Guest». El historial, las impresoras y la configuración siguen necesitando una cuenta.",
+    "tokens": "Tokens de acceso",
+    "tokensIntro": "Con un token, un script o un agente de IA puede diseñar e imprimir etiquetas en tu nombre, sin tu contraseña. No puede cambiar impresoras, configuración ni cuentas.",
+    "tokensGuide": "Cómo imprimir con él",
+    "tokensCreated": "Token para {{name}}:",
+    "tokensCreatedHint": "Cópialo ahora: no se vuelve a mostrar. Sirve hasta que lo elimines aquí, también después de cambiar la contraseña.",
+    "tokensName": "Para qué es",
+    "tokensNamePlaceholder": "p. ej. Asistente del laboratorio",
+    "tokensCreate": "Crear token",
+    "tokensLastUsed": "último uso {{when}}",
+    "tokensNeverUsed": "nunca usado",
+    "tokensDeleteConfirm": "¿Eliminar el token «{{name}}»? Lo que lo use ya no podrá imprimir."
   },
   "setup": {
     "title": "Te damos la bienvenida a Tapeory",

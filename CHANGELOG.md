@@ -32,6 +32,10 @@ versions may include breaking changes.
   usually holds. It shows on the Printers page and below the printer in the print forms, and the
   API has it as `description`. The desktop app doesn't show it yet, and keeps it when it saves a
   printer.
+- **Printing from scripts and AI agents:** the server explains its API for printing at `/llms.txt`,
+  which anyone can read, with how to get in. The web pages and refused requests point to it.
+- **Access tokens** (Settings → Access tokens) let a script or an agent design and print labels as an
+  account, without its password and without its other rights: `Authorization: Bearer tapeory_…`.
 
 ### Changed
 - Once accounts exist, `/api/health` tells the server's storage folder only to signed-in accounts.

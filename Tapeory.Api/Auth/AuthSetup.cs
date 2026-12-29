@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.DataProtection.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using Tapeory.Api.Agents;
 using Tapeory.Api.Data;
 using Tapeory.Api.Data.Entities;
 using Tapeory.Api.Setup;
@@ -15,7 +16,12 @@ namespace Tapeory.Api.Auth;
 
 public static class AuthSetup
 {
+    /// <summary>The session cookie: signing in and out is always about this one.</summary>
     public const string Scheme = CookieAuthenticationDefaults.AuthenticationScheme;
+
+    /// <summary>What requests are checked with: their access token if they have one, else the cookie.</summary>
+    private const string TokenOrCookie = "TapeoryTokenOrCookie";
+
     public const string CookieName = "tapeory.session";
 
     /// <summary>The header the web UI sends with every change. A form on another site can't set
@@ -53,7 +59,11 @@ public static class AuthSetup
             options.XmlRepository = new FileSystemXmlRepository(new DirectoryInfo(folder), NullLoggerFactory.Instance);
         });
 
-        services.AddAuthentication(Scheme).AddCookie(Scheme, options =>
+        services.AddAuthentication(TokenOrCookie)
+            .AddPolicyScheme(TokenOrCookie, null, options => options.ForwardDefaultSelector =
+                context => ApiTokens.In(context.Request) is null ? Scheme : ApiTokens.Scheme)
+            .AddScheme<AuthenticationSchemeOptions, ApiTokenHandler>(ApiTokens.Scheme, null)
+            .AddCookie(Scheme, options =>
         {
             options.Cookie.Name = CookieName;
             options.Cookie.HttpOnly = true;
@@ -105,7 +115,7 @@ public static class AuthSetup
         });
 
     private static AuthorizationPolicy Policy(bool openWithoutAccounts, bool adminOnly) =>
-        new AuthorizationPolicyBuilder(Scheme)
+        new AuthorizationPolicyBuilder(TokenOrCookie)
             .AddRequirements(new SignedInRequirement(openWithoutAccounts, adminOnly))
             .Build();
 
@@ -143,6 +153,6 @@ public static class AuthSetup
         }
     }
 
-    private static Task WriteProblem(HttpContext context, int status, string title) =>
-        Results.Problem(title: title, statusCode: status).ExecuteAsync(context);
+    internal static Task WriteProblem(HttpContext context, int status, string title) =>
+        Results.Problem(title: title, statusCode: status, extensions: AgentGuide.Hint(context)).ExecuteAsync(context);
 }

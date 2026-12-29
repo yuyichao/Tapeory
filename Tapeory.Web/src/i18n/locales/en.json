@@ -662,7 +662,8 @@
     "elsewhereNote": "Connected to {{name}}. Test and print from Tapeory on that computer."
   },
   "footer": {
-    "copyright": "© {{year}} by"
+    "copyright": "© {{year}} by",
+    "agentGuide": "Printing from scripts and AI agents"
   },
   "settings": {
     "title": "Settings",
@@ -748,7 +749,18 @@
     "usersDeleteTemplatesToo": "Delete them too",
     "usersDeleteAction": "Delete account",
     "guestPrinting": "Allow designing and printing without signing in",
-    "guestPrintingHint": "Anyone who can reach Tapeory can then see, copy and print public templates, including those from before accounts existed, and make new ones, which are public too. Their jobs appear in the print history as “Guest”. The print history, printers and settings still need an account."
+    "guestPrintingHint": "Anyone who can reach Tapeory can then see, copy and print public templates, including those from before accounts existed, and make new ones, which are public too. Their jobs appear in the print history as “Guest”. The print history, printers and settings still need an account.",
+    "tokens": "Access tokens",
+    "tokensIntro": "A token lets a script or an AI agent design and print labels as you, without your password. It can't change printers, settings or accounts.",
+    "tokensGuide": "How to print with it",
+    "tokensCreated": "Token for {{name}}:",
+    "tokensCreatedHint": "Copy it now: it isn't shown again. It works until you delete it here, also after you change your password.",
+    "tokensName": "What it is for",
+    "tokensNamePlaceholder": "e.g. Lab assistant",
+    "tokensCreate": "Create token",
+    "tokensLastUsed": "last used {{when}}",
+    "tokensNeverUsed": "never used",
+    "tokensDeleteConfirm": "Delete the token “{{name}}”? Whatever uses it can't print any more."
   },
   "setup": {
     "title": "Welcome to Tapeory",
