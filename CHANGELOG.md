@@ -43,6 +43,8 @@ versions may include breaking changes.
   strip, which is cut off after the last one.
 - More than 99 labels in one strip (half cut, cut at end) on 180 dpi P-touch printers.
 - A label of more than about half a metre could be reported as failed while it was still printing.
+- Several labels with cut marks were reported as failed, with a wait of half a minute, although they
+  had printed: the printer counts them as one label.
 
 ## [0.7.2] - 2026-12-28
 
