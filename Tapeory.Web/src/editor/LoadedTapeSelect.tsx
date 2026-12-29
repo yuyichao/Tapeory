@@ -1,23 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getPrinterStatus, listPrinters, usesRolls, type PrinterResponse } from "../api/printers";
+import { RefreshTapeButton } from "../components/RefreshTapeButton";
 import { useUnits } from "../settings/AppSettingsContext";
 import { presetForLoadedTape } from "./brotherMedia";
 import type { LabelSizePatch } from "./LabelSizeFields";
 
 interface LoadedTapeSelectProps {
   onChange: (patch: LabelSizePatch) => void;
+  /** The printer whose tape the label has already, so that it can be asked again right away. */
+  startPrinterId?: number;
 }
 
 /**
  * Sets the label's height to the tape that is in a printer right now. Every choice asks the
- * printer again, also the same one after its tape was changed. Not shown without a printer.
+ * printer again, and the button beside it asks the one chosen last. Not shown without a printer.
  */
-export function LoadedTapeSelect({ onChange }: LoadedTapeSelectProps) {
+export function LoadedTapeSelect({ onChange, startPrinterId }: LoadedTapeSelectProps) {
   const { t } = useTranslation();
   const units = useUnits();
   const [printers, setPrinters] = useState<PrinterResponse[]>([]);
   const [message, setMessage] = useState<string | null>(null);
+  const [chosenPrinterId, setChosenPrinterId] = useState<number | null>(null);
+  const [asking, setAsking] = useState(false);
+  const lastPrinter = printers.find((printer) => printer.id === (chosenPrinterId ?? startPrinterId));
 
   useEffect(() => {
     let cancelled = false;
@@ -51,12 +57,15 @@ export function LoadedTapeSelect({ onChange }: LoadedTapeSelectProps) {
 
   async function take(printer: PrinterResponse) {
     const current = ++request.current;
+    setChosenPrinterId(printer.id);
+    setAsking(true);
     setMessage(t("editor.loadedTape.asking"));
 
     const status = await getPrinterStatus(printer.id).catch(() => null);
     const tapeMm = status?.loadedTapeMm ?? null;
 
     if (current !== request.current) return;
+    setAsking(false);
 
     if (tapeMm === null) {
       setMessage(t("editor.loadedTape.unknown", { printer: printer.name }));
@@ -76,23 +85,26 @@ export function LoadedTapeSelect({ onChange }: LoadedTapeSelectProps) {
 
   return (
     <div className="editor-loaded-tape">
-      <label className="properties-field">
-        {t("editor.loadedTape.label")}
-        <select
-          value=""
-          onChange={(e) => {
-            const printer = printers.find((candidate) => String(candidate.id) === e.target.value);
-            if (printer) void take(printer);
-          }}
-        >
-          <option value="">{t("editor.loadedTape.choose")}</option>
-          {printers.map((printer) => (
-            <option key={printer.id} value={printer.id}>
-              {printer.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="editor-loaded-tape__field">
+        <label className="properties-field">
+          {t("editor.loadedTape.label")}
+          <select
+            value=""
+            onChange={(e) => {
+              const printer = printers.find((candidate) => String(candidate.id) === e.target.value);
+              if (printer) void take(printer);
+            }}
+          >
+            <option value="">{t("editor.loadedTape.choose")}</option>
+            {printers.map((printer) => (
+              <option key={printer.id} value={printer.id}>
+                {printer.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <RefreshTapeButton printer={lastPrinter?.name} asking={asking} onClick={() => lastPrinter && void take(lastPrinter)} />
+      </div>
       {/* Always there, so that a screen reader reads out what comes in. */}
       <span className="editor-loaded-tape__message" role="status">
         {message}

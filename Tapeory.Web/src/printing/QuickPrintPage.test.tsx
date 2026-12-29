@@ -206,6 +206,39 @@ describe("QuickPrintPage", () => {
     await waitFor(() => expect(screen.getByLabelText("Tape")).toHaveDisplayValue("In the printer: 9 mm"));
   });
 
+  it("asks for the tape again at the press of a button, and says what came in", async () => {
+    const tapes: Record<number, number | null> = { 1: 24 };
+    stubServer({ tapes });
+    renderPage();
+    await waitFor(() => expect(screen.getByLabelText("Tape")).toHaveDisplayValue("In the printer: 24 mm"));
+    const again = screen.getByRole("button", { name: "Read the tape in Office again" });
+
+    tapes[1] = 9;
+    fireEvent.click(again);
+    expect(again).toBeDisabled();
+    await waitFor(() => expect(screen.getByLabelText("Tape")).toHaveDisplayValue("In the printer: 9 mm"));
+    expect(await screen.findByText("Office: 9 mm")).toBeInTheDocument();
+
+    tapes[1] = null;
+    fireEvent.click(again);
+    expect(await screen.findByText("Office doesn’t say which tape is loaded.")).toBeInTheDocument();
+  });
+
+  it("checks a tape chosen by hand again after the right one was put in", async () => {
+    const tapes: Record<number, number> = { 1: 24 };
+    stubServer({ tapes });
+    renderPage();
+    await waitFor(() => expect(screen.getByLabelText("Tape")).toHaveDisplayValue("In the printer: 24 mm"));
+    type("Tape", "tze-12");
+    expect(await screen.findByRole("alert")).toHaveTextContent("24 mm tape loaded, but this label needs 12 mm");
+
+    tapes[1] = 12;
+    fireEvent.click(screen.getByRole("button", { name: "Check again" }));
+
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+    expect(screen.getByLabelText("Tape")).toHaveDisplayValue("12 mm");
+  });
+
   it("starts with 12 mm when the printer doesn't say, or there is none", async () => {
     stubServer({ tapes: { 1: null } });
     renderPage();

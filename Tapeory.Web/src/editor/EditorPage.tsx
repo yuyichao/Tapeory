@@ -52,6 +52,8 @@ export interface UnsavedDesign {
   document: LabelDocument;
   onChange: (document: LabelDocument) => void;
   onSaveAsTemplate: (document: LabelDocument) => void;
+  /** The printer whose tape the design was started for. */
+  tapePrinterId?: number;
   /** What can be done with the design, beside its size. */
   actions: ReactNode;
 }
@@ -490,7 +492,10 @@ export function EditorPage({ unsaved }: { unsaved?: UnsavedDesign }) {
           />
         )}
         {!readOnly && (
-          <LoadedTapeSelect onChange={(patch) => history.set({ ...history.value, ...patch })} />
+          <LoadedTapeSelect
+            startPrinterId={unsaved?.tapePrinterId}
+            onChange={(patch) => history.set({ ...history.value, ...patch })}
+          />
         )}
         {hasUsers && !isGuest && templateId !== null && !readOnly && (
           <div className="view-toggle editor-visibility" role="group" aria-label={t("editor.visibility")}>

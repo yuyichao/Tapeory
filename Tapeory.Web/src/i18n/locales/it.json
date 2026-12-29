@@ -999,5 +999,11 @@
     "severalVersions": "Modifiche di {{count}} versioni, dalla più recente:",
     "allNotes": "Note di rilascio su GitHub",
     "close": "Ho capito"
+  },
+  "tapeRefresh": {
+    "label": "Leggi di nuovo il nastro in {{printer}}",
+    "choosePrinter": "Scegli prima una stampante",
+    "check": "Controlla di nuovo",
+    "checking": "Controllo…"
   }
 }

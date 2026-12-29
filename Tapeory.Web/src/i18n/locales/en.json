@@ -979,5 +979,11 @@
     "severalVersions": "Changes in {{count}} versions, newest first:",
     "allNotes": "Release notes on GitHub",
     "close": "Got it"
+  },
+  "tapeRefresh": {
+    "label": "Read the tape in {{printer}} again",
+    "choosePrinter": "Choose a printer first",
+    "check": "Check again",
+    "checking": "Checking…"
   }
 }
