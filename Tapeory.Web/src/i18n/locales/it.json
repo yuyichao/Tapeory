@@ -346,7 +346,26 @@
       "missing": "Nessun font sul server contiene questi caratteri, quindi vengono stampati come riquadri: {{characters}}",
       "print": "Stampa",
       "previewError": "Impossibile generare l’anteprima.",
-      "printError": "Impossibile inviare il lavoro di stampa."
+      "printError": "Impossibile inviare il lavoro di stampa.",
+      "modes": {
+        "label": "Cosa stampare",
+        "text": "Un testo",
+        "textHint": "Scrivilo e stampalo",
+        "several": "Più etichette",
+        "severalHint": "Numerate, o una per riga di un file o di un’API",
+        "design": "Progetto",
+        "designHint": "Il tuo layout con campi, codici e immagini"
+      },
+      "setup": "Aspetto delle etichette",
+      "setupHint": "Tutte le etichette hanno le stesse dimensioni e lo stesso carattere, in base al testo più lungo.",
+      "openInEditor": "Modifica questa etichetta…",
+      "confirmReplace": "Sostituire il progetto iniziato?",
+      "backToDesign": "Torna al progetto",
+      "startOver": "Ricomincia",
+      "confirmStartOver": "Rimuovere tutto il progetto e ricominciare con un’etichetta vuota?",
+      "saveAsTemplate": "Salva come modello…",
+      "bulkNeedsField": "La stampa in serie richiede un campo: aggiungine uno al progetto.",
+      "designHint": "Il progetto non viene salvato. Resta in questa scheda del browser finché non la chiudi."
     },
     "printJobsList": {
       "title": "Cronologia di stampa",

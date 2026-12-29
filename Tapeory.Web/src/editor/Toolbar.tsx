@@ -16,6 +16,8 @@ interface ToolbarProps {
   previewMode: boolean;
   onTogglePreview: () => void;
   onSave: () => void;
+  /** Instead of "Save", which then isn't the main button either. */
+  saveLabel?: string;
   saving: boolean;
   saveError: string | null;
   /** Omitted for a template that hasn't been created yet — publishing only makes sense once
@@ -37,6 +39,7 @@ export function Toolbar({
   previewMode,
   onTogglePreview,
   onSave,
+  saveLabel,
   saving,
   saveError,
   onPublish,
@@ -125,8 +128,8 @@ export function Toolbar({
           {previewMode ? t("editor.toolbar.backToEditing") : t("editor.toolbar.preview")}
         </button>
         {!readOnly && (
-          <button type="button" className="btn btn-primary" onClick={onSave} disabled={saving}>
-            {saving ? t("editor.toolbar.saving") : t("editor.toolbar.save")}
+          <button type="button" className={saveLabel ? "btn" : "btn btn-primary"} onClick={onSave} disabled={saving}>
+            {saving ? t("editor.toolbar.saving") : (saveLabel ?? t("editor.toolbar.save"))}
           </button>
         )}
         {onPublish && !readOnly && (

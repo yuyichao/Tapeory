@@ -79,7 +79,9 @@ upload, and print job stays with you.
   (auto cut, half cut, both together, cut at end, chain printing, cut marks, or each cut by
   itself), and a preview that updates as you type
 - **Quick print:** type a text and print it without making a template, on the tape that is in the
-  printer, as large as it fits and as long as it needs
+  printer, as large as it fits and as long as it needs. The page also prints **several labels** at
+  once, numbered or from a file, and has the whole editor for a **design** of your own. Nothing has
+  to be saved, and a design can still become a template
 - **Bulk printing:** one label per row of an Excel, CSV or text file, or numbered labels,
   checked and previewed before it prints (see [Bulk printing](#bulk-printing))
 - Server-side rendering to PNG (300 DPI) and PDF with SkiaSharp
@@ -359,8 +361,9 @@ each one.
 
 ## Bulk printing
 
-The print page of a template has a switch at the top: **Single label** or **Bulk print**. Bulk
-print prints one label for each row of your data, in the web app and the desktop app:
+The print page of a template has a switch at the top: **Single label** or **Bulk print**. The quick
+print has it too, for a design that isn't saved as a template, and its **Several labels** does the
+same with a text only. Bulk print prints one label for each row of your data, in the web app and the desktop app:
 
 1. **Data:** an Excel file (`.xlsx`), a CSV, text or JSON file, up to 100 MB and 5,000 rows. Choose
    it, or drop it onto the page or the window. The **API** tab takes a **web address** instead,

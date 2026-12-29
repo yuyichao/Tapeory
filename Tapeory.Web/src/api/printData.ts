@@ -1,4 +1,6 @@
+import type { LabelSource } from "./printJobs";
 import { SESSION_ENDED_EVENT } from "./session";
+import type { TemplateFieldDto } from "./templates";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
 
@@ -25,6 +27,9 @@ export interface PrintData {
 /** The largest data file the server reads, in megabytes. */
 export const MAX_FILE_MB = 100;
 
+/** Whose fields the columns are matched to: a template's, or those of a label that isn't saved. */
+export type FieldSource = { templateId: number } | { fields: TemplateFieldDto[] };
+
 export interface ParseOptions {
   /** The user's choice; left out, the separator is detected. */
   separator?: string;
@@ -34,13 +39,14 @@ export interface ParseOptions {
 }
 
 /**
- * Reads a data file on the server and matches its columns to the template's fields. Sent with
+ * Reads a data file on the server and matches its columns to the label's fields. Sent with
  * XMLHttpRequest, because fetch can't report upload progress.
  */
-export function parsePrintData(templateId: number, file: File, options: ParseOptions = {}): Promise<PrintData> {
+export function parsePrintData(source: FieldSource, file: File, options: ParseOptions = {}): Promise<PrintData> {
   const form = new FormData();
   form.append("file", file);
-  form.append("templateId", String(templateId));
+  if ("templateId" in source) form.append("templateId", String(source.templateId));
+  else form.append("fields", JSON.stringify(source.fields));
   form.append("locale", navigator.language);
   if (options.separator !== undefined) form.append("separator", options.separator);
   if (options.sheet !== undefined) form.append("sheet", String(options.sheet));
@@ -79,18 +85,18 @@ export interface DataUrl {
 
 /** Lets the server get the data from a web address (a REST endpoint, or a file over HTTP) and read it. */
 export async function fetchPrintData(
-  templateId: number,
-  source: DataUrl,
+  source: FieldSource,
+  address: DataUrl,
   options: { separator?: string; sheet?: number } = {},
 ): Promise<PrintData> {
   const response = await fetch(`${API_BASE_URL}/print-data/fetch`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      templateId,
-      url: source.url,
-      headerName: source.headerName || null,
-      headerValue: source.headerValue || null,
+      ...source,
+      url: address.url,
+      headerName: address.headerName || null,
+      headerValue: address.headerValue || null,
       separator: options.separator ?? null,
       sheet: options.sheet ?? null,
       locale: navigator.language,
@@ -117,14 +123,16 @@ export const CHECK_CHUNK_SIZE = 50;
 
 /** Checks rows the way a print job would: required fields, barcodes, and a trial render. */
 export async function checkRows(
-  templateId: number,
+  source: LabelSource,
   rows: Record<string, string>[],
   signal?: AbortSignal,
 ): Promise<CheckedRow[]> {
-  const response = await fetch(`${API_BASE_URL}/templates/${templateId}/check-rows`, {
+  const isTemplate = "templateId" in source;
+  const path = isTemplate ? `/templates/${source.templateId}/check-rows` : "/print-jobs/design/check-rows";
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ rows }),
+    body: JSON.stringify(isTemplate ? { rows } : { ...source, rows }),
     signal,
   });
 

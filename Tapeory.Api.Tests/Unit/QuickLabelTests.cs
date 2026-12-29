@@ -146,4 +146,27 @@ public sealed class QuickLabelTests
         Assert.Equal("", LayOut(Request("Ω 50\nµm")).MissingCharacters);
         Assert.Equal("\uE123", LayOut(Request("A\uE123")).MissingCharacters);
     }
+
+    [Fact]
+    public void SeveralTextsShareOneLayout_ThatSuitsTheLongestAndTheOneWithMostLines()
+    {
+        var model = BrotherCatalog.Find("PT-P750W");
+        string?[] texts = ["1", "Cooling water return", " ", null, "a\nb"];
+        var (all, error) = QuickLabel.LayOut(Request(null), model, texts);
+        var longest = LayOut(Request("Cooling water return\nb"));
+
+        Assert.Null(error);
+        Assert.Equal(longest.WidthMm, all!.WidthMm);
+        Assert.Equal(longest.FontSize, all.FontSize);
+        Assert.Equal("Enter a text to print.", QuickLabel.LayOut(Request("x"), model, [" ", null]).Error);
+        Assert.Contains("At most", QuickLabel.LayOut(Request("x"), model, new string[QuickLabel.MaxTexts + 1]).Error);
+    }
+
+    [Fact]
+    public void CharactersNoFontHas_AreFoundInEveryText()
+    {
+        var (layout, _) = QuickLabel.LayOut(Request(null), null, ["fine", "\uE9C2 x", "\uE9C2\uE9E7"]);
+
+        Assert.Equal("\uE9C2\uE9E7", layout!.MissingCharacters);
+    }
 }

@@ -344,7 +344,26 @@
       "missing": "Keine Schriftart auf dem Server enthält diese Zeichen, sie werden als Kästchen gedruckt: {{characters}}",
       "print": "Drucken",
       "previewError": "Vorschau konnte nicht erstellt werden.",
-      "printError": "Druckauftrag konnte nicht gesendet werden."
+      "printError": "Druckauftrag konnte nicht gesendet werden.",
+      "modes": {
+        "label": "Was gedruckt wird",
+        "text": "Ein Text",
+        "textHint": "Eintippen und drucken",
+        "several": "Mehrere Etiketten",
+        "severalHint": "Nummeriert oder eines je Zeile einer Datei oder API",
+        "design": "Entwurf",
+        "designHint": "Eigenes Layout mit Feldern, Codes und Bildern"
+      },
+      "setup": "Aussehen der Etiketten",
+      "setupHint": "Alle Etiketten werden gleich groß, mit gleicher Schriftgröße, passend zum längsten Text.",
+      "openInEditor": "Dieses Etikett bearbeiten…",
+      "confirmReplace": "Den begonnenen Entwurf ersetzen?",
+      "backToDesign": "Zurück zum Entwurf",
+      "startOver": "Neu beginnen",
+      "confirmStartOver": "Den ganzen Entwurf entfernen und mit einem leeren Etikett beginnen?",
+      "saveAsTemplate": "Als Vorlage speichern…",
+      "bulkNeedsField": "Der Seriendruck braucht ein Feld: Füge dem Entwurf eines hinzu.",
+      "designHint": "Der Entwurf wird nicht gespeichert. Er bleibt in diesem Browser-Tab, bis du ihn schließt."
     },
     "printJobsList": {
       "title": "Druckverlauf",

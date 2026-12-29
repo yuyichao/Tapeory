@@ -1,7 +1,8 @@
 using System.Text.Json;
-using Tapeory.Api.Data.Entities;
+using Tapeory.Api.PrintData;
 using Tapeory.Api.Printing;
 using Tapeory.Api.Rendering;
+using Tapeory.Api.Templates;
 
 namespace Tapeory.Api.PrintJobs;
 
@@ -38,7 +39,7 @@ public sealed record QuickPreviewResponse(
     decimal WidthMm, decimal HeightMm, decimal FontSize, string MissingCharacters, string Image);
 
 /// <summary>A laid out quick print. The text isn't part of the label but the value of its only
-/// field, so deleting the job from the print history removes it like any other field value.</summary>
+/// field, so several texts can print on one layout, and deleting the job from the print history removes it like any other field value.</summary>
 public sealed record QuickLabelLayout(
     decimal WidthMm, decimal HeightMm, decimal FontSize, string MissingCharacters, string EditorJson, string Text)
 {
@@ -46,14 +47,7 @@ public sealed record QuickLabelLayout(
 
     public Dictionary<string, string> FieldValues => new() { [FieldName] = Text };
 
-    public TemplateVersion ToTemplateVersion() => new()
-    {
-        VersionNumber = 1,
-        WidthMm = WidthMm,
-        HeightMm = HeightMm,
-        EditorJson = EditorJson,
-        Fields = [new TemplateField { Name = FieldName, Required = true }]
-    };
+    public LabelDesign ToDesign() => new(WidthMm, HeightMm, EditorJson, [new TemplateFieldDto(FieldName, null, null, true)]);
 }
 
 /// <summary>
@@ -64,6 +58,10 @@ public static class QuickLabel
 {
     public const decimal MaxWidthMm = 1000m;
     public const int MaxTextLength = 2000;
+
+    /// <summary>As many as the rows of a bulk print.</summary>
+    public const int MaxTexts = PrintDataReader.MaxRows;
+
     private const int MaxFontFamilyLength = 200;
     private const decimal MaxHeightMm = 200m;
 
@@ -80,21 +78,35 @@ public static class QuickLabel
     private const decimal MinFontSize = 1m;
 
     /// <param name="model">The printer's model; null keeps to what every printer can print on.</param>
-    public static (QuickLabelLayout? Layout, string? Error) LayOut(QuickLabelRequest? request, BrotherModel? model)
+    /// <param name="texts">The texts of several labels, instead of the request's own. They share one
+    /// layout, so all labels have the same length and letters of the same size.</param>
+    public static (QuickLabelLayout? Layout, string? Error) LayOut(
+        QuickLabelRequest? request, BrotherModel? model, IReadOnlyCollection<string?>? texts = null)
     {
-        var text = request?.Text?.Replace("\r\n", "\n").Trim();
+        if (texts?.Count > MaxTexts)
+        {
+            return (null, $"At most {MaxTexts} labels can be printed at once.");
+        }
 
-        if (string.IsNullOrEmpty(text))
+        // A label without a text can't be printed, but it doesn't keep the others from it.
+        var used = (texts ?? [request?.Text])
+            .Select(text => text?.Replace("\r\n", "\n").Trim())
+            .OfType<string>()
+            .Where(text => text.Length > 0)
+            .Distinct()
+            .ToList();
+
+        if (request is null || used.Count == 0)
         {
             return (null, "Enter a text to print.");
         }
 
-        if (text.Length > MaxTextLength)
+        if (used.Any(text => text.Length > MaxTextLength))
         {
             return (null, $"The text must be {MaxTextLength} characters or fewer.");
         }
 
-        if (request!.HeightMm is <= 0 or > MaxHeightMm)
+        if (request.HeightMm is <= 0 or > MaxHeightMm)
         {
             return (null, "The tape width isn't valid.");
         }
@@ -118,13 +130,14 @@ public static class QuickLabel
 
         var family = string.IsNullOrWhiteSpace(request.FontFamily) ? "Arial" : request.FontFamily;
         var printableMm = PrintableHeightMm(request, model);
-        var lines = text.Split('\n');
+        var lines = used.Select(text => text.Split('\n')).ToList();
+        var mostLines = lines.Max(label => label.Length);
 
         using var font = new LabelFont(family, request.Bold);
         // Widths grow with the size, so one measurement does for every size.
-        var widestPerMm = lines.Max(line => font.Measure(line, 1f));
+        var widestPerMm = lines.Max(label => label.Max(line => font.Measure(line, 1f)));
 
-        var fontSizeMm = (float)printableMm / (lines.Length * TextFitter.LineHeightFactor);
+        var fontSizeMm = (float)printableMm / (mostLines * TextFitter.LineHeightFactor);
 
         if (request.FontSize is { } size)
         {
@@ -187,7 +200,9 @@ public static class QuickLabel
             }
         });
 
-        return (new QuickLabelLayout(widthMm, request.HeightMm, fontSize, font.Check(text.Replace("\n", "")).Missing, editorJson, text), null);
+        var missing = font.Check(string.Concat(used).Replace("\n", "")).Missing;
+
+        return (new QuickLabelLayout(widthMm, request.HeightMm, fontSize, missing, editorJson, used[0]), null);
     }
 
     /// <summary>How much of the tape's width the print head reaches, always its middle.</summary>

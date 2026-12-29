@@ -11,6 +11,8 @@ export interface FieldInfo {
   label: string | null;
   defaultValue: string | null;
   required: boolean;
+  /** Its text may have several lines. */
+  multiline?: boolean;
 }
 
 /** One label to print: a row of the file, turned into field values. */
@@ -84,11 +86,14 @@ interface SavedMapping {
   quantityColumn?: number;
 }
 
-const storageKey = (templateId: number) => `tapeory.bulkPrint.mapping.${templateId}`;
+/** A template's id, or a name for the labels of the quick print. */
+export type LabelKey = number | string;
+
+const storageKey = (label: LabelKey) => `tapeory.bulkPrint.mapping.${label}`;
 
 /** Remembers the matching per template, so the same file needs no clicks next time. */
 export function saveMapping(
-  templateId: number,
+  label: LabelKey,
   data: PrintData,
   hasHeader: boolean,
   mapping: ColumnMapping,
@@ -108,7 +113,7 @@ export function saveMapping(
   }
 
   try {
-    localStorage.setItem(storageKey(templateId), JSON.stringify(saved));
+    localStorage.setItem(storageKey(label), JSON.stringify(saved));
   } catch {
     // Remembering is a convenience.
   }
@@ -116,13 +121,13 @@ export function saveMapping(
 
 /** The matching to start with: what the server found, completed by what was used last time. */
 export function initialMapping(
-  templateId: number,
+  label: LabelKey,
   data: PrintData,
   fields: FieldInfo[],
 ): { mapping: ColumnMapping; quantityColumn: number | null } {
   let saved: SavedMapping | null = null;
   try {
-    saved = JSON.parse(localStorage.getItem(storageKey(templateId)) ?? "null") as SavedMapping | null;
+    saved = JSON.parse(localStorage.getItem(storageKey(label)) ?? "null") as SavedMapping | null;
   } catch {
     saved = null;
   }

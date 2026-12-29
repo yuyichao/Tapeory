@@ -1,10 +1,13 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { resetFontCache } from "../api/fonts";
 import { QuickPrintPage } from "./QuickPrintPage";
 
 const mockNavigate = vi.fn();
+
+// jsdom has no canvas to draw the editor's label on.
+vi.mock("../editor/LabelCanvas", () => ({ LabelCanvas: () => <div /> }));
 
 vi.mock("react-router-dom", async () => {
   const actual = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
@@ -24,6 +27,18 @@ const printer = (id: number, name: string, model: string, isDefault = false) => 
 
 const office = printer(1, "Office", "PT-P950NW", true);
 
+/** What the server makes of a text. */
+const laidOut = {
+  widthMm: 31,
+  heightMm: 24,
+  editorJson: JSON.stringify({
+    formatVersion: 1, widthMm: 31, heightMm: 24, media: "tze-24",
+    objects: [{ id: "text", type: "dynamicField", fieldName: "text", label: "Text", defaultValue: "", required: true, x: 1, y: 3, rotation: 0,
+      locked: false, hidden: false, width: 29, height: 18, fontSize: 20, fontFamily: "Inter", fontWeight: "normal", align: "center", fill: "#000000", fit: "shrink" }],
+  }),
+  fields: [{ name: "text", label: null, defaultValue: null, required: true }],
+};
+
 /** A server whose printers hold `tapes`; a promise there keeps the answer back. */
 function stubServer({
   printers = [office] as object[],
@@ -32,7 +47,7 @@ function stubServer({
   preview = {} as object,
   refuse = null as string | null,
 } = {}) {
-  const sent: Record<string, unknown[]> = { preview: [], print: [] };
+  const sent: Record<string, unknown[]> = { preview: [], print: [], layout: [], check: [], design: [] };
   const answer = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body }) as Response;
 
   vi.stubGlobal(
@@ -56,6 +71,21 @@ function stubServer({
         sent.print.push(JSON.parse(String(init?.body)));
         return refuse ? answer({ title: "Errors.", errors: { items: [refuse] } }, 400) : answer({ id: 77 }, 201);
       }
+      if (url.endsWith("/quick/layout")) {
+        sent.layout.push(JSON.parse(String(init?.body)));
+        return refuse ? answer({ title: "Bad Request", detail: refuse }, 400) : answer({ design: laidOut, fontSize: 20, missingCharacters: "" });
+      }
+      if (url.endsWith("/design/check-rows")) {
+        const body = JSON.parse(String(init?.body)) as { rows: object[] };
+        sent.check.push(body);
+        return answer({ rows: body.rows.map(() => ({ errors: [], warnings: [] })) });
+      }
+      if (url.endsWith("/design/preview")) return { ok: true, status: 200, blob: async () => new Blob(["png"]) } as Response;
+      if (url.endsWith("/print-jobs/design")) {
+        sent.design.push(JSON.parse(String(init?.body)));
+        return answer({ id: 78 }, 201);
+      }
+      if (url.includes("/printers/print-area")) return answer({ topMm: 1, bottomMm: 1, leftMm: 0, rightMm: 0 });
       throw new Error(`Unexpected fetch: ${url}`);
     }),
   );
@@ -63,9 +93,9 @@ function stubServer({
   return sent;
 }
 
-function renderPage() {
+function renderPage(address = "/quick-print") {
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[address]}>
       <QuickPrintPage />
     </MemoryRouter>,
   );
@@ -78,6 +108,9 @@ describe("QuickPrintPage", () => {
   beforeEach(() => {
     mockNavigate.mockClear();
     resetFontCache();
+    sessionStorage.clear();
+    localStorage.clear();
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:label", revokeObjectURL: () => {} }));
   });
 
   afterEach(() => vi.unstubAllGlobals());
@@ -216,5 +249,141 @@ describe("QuickPrintPage", () => {
     fireEvent.click(printButton());
     await waitFor(() => expect(screen.getAllByText("The label would be 1200 mm long.")).toHaveLength(2));
     expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  describe("several labels", () => {
+    it("numbers the text that was typed, on labels of one size", async () => {
+      const sent = stubServer();
+      renderPage();
+      await waitFor(() => expect(screen.getByLabelText("Tape")).toHaveDisplayValue("In the printer: 24 mm"));
+      type("Text", "Port 08");
+
+      fireEvent.click(screen.getByRole("link", { name: /Several labels/ }));
+
+      expect(await screen.findByLabelText("Text *")).toHaveValue("Port {n:02}");
+      expect(screen.getByLabelText("From")).toHaveValue(8);
+      type("To", "10");
+      type("Text *", "Port\n{n:02}");
+      fireEvent.click(screen.getByRole("button", { name: "Check the labels" }));
+
+      expect(await screen.findByText("3 labels will be printed", { exact: false })).toHaveTextContent("93 mm of 24 mm tape");
+      expect(screen.getByText("31 × 24 mm · 20 pt")).toBeInTheDocument();
+      expect(sent.layout).toEqual([
+        { label: { heightMm: 24, media: "tze-24", fontFamily: "Inter", bold: false }, texts: ["Port\n08", "Port\n09", "Port\n10"], printerId: 1 },
+      ]);
+      expect(sent.check).toMatchObject([{ design: laidOut }]);
+      expect(screen.queryByText("Save as profile")).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Continue to printing" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Print 3 labels" }));
+
+      await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/print-jobs/78"));
+      expect(sent.design).toMatchObject([
+        { design: laidOut, printerId: 1, items: ["08", "09", "10"].map((n) => ({ fieldValues: { text: `Port\n${n}` }, quantity: 1 })) },
+      ]);
+    });
+
+    it("prints them as one strip", async () => {
+      const sent = stubServer();
+      renderPage("/quick-print?mode=several");
+      await waitFor(() => expect(screen.getByLabelText("Tape")).toHaveDisplayValue("In the printer: 24 mm"));
+      type("To", "2");
+      fireEvent.click(screen.getByRole("button", { name: "Check the labels" }));
+      await screen.findByText("2 labels will be printed", { exact: false });
+      fireEvent.click(screen.getByLabelText("One strip with a fixed spacing"));
+      fireEvent.click(screen.getByRole("button", { name: "Continue to printing" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Print 2 labels" }));
+
+      await waitFor(() => expect(sent.design).toHaveLength(1));
+      expect(sent.design[0]).toMatchObject({ items: [{ strip: { pitchMm: 31, rows: [{ text: "1" }, { text: "2" }] } }] });
+    });
+
+    it("goes back to the first step when the texts can't be laid out", async () => {
+      stubServer({ refuse: "The label would be 1200 mm long." });
+      renderPage("/quick-print?mode=several");
+      await waitFor(() => expect(screen.getByLabelText("Tape")).toHaveDisplayValue("In the printer: 24 mm"));
+      fireEvent.click(screen.getByRole("button", { name: "Check the labels" }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("1200 mm long");
+      expect(screen.getByRole("button", { name: "Check the labels" })).toBeInTheDocument();
+    });
+  });
+
+  describe("a design", () => {
+    const printIt = () => within(document.querySelector<HTMLElement>(".editor-metadata")!).getByRole("button", { name: /Print/ });
+
+    it("starts empty on the printer's tape, and is kept in this tab only", async () => {
+      stubServer({ tapes: { 1: 9 } });
+      renderPage("/quick-print?mode=design");
+
+      await waitFor(() => expect(JSON.parse(sessionStorage.getItem("tapeory.quickPrint.design")!)).toMatchObject({ heightMm: 9, media: "tze-9" }));
+      expect(printIt()).toBeDisabled();
+      expect(screen.queryByLabelText("Name")).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Add Field" }));
+      await waitFor(() => expect(printIt()).toBeEnabled());
+      expect(JSON.parse(sessionStorage.getItem("tapeory.quickPrint.design")!).objects).toHaveLength(1);
+
+      fireEvent.click(printIt());
+      expect(mockNavigate).toHaveBeenCalledWith("/quick-print?mode=design&view=single");
+      fireEvent.click(screen.getByRole("button", { name: "Save as template…" }));
+      expect(mockNavigate).toHaveBeenLastCalledWith("/templates/new", { state: { document: expect.objectContaining({ heightMm: 9 }) } });
+    });
+
+    const design = {
+      ...JSON.parse(laidOut.editorJson),
+      objects: [{ ...JSON.parse(laidOut.editorJson).objects[0], fieldName: "port", label: "Port", defaultValue: "7" }],
+    };
+
+    it("prints one label with its fields filled in", async () => {
+      const sent = stubServer({ tapes: { 1: 12 } });
+      sessionStorage.setItem("tapeory.quickPrint.design", JSON.stringify(design));
+      renderPage("/quick-print?mode=design&view=single");
+
+      expect(await screen.findByLabelText("Port *")).toHaveValue("7");
+      expect(await screen.findByRole("alert")).toHaveTextContent("12 mm tape loaded, but this label needs 24 mm");
+      type("Port *", "9");
+      fireEvent.click(screen.getByRole("button", { name: "Submit Print Job" }));
+
+      await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/print-jobs/78"));
+      expect(sent.design).toMatchObject([
+        { design: { widthMm: 31, heightMm: 24, fields: [{ name: "port" }] }, items: [{ fieldValues: { port: "9" }, quantity: 1 }] },
+      ]);
+    });
+
+    it("prints a numbered series", async () => {
+      const sent = stubServer();
+      sessionStorage.setItem("tapeory.quickPrint.design", JSON.stringify(design));
+      renderPage("/quick-print?mode=design&view=bulk");
+      fireEvent.click(await screen.findByRole("tab", { name: "Numbering" }));
+      type("To", "2");
+      fireEvent.click(screen.getByRole("button", { name: "Check the labels" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Continue to printing" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Print 2 labels" }));
+
+      await waitFor(() => expect(sent.design).toHaveLength(1));
+      expect(sent.design[0]).toMatchObject({ items: [{ fieldValues: { port: "1" } }, { fieldValues: { port: "2" } }] });
+      expect(sent.layout).toEqual([]);
+    });
+
+    it("can start from the text, after asking about a design that is there", async () => {
+      stubServer();
+      renderPage();
+      await screen.findByLabelText(/Font family/);
+      type("Text", "Pump 3");
+      const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+      sessionStorage.setItem("tapeory.quickPrint.design", JSON.stringify(design));
+
+      const edit = await screen.findByRole("button", { name: "Edit this label…" });
+      fireEvent.click(edit);
+      expect(confirm).toHaveBeenCalled();
+      expect(mockNavigate).not.toHaveBeenCalled();
+
+      confirm.mockReturnValue(true);
+      fireEvent.click(edit);
+      await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/quick-print?mode=design"));
+      expect(JSON.parse(sessionStorage.getItem("tapeory.quickPrint.design")!).objects).toMatchObject([{ type: "text", text: "Pump 3", x: 1, fontSize: 20 }]);
+      confirm.mockRestore();
+    });
   });
 });

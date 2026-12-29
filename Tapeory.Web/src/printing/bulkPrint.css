@@ -596,3 +596,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* The size all labels of a quick print got. */
+.bulk-viewer__note {
+  margin: 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}

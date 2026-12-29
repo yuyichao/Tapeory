@@ -1,6 +1,9 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using Tapeory.Api.Data.Entities;
 using Tapeory.Api.Auth;
 using Tapeory.Api.PrintData;
+using Tapeory.Api.PrintJobs;
 using Tapeory.Api.Templates;
 
 namespace Tapeory.Api.Controllers;
@@ -11,7 +14,8 @@ namespace Tapeory.Api.Controllers;
 [Route("api/print-data")]
 public sealed class PrintDataController(TemplateService templates, PrintDataFetcher fetcher) : ControllerBase
 {
-    /// <summary>Reads the file and matches its columns to the template's fields. Send
+    /// <summary>Reads the file and matches its columns to the template's fields, or to
+    /// <paramref name="fields"/> (a JSON list) for a label that isn't a template. Send
     /// <paramref name="separator"/> or <paramref name="sheet"/> to read it again with the user's
     /// choice; <paramref name="locale"/> (e.g. "de-DE") decides how Excel's region-dependent
     /// dates are written.</summary>
@@ -23,7 +27,8 @@ public sealed class PrintDataController(TemplateService templates, PrintDataFetc
     [RequestFormLimits(MultipartBodyLengthLimit = PrintDataReader.MaxSizeBytes * 2)]
     public async Task<IActionResult> Parse(
         IFormFile? file,
-        [FromForm] int templateId,
+        [FromForm] int? templateId,
+        [FromForm] string? fields,
         [FromForm] string? separator,
         [FromForm] int? sheet,
         [FromForm] string? locale,
@@ -41,11 +46,25 @@ public sealed class PrintDataController(TemplateService templates, PrintDataFetc
                 statusCode: StatusCodes.Status400BadRequest);
         }
 
-        var template = await templates.GetByIdAsync(templateId, cancellationToken);
+        List<TemplateFieldDto>? ownFields = null;
 
-        if (template?.CurrentVersion is null)
+        if (templateId is null)
         {
-            return NotFound();
+            try
+            {
+                ownFields = JsonSerializer.Deserialize<List<TemplateFieldDto>>(fields ?? "", JsonSerializerOptions.Web);
+            }
+            catch (JsonException)
+            {
+                // Answered below, like no fields at all.
+            }
+        }
+
+        var (labelFields, refused) = await FieldsAsync(templateId, ownFields, cancellationToken);
+
+        if (labelFields is null)
+        {
+            return refused!;
         }
 
         using var buffer = new MemoryStream();
@@ -53,7 +72,7 @@ public sealed class PrintDataController(TemplateService templates, PrintDataFetc
 
         var data = PrintDataReader.Read(
             buffer.ToArray(), string.IsNullOrEmpty(separator) ? null : separator, sheet, DataLocale.For(locale),
-            template.CurrentVersion.Fields, out var error);
+            labelFields, out var error);
 
         return data is null ? Problem(error, statusCode: StatusCodes.Status400BadRequest) : Ok(data);
     }
@@ -64,11 +83,11 @@ public sealed class PrintDataController(TemplateService templates, PrintDataFetc
     [HttpPost("fetch")]
     public async Task<IActionResult> Fetch([FromBody] FetchPrintDataRequest request, CancellationToken cancellationToken)
     {
-        var template = await templates.GetByIdAsync(request.TemplateId, cancellationToken);
+        var (labelFields, refused) = await FieldsAsync(request.TemplateId, request.Fields, cancellationToken);
 
-        if (template?.CurrentVersion is null)
+        if (labelFields is null)
         {
-            return NotFound();
+            return refused!;
         }
 
         var (content, fetchError) = await fetcher.FetchAsync(request.Url, request.HeaderName, request.HeaderValue, cancellationToken);
@@ -80,8 +99,25 @@ public sealed class PrintDataController(TemplateService templates, PrintDataFetc
 
         var data = PrintDataReader.Read(
             content, string.IsNullOrEmpty(request.Separator) ? null : request.Separator, request.Sheet, DataLocale.For(request.Locale),
-            template.CurrentVersion.Fields, out var error);
+            labelFields, out var error);
 
         return data is null ? Problem(error, statusCode: StatusCodes.Status400BadRequest) : Ok(data);
+    }
+
+    /// <summary>The fields to match the columns to, or the answer that says why there are none.</summary>
+    private async Task<(IReadOnlyCollection<TemplateField>? Fields, IActionResult? Refused)> FieldsAsync(
+        int? templateId, List<TemplateFieldDto>? ownFields, CancellationToken cancellationToken)
+    {
+        if (templateId is { } id)
+        {
+            var template = await templates.GetByIdAsync(id, cancellationToken);
+            return template?.CurrentVersion is null ? (null, NotFound()) : ([.. template.CurrentVersion.Fields], null);
+        }
+
+        var problem = ownFields is null ? "Send a template or the label's fields." : LabelDesign.FieldsProblem(ownFields);
+
+        return problem is null
+            ? (LabelDesign.ToFields(ownFields), null)
+            : (null, Problem(problem, statusCode: StatusCodes.Status400BadRequest));
     }
 }
