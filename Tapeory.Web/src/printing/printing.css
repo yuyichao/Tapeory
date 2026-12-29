@@ -407,6 +407,11 @@
   max-width: 640px;
 }
 
+.print-mode--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 960px;
+}
+
 .print-mode__option {
   display: flex;
   flex-direction: column;
@@ -450,6 +455,28 @@ a.print-mode__option:hover {
   cursor: not-allowed;
 }
 
+/* On a phone, the names of the three have to do, so that the page itself starts further up. */
+@media (max-width: 720px) {
+  .print-mode--3 {
+    gap: 0.5rem;
+  }
+
+  .print-mode--3 .print-mode__option {
+    justify-content: center;
+    padding: 0.6rem 0.4rem;
+    text-align: center;
+  }
+
+  .print-mode--3 .print-mode__option strong {
+    font-size: var(--fs-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .print-mode--3 .print-mode__option span {
+    display: none;
+  }
+}
+
 /* Quick print: the text is the main thing, and the label's size stands under its preview. */
 .quick-print__text {
   width: 100%;
@@ -470,6 +497,24 @@ a.print-mode__option:hover {
   flex-direction: column;
   gap: 0.9rem;
   padding-top: 0.6rem;
+}
+
+.quick-print__setup-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 0.9rem;
+}
+
+.quick-print__setup select {
+  width: 100%;
+}
+
+.quick-print__note {
+  margin: 0;
+}
+
+.btn.quick-print__back {
+  align-self: flex-start;
 }
 
 .quick-print__label {

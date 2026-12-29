@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   createTemplate,
@@ -48,14 +48,31 @@ import { LoadedTapeSelect } from "./LoadedTapeSelect";
 import { useAuth } from "../auth/AuthContext";
 import "./editor.css";
 
-export function EditorPage() {
+/** Editing a label that isn't saved: whoever shows the editor keeps the design. */
+export interface UnsavedDesign {
+  document: LabelDocument;
+  onChange: (document: LabelDocument) => void;
+  onSaveAsTemplate: (document: LabelDocument) => void;
+  /** What can be done with the design, beside its size. */
+  actions: ReactNode;
+}
+
+/** What /templates/new starts from when a design is saved as a template. */
+export interface NewTemplateState {
+  document: LabelDocument;
+}
+
+export function EditorPage({ unsaved }: { unsaved?: UnsavedDesign }) {
   const { t } = useTranslation();
+  const started = (useLocation().state as NewTemplateState | null)?.document;
   const params = useParams<{ id: string }>();
   const navigate = useNavigate();
   const templateId = params.id && params.id !== "new" ? Number(params.id) : null;
 
   // New labels start on the most common QL roll: DK-22210, 29 mm continuous.
-  const history = useHistory<LabelDocument>({ ...createEmptyDocument(62, 29), media: "DK-22210" });
+  const history = useHistory<LabelDocument>(
+    unsaved?.document ?? (templateId === null ? started : null) ?? { ...createEmptyDocument(62, 29), media: "DK-22210" },
+  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [zoom, setZoom] = useState(2);
   const [previewMode, setPreviewMode] = useState(false);
@@ -192,13 +209,23 @@ export function EditorPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [templateId]);
 
+  const isUnsaved = unsaved !== undefined;
+  const keep = useRef(unsaved?.onChange);
   useEffect(() => {
+    keep.current = unsaved?.onChange;
+  });
+  useEffect(() => keep.current?.(history.value), [history.value]);
+
+  useEffect(() => {
+    // A design that isn't saved goes into no group.
+    if (isUnsaved) return;
+
     listTemplates()
       .then((all) => setGroupOptions(collectGroups(all).map((group) => group.name)))
       .catch(() => {
         // Suggestions only; the field still accepts any group name.
       });
-  }, []);
+  }, [isUnsaved]);
 
   // If undo/redo (or a load) leaves the selected object no longer present, clear selection.
   useEffect(() => {
@@ -427,30 +454,34 @@ export function EditorPage() {
   return (
     <div className="editor-page page-enter">
       <div className="editor-metadata">
-        <label className="properties-field">
-          {t("editor.metadataName")}
-          <input value={name} onChange={(e) => setName(e.target.value)} disabled={readOnly} />
-        </label>
-        <label className="properties-field">
-          {t("editor.metadataCategory")}
-          <input
-            value={category}
-            list="editor-group-options"
-            maxLength={100}
-            placeholder={t("templates.groupPlaceholder")}
-            onChange={(e) => setCategory(e.target.value)}
-            disabled={readOnly}
-          />
-          <datalist id="editor-group-options">
-            {groupOptions.map((group) => (
-              <option key={group} value={group} />
-            ))}
-          </datalist>
-        </label>
-        <label className="properties-field">
-          {t("editor.metadataDescription")}
-          <input value={description} onChange={(e) => setDescription(e.target.value)} disabled={readOnly} />
-        </label>
+        {!unsaved && (
+          <>
+            <label className="properties-field">
+              {t("editor.metadataName")}
+              <input value={name} onChange={(e) => setName(e.target.value)} disabled={readOnly} />
+            </label>
+            <label className="properties-field">
+              {t("editor.metadataCategory")}
+              <input
+                value={category}
+                list="editor-group-options"
+                maxLength={100}
+                placeholder={t("templates.groupPlaceholder")}
+                onChange={(e) => setCategory(e.target.value)}
+                disabled={readOnly}
+              />
+              <datalist id="editor-group-options">
+                {groupOptions.map((group) => (
+                  <option key={group} value={group} />
+                ))}
+              </datalist>
+            </label>
+            <label className="properties-field">
+              {t("editor.metadataDescription")}
+              <input value={description} onChange={(e) => setDescription(e.target.value)} disabled={readOnly} />
+            </label>
+          </>
+        )}
         {!readOnly && (
           <LabelSizeFields
             widthMm={history.value.widthMm}
@@ -478,6 +509,7 @@ export function EditorPage() {
             {t("editor.print")}
           </Link>
         )}
+        {unsaved?.actions}
       </div>
 
       {readOnly && (
@@ -495,7 +527,7 @@ export function EditorPage() {
         </div>
       )}
 
-      {isGuest && !readOnly && (
+      {isGuest && !readOnly && !unsaved && (
         <div className="editor-import-banner" role="note">
           <span>{t("editor.guestHint")}</span>
         </div>
@@ -538,7 +570,8 @@ export function EditorPage() {
           setPreviewMode((value) => !value);
           setSelectedId(null);
         }}
-        onSave={handleSave}
+        onSave={unsaved ? () => unsaved.onSaveAsTemplate(history.value) : handleSave}
+        saveLabel={unsaved && t("printing.quickPrint.saveAsTemplate")}
         saving={saving}
         saveError={saveError}
         onPublish={templateId !== null ? handlePublish : undefined}

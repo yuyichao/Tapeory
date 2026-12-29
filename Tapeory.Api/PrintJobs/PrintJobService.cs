@@ -81,14 +81,33 @@ public sealed class PrintJobService(
             return CreatePrintJobResult.Invalid([error!]);
         }
 
-        var now = DateTimeOffset.UtcNow;
-        var version = layout.ToTemplateVersion();
+        return await PrintDesignAsync(
+            new PrintDesignRequest(
+                layout.ToDesign(), request.PrinterId, request.PrinterName,
+                [new PrintJobItemRequest(layout.FieldValues, request.Quantity)], request.Quality, request.CutMode, request.Cut),
+            cancellationToken,
+            author);
+    }
+
+    /// <summary>Prints labels of a design that isn't saved as a template. It is kept with its job,
+    /// like the label of <see cref="QuickPrintAsync"/>.</summary>
+    public async Task<CreatePrintJobResult> PrintDesignAsync(
+        PrintDesignRequest request,
+        CancellationToken cancellationToken,
+        PrintAuthor? author = null)
+    {
+        if (request.Design is null || request.Design.Problem() is not null)
+        {
+            return CreatePrintJobResult.Invalid([request.Design?.Problem() ?? "The design is missing."]);
+        }
+
+        var version = request.Design.ToTemplateVersion();
         var template = new Template
         {
             Name = "Quick print",
             Status = TemplateStatus.QuickPrint,
             Versions = [version],
-            DeletedAt = now
+            DeletedAt = DateTimeOffset.UtcNow
         };
         Viewer.ClaimNew(template);
 
@@ -96,21 +115,21 @@ public sealed class PrintJobService(
             template,
             version,
             new CreatePrintJobRequest(
-                0, request.PrinterId, request.PrinterName,
-                [new PrintJobItemRequest(layout.FieldValues, request.Quantity)], request.Quality, request.CutMode, request.Cut),
+                0, request.PrinterId, request.PrinterName, request.Items, request.Quality, request.CutMode, request.Cut),
             cancellationToken,
             author);
     }
 
     /// <summary>The label a quick print makes on this printer, or why it can't make one.</summary>
+    /// <param name="texts">The texts of several labels, instead of the label's own.</param>
     public async Task<(QuickLabelLayout? Layout, string? Error)> LayOutAsync(
-        QuickLabelRequest? label, int? printerId, CancellationToken cancellationToken)
+        QuickLabelRequest? label, int? printerId, CancellationToken cancellationToken, IReadOnlyCollection<string?>? texts = null)
     {
         var printer = printerId is null
             ? null
             : await db.Printers.AsNoTracking().SingleOrDefaultAsync(p => p.Id == printerId, cancellationToken);
 
-        return QuickLabel.LayOut(label, printer is null ? null : BrotherCatalog.Find(printer.Model));
+        return QuickLabel.LayOut(label, printer is null ? null : BrotherCatalog.Find(printer.Model), texts);
     }
 
     private async Task<CreatePrintJobResult> QueueAsync(
@@ -408,6 +427,7 @@ public sealed class PrintJobService(
 
         var filesToDelete = MarkDeleted([job]);
         await db.SaveChangesAsync(cancellationToken);
+        await ForgetDesignsAsync([job], cancellationToken);
         DeleteFiles(filesToDelete);
 
         return DeletePrintJobResult.Deleted;
@@ -421,6 +441,7 @@ public sealed class PrintJobService(
 
         var filesToDelete = MarkDeleted(finished);
         await db.SaveChangesAsync(cancellationToken);
+        await ForgetDesignsAsync(finished, cancellationToken);
         DeleteFiles(filesToDelete);
 
         return new DeleteAllPrintJobsResponse(finished.Count, jobs.Count - finished.Count);
@@ -461,6 +482,29 @@ public sealed class PrintJobService(
         }
 
         return files;
+    }
+
+    /// <summary>Empties the labels that were only kept for these jobs, as a design has texts of its
+    /// own. Their size stays, for the statistics. A label that another job in the history printed
+    /// too (the rows left out by the first) is still needed.</summary>
+    private async Task ForgetDesignsAsync(IEnumerable<PrintJob> deleted, CancellationToken cancellationToken)
+    {
+        foreach (var templateIds in deleted.Select(job => job.TemplateId).Distinct().Chunk(500))
+        {
+            var unused = db.TemplateVersions.Where(version =>
+                templateIds.Contains(version.TemplateId)
+                && version.Template!.Status == TemplateStatus.QuickPrint
+                && !db.PrintJobs.Any(job => job.TemplateId == version.TemplateId && job.DeletedAt == null));
+
+            var versionIds = await unused.Select(version => version.Id).ToListAsync(cancellationToken);
+
+            await db.TemplateFields
+                .Where(field => versionIds.Contains(field.TemplateVersionId))
+                .ExecuteDeleteAsync(cancellationToken);
+            await db.TemplateVersions
+                .Where(version => versionIds.Contains(version.Id))
+                .ExecuteUpdateAsync(setters => setters.SetProperty(version => version.EditorJson, """{"objects":[]}"""), cancellationToken);
+        }
     }
 
     // Runs after SaveChanges, so a failure here only leaves an orphaned file behind — never a

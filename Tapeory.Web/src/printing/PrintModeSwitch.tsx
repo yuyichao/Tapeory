@@ -1,46 +1,69 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-interface PrintModeSwitchProps {
-  templateId: number;
-  mode: "single" | "bulk";
-  /** Bulk printing fills fields from data, so a template without fields has only the single print. */
-  bulkAvailable: boolean;
+export interface ModeOption {
+  key: string;
+  to: string;
+  title: string;
+  hint: string;
+  /** Why it can't be chosen. */
+  unavailable?: string | false;
 }
 
-/** The two ways to print a template, as a large switch at the top of both print pages. */
-export function PrintModeSwitch({ templateId, mode, bulkAvailable }: PrintModeSwitchProps) {
-  const { t } = useTranslation();
-  const options = [
-    { key: "single", to: `/templates/${templateId}/print`, available: true },
-    { key: "bulk", to: `/templates/${templateId}/bulk-print`, available: bulkAvailable },
-  ] as const;
-
+/** The ways to print, as a large switch at the top of the page. */
+export function ModeSwitch({ label, options, selected }: { label: string; options: ModeOption[]; selected: string }) {
   return (
-    <nav className="print-mode" aria-label={t("printing.mode.label")}>
+    <nav className={`print-mode print-mode--${options.length}`} aria-label={label}>
       {options.map((option) => {
         const content = (
           <>
-            <strong>{t(`printing.mode.${option.key}`)}</strong>
-            <span>{t(`printing.mode.${option.key}Hint`)}</span>
+            <strong>{option.title}</strong>
+            <span>{option.hint}</span>
           </>
         );
 
-        return option.available ? (
+        return option.unavailable ? (
+          <span key={option.key} className="print-mode__option print-mode__option--unavailable" title={option.unavailable}>
+            {content}
+          </span>
+        ) : (
           <Link
             key={option.key}
             to={option.to}
-            className={`print-mode__option${mode === option.key ? " print-mode__option--selected" : ""}`}
-            aria-current={mode === option.key ? "page" : undefined}
+            className={`print-mode__option${selected === option.key ? " print-mode__option--selected" : ""}`}
+            aria-current={selected === option.key ? "page" : undefined}
           >
             {content}
           </Link>
-        ) : (
-          <span key={option.key} className="print-mode__option print-mode__option--unavailable" title={t("printing.mode.bulkNeedsFields")}>
-            {content}
-          </span>
         );
       })}
     </nav>
+  );
+}
+
+interface PrintModeSwitchProps {
+  mode: "single" | "bulk";
+  links: { single: string; bulk: string };
+  /** Bulk printing fills fields from data, so a label without fields has only the single print. */
+  bulkAvailable: boolean;
+  bulkUnavailable?: string;
+}
+
+/** The two ways to print a designed label. */
+export function PrintModeSwitch({ mode, links, bulkAvailable, bulkUnavailable }: PrintModeSwitchProps) {
+  const { t } = useTranslation();
+
+  return (
+    <ModeSwitch
+      label={t("printing.mode.label")}
+      selected={mode}
+      options={(["single", "bulk"] as const).map((key) => ({
+        key,
+        to: links[key],
+        title: t(`printing.mode.${key}`),
+        hint: t(`printing.mode.${key}Hint`),
+        unavailable: key === "bulk" && !bulkAvailable && (bulkUnavailable ?? t("printing.mode.bulkNeedsFields")),
+      }))}
+    />
   );
 }

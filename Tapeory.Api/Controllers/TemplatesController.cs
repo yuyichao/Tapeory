@@ -18,7 +18,8 @@ public sealed class TemplatesController(
     FileStorageService fileStorage,
     LabelRenderer labelRenderer,
     UploadedFileImageResolver imageResolver,
-    ImageAccess imageAccess) : ControllerBase
+    ImageAccess imageAccess,
+    LabelPreviews labelPreviews) : ControllerBase
 {
     private const long MaxLbxSizeBytes = 20 * 1024 * 1024; // 20 MB
 
@@ -366,34 +367,12 @@ public sealed class TemplatesController(
             return NotFound();
         }
 
-        var resolvedValues = FieldValueValidator.ResolveValues(
-            template.CurrentVersion.Fields, request?.FieldValues ?? []);
-        // The version's own WidthMm/HeightMm columns are authoritative (validated separately on
-        // every save); whatever's embedded in editorJson is not trusted for this.
-        var document = LabelDocumentParser.Parse(template.CurrentVersion.EditorJson) with
-        {
-            WidthMm = template.CurrentVersion.WidthMm,
-            HeightMm = template.CurrentVersion.HeightMm
-        };
+        var (content, contentType, problem) =
+            labelPreviews.Render(template.CurrentVersion, request?.FieldValues, request?.Format, request?.Strip);
 
-        if (request?.Strip is { } strip)
-        {
-            if (strip.Problem(document.WidthMm) is { } problem)
-            {
-                return Problem(problem, statusCode: StatusCodes.Status400BadRequest);
-            }
-
-            document = strip.Compose(document, template.CurrentVersion.Fields);
-        }
-
-        if (string.Equals(request?.Format, "pdf", StringComparison.OrdinalIgnoreCase))
-        {
-            var pdfBytes = labelRenderer.RenderPdf(document, resolvedValues, imageResolver.AsDelegate());
-            return File(pdfBytes, "application/pdf", $"{SanitizeForFileName(template.Name)}-preview.pdf");
-        }
-
-        var pngBytes = labelRenderer.RenderPng(document, resolvedValues, imageResolver.AsDelegate());
-        return File(pngBytes, "image/png");
+        return content is null ? Problem(problem, statusCode: StatusCodes.Status400BadRequest)
+            : contentType == "application/pdf" ? File(content, contentType, $"{SanitizeForFileName(template.Name)}-preview.pdf")
+            : File(content, contentType);
     }
 
     /// <summary>Checks rows of field values before a bulk print, a chunk at a time, so the
@@ -409,23 +388,8 @@ public sealed class TemplatesController(
             return NotFound();
         }
 
-        var rows = request?.Rows ?? [];
-
-        if (rows.Count > RowChecker.MaxRowsPerRequest)
-        {
-            return Problem($"At most {RowChecker.MaxRowsPerRequest} rows can be checked at once.", statusCode: StatusCodes.Status400BadRequest);
-        }
-
-        var document = LabelDocumentParser.Parse(template.CurrentVersion.EditorJson) with
-        {
-            WidthMm = template.CurrentVersion.WidthMm,
-            HeightMm = template.CurrentVersion.HeightMm
-        };
-        var resolveImage = imageResolver.AsDelegate();
-
-        return Ok(new CheckRowsResponse(rows
-            .Select(row => RowChecker.Check(template.CurrentVersion.Fields, document, row ?? [], labelRenderer, resolveImage))
-            .ToList()));
+        var (rows, problem) = labelPreviews.CheckRows(template.CurrentVersion, request?.Rows);
+        return rows is null ? Problem(problem, statusCode: StatusCodes.Status400BadRequest) : Ok(rows);
     }
 
     /// <summary>A PNG of the current version for list/card previews. GET (unlike POST /preview) so

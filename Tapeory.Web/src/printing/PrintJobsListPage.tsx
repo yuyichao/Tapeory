@@ -162,7 +162,7 @@ export function PrintJobsListPage() {
                     )}
                     <span className="data-grid__subtitle data-grid__hide-mobile-inline">
                       {job.quickPrint
-                        ? job.items[0]?.fieldValues.text
+                        ? Object.values(job.items[0]?.strip?.rows[0] ?? job.items[0]?.fieldValues ?? {}).filter(Boolean).join(" · ")
                         : job.templateDeleted
                           ? t("printing.printJobsList.templateDeleted")
                           : t("templates.versionShort", { version: job.templateVersionNumber })}

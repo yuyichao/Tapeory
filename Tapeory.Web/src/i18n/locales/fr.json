@@ -346,7 +346,26 @@
       "missing": "Aucune police du serveur ne contient ces caractères, ils s’impriment sous forme de carrés : {{characters}}",
       "print": "Imprimer",
       "previewError": "Impossible de générer l’aperçu.",
-      "printError": "Impossible d’envoyer la tâche d’impression."
+      "printError": "Impossible d’envoyer la tâche d’impression.",
+      "modes": {
+        "label": "Que faut-il imprimer",
+        "text": "Un texte",
+        "textHint": "Le saisir et l’imprimer",
+        "several": "Plusieurs étiquettes",
+        "severalHint": "Numérotées, ou une par ligne d’un fichier ou d’une API",
+        "design": "Création",
+        "designHint": "Votre propre mise en page avec champs, codes et images"
+      },
+      "setup": "Aspect des étiquettes",
+      "setupHint": "Toutes les étiquettes ont la même taille et la même taille de police, selon le texte le plus long.",
+      "openInEditor": "Modifier cette étiquette…",
+      "confirmReplace": "Remplacer la création commencée ?",
+      "backToDesign": "Retour à la création",
+      "startOver": "Recommencer",
+      "confirmStartOver": "Supprimer toute la création et recommencer avec une étiquette vide ?",
+      "saveAsTemplate": "Enregistrer comme modèle…",
+      "bulkNeedsField": "L’impression en série nécessite un champ : ajoutez-en un à la création.",
+      "designHint": "La création n’est pas enregistrée. Elle reste dans cet onglet du navigateur jusqu’à sa fermeture."
     },
     "printJobsList": {
       "title": "Historique d’impression",

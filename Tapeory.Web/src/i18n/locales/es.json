@@ -346,7 +346,26 @@
       "missing": "Ninguna fuente del servidor tiene estos caracteres, así que se imprimen como recuadros: {{characters}}",
       "print": "Imprimir",
       "previewError": "No se pudo generar la vista previa.",
-      "printError": "No se pudo enviar el trabajo de impresión."
+      "printError": "No se pudo enviar el trabajo de impresión.",
+      "modes": {
+        "label": "Qué imprimir",
+        "text": "Un texto",
+        "textHint": "Escríbelo e imprímelo",
+        "several": "Varias etiquetas",
+        "severalHint": "Numeradas, o una por fila de un archivo o una API",
+        "design": "Diseño",
+        "designHint": "Tu propio diseño con campos, códigos e imágenes"
+      },
+      "setup": "Aspecto de las etiquetas",
+      "setupHint": "Todas las etiquetas tienen el mismo tamaño y la misma letra, según el texto más largo.",
+      "openInEditor": "Editar esta etiqueta…",
+      "confirmReplace": "¿Reemplazar el diseño que has empezado?",
+      "backToDesign": "Volver al diseño",
+      "startOver": "Empezar de nuevo",
+      "confirmStartOver": "¿Quitar todo el diseño y empezar con una etiqueta vacía?",
+      "saveAsTemplate": "Guardar como plantilla…",
+      "bulkNeedsField": "La impresión en serie necesita un campo: añade uno al diseño.",
+      "designHint": "El diseño no se guarda. Permanece en esta pestaña del navegador hasta que la cierres."
     },
     "printJobsList": {
       "title": "Historial de impresión",

@@ -7,8 +7,7 @@ import {
   NumberingError,
   rememberNumbering,
   type Numbering,
-  type NumberingVariable,
-} from "./numbering";
+  type NumberingVariable, numberingForText } from "./numbering";
 
 const count = (name: string, from: number, to: number, step = 1): NumberingVariable => ({ name, kind: "number", from, to, step, values: "" });
 const list = (name: string, values: string): NumberingVariable => ({ name, kind: "list", from: 0, to: 0, step: 1, values });
@@ -124,5 +123,21 @@ describe("what the form starts with", () => {
     expect(initialNumbering(5, [field("a")])).toEqual(used);
     expect(initialNumbering(6, [field("a")])).toEqual(defaultNumbering([field("a")]));
     expect(initialNumbering(5, [field("other")])).toEqual(defaultNumbering([field("other")]));
+  });
+});
+
+describe("numberingForText", () => {
+  const first = (text: string) => {
+    const numbering = numberingForText(text, "text");
+    const labels = numberLabels(numbering, [{ name: "text" }]);
+    return [labels.length, labels[0].values.text, labels[1].values.text];
+  };
+
+  it("goes on from the number at the end of the text", () => {
+    expect(first("Port 08")).toEqual([10, "Port 08", "Port 09"]);
+    expect(first("Rack {A} 12")).toEqual([10, "Rack {A} 12", "Rack {A} 13"]);
+    expect(first("0")).toEqual([10, "0", "1"]);
+    expect(first("Pump")).toEqual([10, "Pump 1", "Pump 2"]);
+    expect(first("S/N 12345678901234")).toEqual([10, "S/N 12345678901234 1", "S/N 12345678901234 2"]);
   });
 });

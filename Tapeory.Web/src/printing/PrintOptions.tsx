@@ -31,6 +31,7 @@ export interface PrintTarget {
  */
 export function usePrintOptions(labelHeightMm: number | null) {
   const [printers, setPrinters] = useState<PrinterResponse[]>([]);
+  const [loading, setLoading] = useState(true);
   const [printerSelection, setPrinterSelection] = useState<string>(MANUAL_PRINTER_OPTION);
   const [manualPrinterName, setManualPrinterName] = useState("");
   const [quality, setQuality] = useState<PrintQuality>("Standard");
@@ -53,6 +54,9 @@ export function usePrintOptions(labelHeightMm: number | null) {
       })
       .catch(() => {
         // Printer list is a convenience here; the manual name field still works if this fails.
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
       });
 
     return () => {
@@ -117,16 +121,19 @@ export function usePrintOptions(labelHeightMm: number | null) {
     setWanted(null);
   }, [wanted, printers]);
 
-  // Not for QL printers: a die-cut label may lie either way round on its roll. The server compares
+  // What a label of this height needs. Not for QL printers: a die-cut label may lie either way round on its roll. The server compares
   // those before it prints.
-  const neededTapeMm = labelHeightMm === null || usesRolls(selectedPrinter?.model) ? null : tapeForLabelHeight(labelHeightMm);
   const loadedTapeMm = loadedTape?.printerId === selectedPrinter?.id ? loadedTape?.mm ?? null : null;
   const loadedTube = loadedTapeMm === null ? null : loadedTape?.tube ?? null;
   // Tube comes in other sizes than tape, and the printer gives them in whole millimetres.
-  const tapeMismatch =
-    loadedTapeMm !== null &&
-    neededTapeMm !== null &&
-    (loadedTube !== null && labelHeightMm !== null ? Math.abs(loadedTapeMm - labelHeightMm) >= 1 : loadedTapeMm !== neededTapeMm);
+  const checkTape = (heightMm: number | null) => {
+    const neededTapeMm = heightMm === null || usesRolls(selectedPrinter?.model) ? null : tapeForLabelHeight(heightMm);
+    const tapeMismatch =
+      loadedTapeMm !== null &&
+      neededTapeMm !== null &&
+      (loadedTube !== null && heightMm !== null ? Math.abs(loadedTapeMm - heightMm) >= 1 : loadedTapeMm !== neededTapeMm);
+    return { neededTapeMm, tapeMismatch };
+  };
   const resolutions = selectedPrinter?.resolutions ?? [];
   const effectiveQuality = resolutions.some((resolution) => resolution.quality === quality) ? quality : "Standard";
   // The printer's model decides the cutting options (no half cut on QL printers, only cut marks
@@ -170,37 +177,23 @@ export function usePrintOptions(labelHeightMm: number | null) {
     customCut,
     effectiveCut,
     setCut,
-    tapeMismatch,
+    checkTape,
+    ...checkTape(labelHeightMm),
     loadedTapeMm,
     loadedTube,
+    /** The printers aren't known yet. */
+    loading,
     /** The selected printer hasn't answered yet which tape is loaded. */
     askingForTape: selectedPrinter !== undefined && loadedTape?.printerId !== selectedPrinter.id,
-    neededTapeMm,
   };
 }
 
-export function PrintOptionsFields({ options }: { options: ReturnType<typeof usePrintOptions> }) {
+export type PrintOptions = ReturnType<typeof usePrintOptions>;
+
+/** The choice of the printer alone. */
+export function PrinterSelect({ options }: { options: PrintOptions }) {
   const { t } = useTranslation();
-  const {
-    printers,
-    printerSelection,
-    setPrinterSelection,
-    manualPrinterName,
-    setManualPrinterName,
-    selectedPrinter,
-    resolutions,
-    effectiveQuality,
-    setQuality,
-    cutModes,
-    effectiveCutMode,
-    setCutMode,
-    customCut,
-    effectiveCut,
-    setCut,
-    tapeMismatch,
-    loadedTapeMm,
-    neededTapeMm,
-  } = options;
+  const { printers, printerSelection, setPrinterSelection, selectedPrinter } = options;
 
   return (
     <>
@@ -223,6 +216,44 @@ export function PrintOptionsFields({ options }: { options: ReturnType<typeof use
       {selectedPrinter?.description && (
         <p className="print-form__hint print-form__printer-description">{selectedPrinter.description}</p>
       )}
+    </>
+  );
+}
+
+/** Says when the printer holds another tape than the label needs. */
+export function TapeWarning({ options, labelHeightMm }: { options: PrintOptions; labelHeightMm?: number }) {
+  const { t } = useTranslation();
+  const { neededTapeMm, tapeMismatch } = labelHeightMm === undefined ? options : options.checkTape(labelHeightMm);
+
+  return tapeMismatch ? (
+    <p className="print-form__warning" role="alert">
+      {t("printing.printTemplate.tapeMismatch", { loaded: options.loadedTapeMm, needed: neededTapeMm })}
+    </p>
+  ) : null;
+}
+
+/** @param labelHeightMm The label's height, where the options were made without knowing it. */
+export function PrintOptionsFields({ options, labelHeightMm }: { options: PrintOptions; labelHeightMm?: number }) {
+  const { t } = useTranslation();
+  const {
+    printerSelection,
+    manualPrinterName,
+    setManualPrinterName,
+    selectedPrinter,
+    resolutions,
+    effectiveQuality,
+    setQuality,
+    cutModes,
+    effectiveCutMode,
+    setCutMode,
+    customCut,
+    effectiveCut,
+    setCut,
+  } = options;
+
+  return (
+    <>
+      <PrinterSelect options={options} />
 
       {resolutions.length > 0 && (
         <label className="properties-field">
@@ -245,11 +276,7 @@ export function PrintOptionsFields({ options }: { options: ReturnType<typeof use
         </label>
       )}
 
-      {tapeMismatch && (
-        <p className="print-form__warning" role="alert">
-          {t("printing.printTemplate.tapeMismatch", { loaded: loadedTapeMm, needed: neededTapeMm })}
-        </p>
-      )}
+      <TapeWarning options={options} labelHeightMm={labelHeightMm} />
 
       {selectedPrinter && (
         <div className="print-form__field">

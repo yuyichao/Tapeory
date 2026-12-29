@@ -1,4 +1,4 @@
-import type { BulkRow, FieldInfo } from "./bulkPrint";
+import type { BulkRow, FieldInfo, LabelKey } from "./bulkPrint";
 
 /** The most labels one numbering makes, like the rows of a file. */
 export const MAX_NUMBERED_LABELS = 5000;
@@ -248,22 +248,33 @@ export function defaultNumbering(fields: FieldInfo[]): Numbering {
   return { variables: [newVariable([])], combine: "nested", patterns };
 }
 
-const storageKey = (templateId: number) => `tapeory.bulkPrint.numbering.${templateId}`;
+/** A numbering that goes on from a text: "Port 01" counts from 01, "Pump" gets a number at its end. */
+export function numberingForText(text: string, field: string): Numbering {
+  const digits = /\d+$/.exec(text)?.[0] ?? "";
+  const from = digits === "" || digits.length > 9 ? 1 : Number(digits);
+  const number = digits.startsWith("0") && digits.length > 1 ? `{n:0${digits.length}}` : "{n}";
+  const pattern =
+    digits.length > 9 || digits === "" ? `${escapeBraces(text)} {n}` : escapeBraces(text.slice(0, -digits.length)) + number;
+
+  return { variables: [{ ...newVariable([]), from, to: from + 9 }], combine: "nested", patterns: { [field]: pattern } };
+}
+
+const storageKey = (label: LabelKey) => `tapeory.bulkPrint.numbering.${label}`;
 
 /** Remembers the numbering per template, to go on from it next time. */
-export function rememberNumbering(templateId: number, numbering: Numbering) {
+export function rememberNumbering(label: LabelKey, numbering: Numbering) {
   try {
-    localStorage.setItem(storageKey(templateId), JSON.stringify(numbering));
+    localStorage.setItem(storageKey(label), JSON.stringify(numbering));
   } catch {
     // Remembering is a convenience.
   }
 }
 
 /** The numbering used last for this template, or one to start with. */
-export function initialNumbering(templateId: number, fields: FieldInfo[]): Numbering {
+export function initialNumbering(label: LabelKey, fields: FieldInfo[]): Numbering {
   const start = defaultNumbering(fields);
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey(templateId)) ?? "null") as Numbering | null;
+    const saved = JSON.parse(localStorage.getItem(storageKey(label)) ?? "null") as Numbering | null;
     if (saved && Array.isArray(saved.variables) && fields.some((field) => saved.patterns?.[field.name])) return saved;
   } catch {
     // Unreadable: start afresh.

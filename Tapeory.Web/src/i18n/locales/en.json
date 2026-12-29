@@ -344,7 +344,26 @@
       "missing": "No font on the server has these characters, so they print as boxes: {{characters}}",
       "print": "Print",
       "previewError": "Failed to render preview.",
-      "printError": "Failed to submit print job."
+      "printError": "Failed to submit print job.",
+      "modes": {
+        "label": "What to print",
+        "text": "One text",
+        "textHint": "Type it and print",
+        "several": "Several labels",
+        "severalHint": "Numbered, or one per row of a file or an API",
+        "design": "Design",
+        "designHint": "Your own layout with fields, codes and images"
+      },
+      "setup": "How the labels look",
+      "setupHint": "All labels get the same size and font size, to suit the longest text.",
+      "openInEditor": "Edit this label…",
+      "confirmReplace": "Replace the design you have started?",
+      "backToDesign": "Back to the design",
+      "startOver": "Start over",
+      "confirmStartOver": "Remove the whole design and start with an empty label?",
+      "saveAsTemplate": "Save as template…",
+      "bulkNeedsField": "Bulk printing needs a field: add one to the design.",
+      "designHint": "The design isn't saved. It stays in this browser tab until you close it."
     },
     "printJobsList": {
       "title": "Print History",

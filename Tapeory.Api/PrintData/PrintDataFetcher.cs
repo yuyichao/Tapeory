@@ -1,14 +1,18 @@
+using Tapeory.Api.Templates;
+
 namespace Tapeory.Api.PrintData;
 
 /// <param name="HeaderName">An optional request header, e.g. "Authorization" or "X-Api-Key".</param>
 public sealed record FetchPrintDataRequest(
-    int TemplateId,
+    int? TemplateId,
     string? Url,
     string? HeaderName,
     string? HeaderValue,
     string? Separator,
     int? Sheet,
-    string? Locale);
+    string? Locale,
+    // For a label that isn't a template.
+    List<TemplateFieldDto>? Fields = null);
 
 /// <summary>Gets the data for a bulk print from a web address (a REST endpoint answering JSON,
 /// or a CSV, text or Excel file served over HTTP). The request is made by the server, so the

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createPrintJob, getPrintJob, listPrintJobs, previewTemplate } from "./printJobs";
+import { createPrintJob, getPrintJob, listPrintJobs, previewLabel } from "./printJobs";
 
 function jsonResponse(body: unknown, ok = true, status = ok ? 200 : 400) {
   return { ok, status, json: async () => body } as Response;
@@ -15,7 +15,7 @@ describe("printJobs api client", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const result = await createPrintJob({
-      templateId: 5,
+      source: { templateId: 5 },
       printerId: null,
       printerName: "Front Desk",
       items: [{ fieldValues: { name: "Alice" }, quantity: 2 }],
@@ -33,6 +33,18 @@ describe("printJobs api client", () => {
     });
   });
 
+  it("sends a design that isn't saved along with the request", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({ id: 1 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const design = { widthMm: 40, heightMm: 12, editorJson: "{}", fields: [] };
+
+    await createPrintJob({ source: { design }, printerId: 2, printerName: null, items: [] });
+
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("/api/print-jobs/design");
+    expect(JSON.parse(init.body as string)).toEqual({ design, printerId: 2, printerName: null, items: [] });
+  });
+
   it("createPrintJob surfaces field-level validation errors from a 400 response", async () => {
     vi.stubGlobal(
       "fetch",
@@ -42,7 +54,7 @@ describe("printJobs api client", () => {
     );
 
     await expect(
-      createPrintJob({ templateId: 1, printerId: null, printerName: null, items: [{ fieldValues: {}, quantity: 1 }] }),
+      createPrintJob({ source: { templateId: 1 }, printerId: null, printerName: null, items: [{ fieldValues: {}, quantity: 1 }] }),
     ).rejects.toThrow("A value is required for field 'name'.");
   });
 
@@ -73,18 +85,18 @@ describe("printJobs api client", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/print-jobs?templateId=42");
   });
 
-  it("previewTemplate returns a blob on success", async () => {
+  it("previewLabel returns a blob on success", async () => {
     const blob = new Blob(["fake-png-bytes"], { type: "image/png" });
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, blob: async () => blob } as Response));
 
-    const result = await previewTemplate(1, { name: "Alice" });
+    const result = await previewLabel({ templateId: 1 }, { name: "Alice" });
 
     expect(result).toBe(blob);
   });
 
-  it("previewTemplate throws the problem detail on failure", async () => {
+  it("previewLabel throws the problem detail on failure", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ detail: "Template not found." }, false, 404)));
 
-    await expect(previewTemplate(999, {})).rejects.toThrow("Template not found.");
+    await expect(previewLabel({ templateId: 999 }, {})).rejects.toThrow("Template not found.");
   });
 });

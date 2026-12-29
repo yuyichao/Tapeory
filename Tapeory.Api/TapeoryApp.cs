@@ -74,6 +74,7 @@ public static class TapeoryApp
         builder.Services.AddScoped<LbxImportService>();
         builder.Services.AddSingleton<LabelRenderer>();
         builder.Services.AddScoped<UploadedFileImageResolver>();
+        builder.Services.AddScoped<LabelPreviews>();
         builder.Services.AddScoped<ImageAccess>();
         builder.Services.AddScoped<PrintJobService>();
         builder.Services.AddSingleton<PrintJobCancellations>();

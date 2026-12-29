@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { previewTemplate, type LabelStrip } from "../api/printJobs";
+import { previewLabel, type LabelSource, type LabelStrip } from "../api/printJobs";
 import { NumberInput } from "../components/NumberInput";
 import { useUnits } from "../settings/AppSettingsContext";
 import { MAX_STRIP_LABELS, MAX_STRIP_MM, stripLengthMm, stripProblem, type StripLayout } from "./strip";
@@ -70,16 +70,17 @@ export function StripFields({ value, onChange, labelWidthMm, count }: StripField
 }
 
 /** The whole strip as it will be printed; it scrolls sideways when it is longer than the page. */
-export function StripPreview({ templateId, strip }: { templateId: number; strip: LabelStrip }) {
+export function StripPreview({ source, strip }: { source: LabelSource; strip: LabelStrip }) {
   const { t } = useTranslation();
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const request = JSON.stringify(strip);
+  const request = JSON.stringify([source, strip]);
 
   useEffect(() => {
     let cancelled = false;
     const timer = setTimeout(() => {
-      previewTemplate(templateId, {}, "png", JSON.parse(request) as LabelStrip)
+      const [label, labels] = JSON.parse(request) as [LabelSource, LabelStrip];
+      previewLabel(label, {}, "png", labels)
         .then((blob) => {
           if (cancelled) return;
           setError(null);
@@ -95,7 +96,7 @@ export function StripPreview({ templateId, strip }: { templateId: number; strip:
       clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [templateId, request]);
+  }, [request]);
 
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
 

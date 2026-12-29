@@ -1,3 +1,4 @@
+using Tapeory.Api.PrintJobs;
 using Tapeory.Api.Data;
 using Tapeory.Api.Data.Entities;
 using Tapeory.Api.Storage;
@@ -91,7 +92,7 @@ public sealed class TemplateService(
             WidthMm = request.WidthMm,
             HeightMm = request.HeightMm,
             EditorJson = request.EditorJson,
-            Fields = ToFieldEntities(request.Fields)
+            Fields = LabelDesign.ToFields(request.Fields)
         };
 
         template.Versions.Add(version);
@@ -220,7 +221,7 @@ public sealed class TemplateService(
             WidthMm = request.WidthMm,
             HeightMm = request.HeightMm,
             EditorJson = request.EditorJson,
-            Fields = ToFieldEntities(request.Fields)
+            Fields = LabelDesign.ToFields(request.Fields)
         };
 
         db.TemplateVersions.Add(version);
@@ -355,15 +356,4 @@ public sealed class TemplateService(
 
         return copy;
     }
-
-    private static List<TemplateField> ToFieldEntities(TemplateFieldDto[]? fields) =>
-        fields is null
-            ? []
-            : [.. fields.Select(field => new TemplateField
-              {
-                  Name = field.Name,
-                  Label = field.Label,
-                  DefaultValue = field.DefaultValue,
-                  Required = field.Required
-              })];
 }

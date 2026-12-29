@@ -268,6 +268,25 @@ public sealed class AgentAccessTests(TapeoryWebApplicationFactory factory) : IAs
         var preview = await agent.PostAsJsonAsync($"/api/templates/{assetTag.Id}/preview", new { fieldValues = new { asset = "A-0042" } });
         Assert.Equal("image/png", preview.Content.Headers.ContentType!.MediaType);
 
+        // The same design without a template, and one made for a series of texts.
+        async Task PrintDesignAsync(string label, object fieldValues)
+        {
+            var response = await agent.PostAsync("/api/print-jobs/design/preview", new StringContent(
+                $$"""{"design":{{label}},"fieldValues":{{JsonSerializer.Serialize(fieldValues)}}}""", System.Text.Encoding.UTF8, "application/json"));
+            Assert.Equal("image/png", response.Content.Headers.ContentType!.MediaType);
+            response = await agent.PostAsync("/api/print-jobs/design", new StringContent(
+                $$"""{"design":{{label}},"items":[{"fieldValues":{{JsonSerializer.Serialize(fieldValues)}},"quantity":1}]}""", System.Text.Encoding.UTF8, "application/json"));
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        }
+
+        await PrintDesignAsync(
+            $$"""{"widthMm":40,"heightMm":12,"fields":{{fields}},"editorJson":{{JsonSerializer.Serialize(design)}}}""", new { asset = "A-0042" });
+        var layout = await agent.PostAsync("/api/print-jobs/quick/layout", new StringContent(
+            Regex.Match(guide, "`(\\{\"label\".*?\"texts\".*?\\})`").Groups[1].Value.Replace("\"printerId\": 1", $"\"printerId\": {printer.Id}"),
+            System.Text.Encoding.UTF8, "application/json"));
+        Assert.Equal(HttpStatusCode.OK, layout.StatusCode);
+        await PrintDesignAsync((await layout.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("design").GetRawText(), new { text = "Port 1" });
+
         // The template the other examples print has a field called "name".
         var named = await agent.PostAsJsonAsync("/api/templates", new CreateTemplateRequest(
             "Named", null, null, null, 40m, 12m, design.Replace("\"asset\"", "\"name\""), [new TemplateFieldDto("name", null, null, true)]), JsonOptions);

@@ -38,6 +38,13 @@ versions may include breaking changes.
   long as the text; font size, length, font and tape can also be set. Such a job shows up in the
   print history like any other. The API has it as `POST /api/print-jobs/quick`, with a preview at
   `/api/print-jobs/quick/preview`.
+- Web app: **Quick print** can do everything a template can, still without saving one. **Several
+  labels** prints a numbered series, or a label for each row of a file or a web address, all of one
+  size that suits the longest text. **Design** opens the editor for a label with fields, codes and
+  images, which prints one at a time, in bulk or as a strip. The design stays in the browser tab
+  until it is closed, and can be saved as a template after all. The API takes such a design at
+  `POST /api/print-jobs/design`, with `/preview` and `/check-rows` below it, and lays texts out at
+  `POST /api/print-jobs/quick/layout`.
 - Cutting: **Auto cut and half cut** together, on the P-touch printers with a half cut. Each label
   is cut off and has a half-cut tab at its edge to peel it by.
 - Web app: **Custom…** in the cutting options sets each cut by itself: cut off after every so many

@@ -303,6 +303,16 @@ public sealed class GuestPrintingTests(TapeoryWebApplicationFactory factory) : I
         Assert.Equal(HttpStatusCode.BadRequest, (await guest.PostAsJsonAsync(
             $"/api/templates/{made.Id}/versions", new CreateTemplateVersionRequest(40m, 20m, twice, null), JsonOptions)).StatusCode);
 
+        // Nor does a design that is only shown or printed.
+        foreach (var (image, expected) in new[] { (secret, HttpStatusCode.BadRequest), (own, HttpStatusCode.OK) })
+        {
+            var design = new LabelDesign(40m, 20m, Design(image).EditorJson);
+            Assert.Equal(expected, (await guest.PostAsJsonAsync("/api/print-jobs/design/preview", new PreviewDesignRequest(design), JsonOptions)).StatusCode);
+            Assert.Equal(expected, (await guest.PostAsJsonAsync("/api/print-jobs/design/check-rows", new CheckDesignRowsRequest(design, []), JsonOptions)).StatusCode);
+            var printed = await guest.PostAsJsonAsync("/api/print-jobs/design", new PrintDesignRequest(design, null, null, [new(null, 1)]), JsonOptions);
+            Assert.Equal(expected == HttpStatusCode.OK ? HttpStatusCode.Created : expected, printed.StatusCode);
+        }
+
         Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(guest, $"/api/uploads/images/{secret}"));
 
         // In a saved template, everyone sees it.
@@ -424,7 +434,8 @@ public sealed class GuestPrintingTests(TapeoryWebApplicationFactory factory) : I
             "POST api/barcodes/encode",
             "POST api/print-data/parse",
             "GET api/printers", "GET api/printers/{id:int}/status", "GET api/printers/print-area",
-            "POST api/print-jobs", "POST api/print-jobs/quick", "POST api/print-jobs/quick/preview", "GET api/print-jobs/{id:int}", "POST api/print-jobs/{id:int}/cancel",
+            "POST api/print-jobs", "POST api/print-jobs/quick", "POST api/print-jobs/quick/preview", "POST api/print-jobs/quick/layout",
+            "POST api/print-jobs/design", "POST api/print-jobs/design/preview", "POST api/print-jobs/design/check-rows", "GET api/print-jobs/{id:int}", "POST api/print-jobs/{id:int}/cancel",
             "POST api/print-jobs/{id:int}/reprint-unprinted", "GET api/print-jobs/items/{itemId:int}/preview"
         ];
         var let = new List<string>();

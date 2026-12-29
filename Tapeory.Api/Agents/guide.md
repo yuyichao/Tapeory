@@ -117,7 +117,7 @@ Without `printerId`, a job is only rendered and nothing is printed. That is good
 
 ## Follow the job
 
-Both ways of printing answer with 201 and the job. Ask for it again every second or two:
+All ways of printing answer with 201 and the job. Ask for it again every second or two:
 
 ```
 GET /api/print-jobs/{job}
@@ -209,6 +209,16 @@ It answers with the new template's `id`. `editorJson` is the design, itself JSON
   `GET /api/printers/print-area?widthMm=40&heightMm=12&media=tze-12` tells the margins.
 - A QR code needs about 0.3 mm for each of its squares to scan well: 6 mm across for a short number,
   more than 8 mm for a web address.
+
+A label for one job doesn't have to become a template. Send the same design (without `name`) as
+`design`, and nothing is saved but the job:
+
+- `POST /api/print-jobs/design/preview` with `design` and `fieldValues` answers with the image.
+- `POST /api/print-jobs/design` takes `design` in place of `templateId`, and otherwise what
+  `POST /api/print-jobs` takes: `printerId`, `quality`, `cutMode` or `cut`, and `items`.
+- `POST /api/print-jobs/quick/layout` makes such a design for you, for a series of texts on labels of
+  one size: `{"label": {"heightMm": 12}, "texts": ["Port 1", "Port 2"], "printerId": 1}`. In the
+  `design` it answers with, the text is a field called `text`.
 
 Preview the template before printing it. `POST /api/templates/{id}/versions` with `widthMm`,
 `heightMm`, `editorJson` and `fields` changes its design, and `DELETE /api/templates/{id}` removes it;

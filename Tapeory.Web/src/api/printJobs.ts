@@ -1,3 +1,5 @@
+import type { TemplateFieldDto } from "./templates";
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
 
 export type CutMode = "AutoCut" | "HalfCut" | "AutoAndHalfCut" | "CutAtEnd" | "ChainPrinting" | "CutMarks";
@@ -53,7 +55,7 @@ export interface PrintJobItemRequest {
 }
 
 export interface CreatePrintJobRequest {
-  templateId: number;
+  source: LabelSource;
   printerId: number | null;
   printerName: string | null;
   items: PrintJobItemRequest[];
@@ -62,6 +64,17 @@ export interface CreatePrintJobRequest {
   /** With the cut mode "Custom". */
   cut?: CutSettings;
 }
+
+/** A designed label that isn't saved as a template. */
+export interface LabelDesign {
+  widthMm: number;
+  heightMm: number;
+  editorJson: string;
+  fields: TemplateFieldDto[];
+}
+
+/** What to print: a saved template, or a label that only exists on this page. */
+export type LabelSource = { templateId: number } | { design: LabelDesign };
 
 export interface PrintJobItemResponse {
   id: number;
@@ -112,13 +125,8 @@ async function parseJsonOrThrow<T>(response: Response): Promise<T> {
   return (await response.json()) as T;
 }
 
-export async function createPrintJob(request: CreatePrintJobRequest): Promise<PrintJobResponse> {
-  const response = await fetch(`${API_BASE_URL}/print-jobs`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(request),
-  });
-  return parseJsonOrThrow(response);
+export async function createPrintJob({ source, ...request }: CreatePrintJobRequest): Promise<PrintJobResponse> {
+  return parseJsonOrThrow(await postJson("templateId" in source ? "/print-jobs" : "/print-jobs/design", { ...source, ...request }));
 }
 
 /** A text to print without a template. What is left out is made to fit the text and the tape. */
@@ -171,6 +179,22 @@ export async function previewQuickPrint(label: QuickLabelRequest, printerId: num
   return parseJsonOrThrow(await postJson("/print-jobs/quick/preview", { label, printerId }));
 }
 
+export interface QuickLayoutResponse {
+  /** The label, with one field called "text". */
+  design: LabelDesign;
+  fontSize: number;
+  missingCharacters: string;
+}
+
+/** Lays several texts out on one label, which suits the longest of them. */
+export async function layOutQuickPrint(
+  label: Omit<QuickLabelRequest, "text">,
+  texts: string[],
+  printerId: number | null,
+): Promise<QuickLayoutResponse> {
+  return parseJsonOrThrow(await postJson("/print-jobs/quick/layout", { label, texts, printerId }));
+}
+
 export async function getPrintJob(id: number): Promise<PrintJobResponse> {
   const response = await fetch(`${API_BASE_URL}/print-jobs/${id}`);
   return parseJsonOrThrow(response);
@@ -214,17 +238,17 @@ export async function deleteAllPrintJobs(): Promise<DeleteAllPrintJobsResult> {
   return parseJsonOrThrow(response);
 }
 
-export async function previewTemplate(
-  id: number,
+export async function previewLabel(
+  source: LabelSource,
   fieldValues: Record<string, string>,
   format: "png" | "pdf" = "png",
   strip?: LabelStrip,
 ): Promise<Blob> {
-  const response = await fetch(`${API_BASE_URL}/templates/${id}/preview`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ fieldValues, format, strip }),
-  });
+  const request = { fieldValues, format, strip };
+  const response =
+    "templateId" in source
+      ? await postJson(`/templates/${source.templateId}/preview`, request)
+      : await postJson("/print-jobs/design/preview", { ...source, ...request });
 
   if (!response.ok) {
     const problem = await response.json().catch(() => null);

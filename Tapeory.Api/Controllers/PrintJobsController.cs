@@ -3,13 +3,15 @@ using Tapeory.Api.Data.Entities;
 using Tapeory.Api.PrintJobs;
 using Tapeory.Api.Rendering;
 using Tapeory.Api.Storage;
+using Tapeory.Api.Templates;
+using Tapeory.Api.Uploads;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Tapeory.Api.Controllers;
 
 [ApiController]
 [Route("api/print-jobs")]
-public sealed class PrintJobsController(PrintJobService printJobs, FileStorageService fileStorage)
+public sealed class PrintJobsController(PrintJobService printJobs, FileStorageService fileStorage, ImageAccess imageAccess)
     : ControllerBase
 {
     [HttpPost]
@@ -48,6 +50,70 @@ public sealed class PrintJobsController(PrintJobService printJobs, FileStorageSe
 
         return Ok(new QuickPreviewResponse(
             layout.WidthMm, layout.HeightMm, layout.FontSize, layout.MissingCharacters, Convert.ToBase64String(png)));
+    }
+
+    /// <summary>One label design for a series of texts, each a value of its field "text".</summary>
+    [HttpPost("quick/layout")]
+    [AllowGuests]
+    public async Task<IActionResult> LayOutQuickPrint([FromBody] QuickLayoutRequest request, CancellationToken cancellationToken)
+    {
+        var (layout, error) = await printJobs.LayOutAsync(request.Label, request.PrinterId, cancellationToken, request.Texts);
+
+        return layout is null
+            ? Problem(error, statusCode: StatusCodes.Status400BadRequest)
+            : Ok(new QuickLayoutResponse(layout.ToDesign(), layout.FontSize, layout.MissingCharacters));
+    }
+
+    /// <summary>Prints labels of a design that isn't saved as a template.</summary>
+    [HttpPost("design")]
+    [AllowGuests]
+    public async Task<IActionResult> PrintDesign([FromBody] PrintDesignRequest request, CancellationToken cancellationToken)
+    {
+        return await CheckDesignAsync(request.Design, cancellationToken)
+            ?? await CreatedAsync(await printJobs.PrintDesignAsync(request, cancellationToken, Author()), cancellationToken);
+    }
+
+    /// <summary>The same as a template's preview, for a design that isn't saved.</summary>
+    [HttpPost("design/preview")]
+    [AllowGuests]
+    public async Task<IActionResult> PreviewDesign(
+        [FromBody] PreviewDesignRequest request, [FromServices] LabelPreviews previews, CancellationToken cancellationToken)
+    {
+        if (await CheckDesignAsync(request.Design, cancellationToken) is { } refused)
+        {
+            return refused;
+        }
+
+        var (content, contentType, problem) =
+            previews.Render(request.Design!.ToTemplateVersion(), request.FieldValues, request.Format, request.Strip);
+
+        return content is null ? Problem(problem, statusCode: StatusCodes.Status400BadRequest) : File(content, contentType);
+    }
+
+    /// <summary>The same as a template's row check, for a design that isn't saved.</summary>
+    [HttpPost("design/check-rows")]
+    [AllowGuests]
+    public async Task<IActionResult> CheckDesignRows(
+        [FromBody] CheckDesignRowsRequest request, [FromServices] LabelPreviews previews, CancellationToken cancellationToken)
+    {
+        if (await CheckDesignAsync(request.Design, cancellationToken) is { } refused)
+        {
+            return refused;
+        }
+
+        var (rows, problem) = previews.CheckRows(request.Design!.ToTemplateVersion(), request.Rows);
+        return rows is null ? Problem(problem, statusCode: StatusCodes.Status400BadRequest) : Ok(rows);
+    }
+
+    /// <summary>The answer to a design that can't be used, or that names an image a guest can't see.</summary>
+    private async Task<IActionResult?> CheckDesignAsync(LabelDesign? design, CancellationToken cancellationToken)
+    {
+        var problem = design is null
+            ? "The design is missing."
+            : design.Problem()
+                ?? await imageAccess.CheckGuestDesignAsync(User, design.WidthMm, design.HeightMm, design.EditorJson!, cancellationToken);
+
+        return problem is null ? null : Problem(problem, statusCode: StatusCodes.Status400BadRequest);
     }
 
     /// <summary>Stops a job. A waiting job is cancelled at once; one that is printing stops after

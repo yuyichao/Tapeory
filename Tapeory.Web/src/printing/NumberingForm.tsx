@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { NumberInput } from "../components/NumberInput";
 import { TrashIcon } from "../components/icons";
@@ -37,6 +37,16 @@ export function NumberingForm({ fields, value, onChange, onSubmit }: NumberingFo
   function setVariable(index: number, patch: Partial<NumberingVariable>) {
     onChange({ ...value, variables: value.variables.map((variable, i) => (i === index ? { ...variable, ...patch } : variable)) });
   }
+
+  const patternProps = (field: FieldInfo) => ({
+    value: value.patterns[field.name] ?? "",
+    placeholder: field.defaultValue ?? "",
+    autoCapitalize: "none",
+    autoComplete: "off",
+    spellCheck: false,
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      onChange({ ...value, patterns: { ...value.patterns, [field.name]: event.target.value } }),
+  });
 
   return (
     <form
@@ -126,14 +136,7 @@ export function NumberingForm({ fields, value, onChange, onSubmit }: NumberingFo
                 {field.label ?? field.name}
                 {fieldNeedsColumn(field) ? " *" : ""}
               </span>
-              <input
-                value={value.patterns[field.name] ?? ""}
-                placeholder={field.defaultValue ?? ""}
-                autoCapitalize="none"
-                autoComplete="off"
-                spellCheck={false}
-                onChange={(event) => onChange({ ...value, patterns: { ...value.patterns, [field.name]: event.target.value } })}
-              />
+              {field.multiline ? <textarea rows={3} {...patternProps(field)} /> : <input {...patternProps(field)} />}
             </label>
           ))}
         </div>
