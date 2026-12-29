@@ -156,8 +156,8 @@ labels, with half cuts between them:
   `stripLeadMm` in `customCut`, every strip of several labels starts with that much blank tape.
 - `halfCut`: cut the labels, but not the backing, between them.
 - `cutMarks`: dashed lines instead of cuts. Only with `cutEvery` 0 and without `halfCut`.
-- `afterLast`: `Cut` (feed out and cut off), `Feed` (feed out only, with `cutEvery` 0) or `Keep`
-  (leave in the printer).
+- `afterLast`: `Cut` (feed out and cut off), `Keep` (leave in the printer) or `Feed` (feed out
+  only, with `cutEvery` 0). `customCut` lists the ones a printer has.
 
 ## Design a template
 
