@@ -23,6 +23,14 @@ versions may include breaking changes.
   printer. For example, strips of ten labels with a half cut between them. It shows what the printer
   can do, starts from the option chosen before, and is saved in bulk print profiles. The API has it
   as `cut` in print jobs, and the printers as `customCut`.
+- **Allow designing and printing without signing in** (Settings → Users, off by default): anyone who
+  can reach Tapeory can see, copy and print public templates, one at a time or in bulk from a file,
+  and make new ones, which they can change later in the same browser. The print history shows
+  their jobs as "Guest". The history itself, printers, settings and everything else still need an
+  account.
+
+### Changed
+- Once accounts exist, `/api/health` tells the server's storage folder only to signed-in accounts.
 
 ### Fixed
 - Web app: the print page no longer asks for 24 mm tape when a 36 mm label goes to a printer with
