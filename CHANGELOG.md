@@ -38,6 +38,8 @@ versions may include breaking changes.
   long as the text; font size, length, font and tape can also be set. Such a job shows up in the
   print history like any other. The API has it as `POST /api/print-jobs/quick`, with a preview at
   `/api/print-jobs/quick/preview`.
+- Cutting: **Auto cut and half cut** together, on the P-touch printers with a half cut. Each label
+  is cut off and has a half-cut tab at its edge to peel it by.
 
 ### Changed
 - Once accounts exist, `/api/health` tells the server's storage folder only to signed-in accounts.
@@ -45,6 +47,20 @@ versions may include breaking changes.
 ### Fixed
 - Web app: the print page no longer asks for 24 mm tape when a 36 mm label goes to a printer with
   36 mm tape, and no longer compares rolls in QL printers with tape widths.
+- PT-P900, PT-P900W, PT-P950NW and PT-P910BT: labels printed 1.1 mm too high on every tape, so that
+  the top edge could run off it.
+- PT-P950NW: a label that came out was reported as failed after 23 seconds, because this printer
+  doesn't count its labels. The job now completes once the printer has printed and is idle again.
+- Heat-shrink tube: a PT-P750W refused the label with an error, because the job didn't give the size
+  and type of the tube. Both now match what the loaded cassette says it is. The size of the loaded
+  tube is now checked before printing too.
+- PT-P750W: about one status in a hundred came without the tape size.
+- High quality on P-touch printers: QR codes and other 2D codes could come out with uneven rows, too
+  damaged to scan.
+- PT-P950NW: with half cut, every label was cut off by itself. The labels now stay together on one
+  strip, which is cut off after the last one.
+- More than 99 labels in one strip (half cut, cut at end) on 180 dpi P-touch printers.
+- A label of more than about half a metre could be reported as failed while it was still printing.
 
 ## [0.7.2] - 2026-12-28
 

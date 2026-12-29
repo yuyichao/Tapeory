@@ -77,8 +77,8 @@ Adds 102 and 103.6 mm continuous rolls and 102 × 51, 102 × 152 and 103 × 164 
 | QL-1050 | USB (CUPS) | ✓ | ✓ |
 | QL-1100 | USB (CUPS) | ✓ | ✓ |
 
-**Cutting options:** P-touch printers offer auto cut, cut at end, chain printing, cut marks, and
-half cut where the model has it. QL printers offer auto cut, cut at end and cut marks (they have no
+**Cutting options:** P-touch printers offer auto cut, cut at end, chain printing, cut marks, and,
+where the model has it, half cut, alone or together with auto cut. QL printers offer auto cut, cut at end and cut marks (they have no
 half cut or chain printing); the QL-500, without a cutter, prints cut marks only.
 
 ## Not supported

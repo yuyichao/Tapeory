@@ -430,6 +430,8 @@
       "AutoCutHint": "Cuts each label off completely.",
       "HalfCut": "Half cut",
       "HalfCutHint": "Cuts through the label but not the backing, so the labels stay together and peel easily. The strip is cut off after the last label.",
+      "AutoAndHalfCut": "Auto cut and half cut",
+      "AutoAndHalfCutHint": "Cuts each label off completely and leaves a half-cut tab at its edge, so it peels easily.",
       "CutAtEnd": "Cut at end",
       "CutAtEndHint": "No cuts between labels; one cut after the last.",
       "ChainPrinting": "Chain printing",

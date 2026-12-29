@@ -406,6 +406,15 @@ public sealed class LabelRenderer
 
         var matrixTransform = canvas.TotalMatrix;
         var pxPerUnit = MathF.Sqrt(matrixTransform.ScaleX * matrixTransform.ScaleX + matrixTransform.SkewY * matrixTransform.SkewY);
+
+        // High quality has twice the dots along the tape but not across it. The squares of a 2D code
+        // must be whole dots both ways, so the coarser direction decides.
+        if (matrix.IsTwoDimensional)
+        {
+            pxPerUnit = MathF.Min(pxPerUnit, MathF.Sqrt(
+                matrixTransform.SkewX * matrixTransform.SkewX + matrixTransform.ScaleY * matrixTransform.ScaleY));
+        }
+
         var textHeight = !matrix.IsTwoDimensional && barcode.ShowText ? BarcodeLayout.TextHeight(height) : 0f;
         var barsHeight = height - textHeight;
 

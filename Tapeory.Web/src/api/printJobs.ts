@@ -1,8 +1,15 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
 
-export type CutMode = "AutoCut" | "HalfCut" | "CutAtEnd" | "ChainPrinting" | "CutMarks";
+export type CutMode = "AutoCut" | "HalfCut" | "AutoAndHalfCut" | "CutAtEnd" | "ChainPrinting" | "CutMarks";
 
-export const CUT_MODES: CutMode[] = ["AutoCut", "HalfCut", "CutAtEnd", "ChainPrinting", "CutMarks"];
+export const CUT_MODES: CutMode[] = [
+  "AutoCut",
+  "HalfCut",
+  "AutoAndHalfCut",
+  "CutAtEnd",
+  "ChainPrinting",
+  "CutMarks",
+];
 
 /** Several labels at a fixed distance on one long label. */
 export interface LabelStrip {

@@ -438,6 +438,8 @@
       "AutoCutHint": "Coupe entièrement chaque étiquette.",
       "HalfCut": "Demi-coupe",
       "HalfCutHint": "Coupe l’étiquette sans le support : les étiquettes restent ensemble et se décollent facilement. La bande est coupée après la dernière étiquette.",
+      "AutoAndHalfCut": "Coupe automatique et demi-coupe",
+      "AutoAndHalfCutHint": "Coupe entièrement chaque étiquette et laisse au bord une languette à demi-coupe, pour la décoller facilement.",
       "CutAtEnd": "Coupe à la fin",
       "CutAtEndHint": "Aucune coupe entre les étiquettes, une seule après la dernière.",
       "ChainPrinting": "Impression en chaîne",

@@ -54,7 +54,7 @@ public static class PrinterCapabilities
         }
 
         return brother.HalfCut
-            ? [CutMode.AutoCut, CutMode.HalfCut, CutMode.CutAtEnd, CutMode.ChainPrinting, CutMode.CutMarks]
+            ? [CutMode.AutoCut, CutMode.HalfCut, CutMode.AutoAndHalfCut, CutMode.CutAtEnd, CutMode.ChainPrinting, CutMode.CutMarks]
             : [CutMode.AutoCut, CutMode.CutAtEnd, CutMode.ChainPrinting, CutMode.CutMarks];
     }
 }
