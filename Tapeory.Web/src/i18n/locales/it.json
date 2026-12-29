@@ -156,7 +156,7 @@
     "metadataDescription": "Descrizione",
     "metadataWidth": "Larghezza (mm)",
     "metadataHeight": "Altezza (mm)",
-    "print": "Stampa…",
+    "print": "Continua alla stampa",
     "importedBanner": "Importato da un file .lbx.",
     "downloadOriginal": "Scarica il file .lbx originale",
     "warningsHeading": "{{count}} elemento non è stato convertito completamente:",
