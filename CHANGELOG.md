@@ -28,6 +28,10 @@ versions may include breaking changes.
   and make new ones, which they can change later in the same browser. The print history shows
   their jobs as "Guest". The history itself, printers, settings and everything else still need an
   account.
+- Web app: a printer can have a **description**: what it is for, where it stands, or which tape it
+  usually holds. It shows on the Printers page and below the printer in the print forms, and the
+  API has it as `description`. The desktop app doesn't show it yet, and keeps it when it saves a
+  printer.
 
 ### Changed
 - Once accounts exist, `/api/health` tells the server's storage folder only to signed-in accounts.

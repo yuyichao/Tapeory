@@ -203,6 +203,12 @@
   margin-left: 1.6rem;
 }
 
+.print-form__printer-description {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
 .print-job-item__note {
   color: var(--color-text-muted);
   font-size: var(--fs-sm);
