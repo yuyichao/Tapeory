@@ -15,7 +15,8 @@ public sealed record CreatePrinterRequest(
     decimal? LabelMediaHeightMm,
     bool Enabled,
     string? QueueName = null,
-    string? Description = null);
+    string? Description = null,
+    decimal? LengthCorrectionPercent = null);
 
 /// <param name="Description">Left out, the description stays as it is; an empty one removes it.</param>
 public sealed record UpdatePrinterRequest(
@@ -30,7 +31,9 @@ public sealed record UpdatePrinterRequest(
     decimal? LabelMediaHeightMm,
     bool Enabled,
     string? QueueName = null,
-    string? Description = null);
+    string? Description = null,
+    // Left out (as by the desktop app, which doesn't know it), it stays as it is.
+    decimal? LengthCorrectionPercent = null);
 
 public sealed record PrinterResponse(
     int Id,
@@ -62,7 +65,9 @@ public sealed record PrinterResponse(
     // What a job's own cut settings can set here; null when only the cutting options above work.
     CutCapabilities? CustomCut = null,
     // What it is for and where it stands, for everyone who can print.
-    string? Description = null);
+    string? Description = null,
+    // Added to the length of everything printed, along the tape.
+    decimal LengthCorrectionPercent = 0);
 
 public sealed record PrintResolutionResponse(string Quality, int HorizontalDpi, int VerticalDpi);
 

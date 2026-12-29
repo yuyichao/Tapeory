@@ -343,6 +343,35 @@ public sealed class PrintJobsControllerTests(TapeoryWebApplicationFactory factor
     }
 
     [Fact]
+    public async Task EndToEnd_ALengthCorrection_MakesTheLabelLongerOnThatPrinter()
+    {
+        async Task<int> LinesSentAsync(decimal? percent)
+        {
+            using var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            var received = Task.Run(async () =>
+            {
+                using var client = await listener.AcceptTcpClientAsync();
+                using var data = new MemoryStream();
+                await client.GetStream().CopyToAsync(data);
+                return data.ToArray();
+            });
+
+            await PrintOnAsync(new CreatePrinterRequest(
+                UniqueName("Printer"), "Brother PT-P750W", "IpAddress", "127.0.0.1", ((IPEndPoint)listener.LocalEndpoint).Port,
+                null, null, null, null, true, LengthCorrectionPercent: percent));
+
+            var job = await received.WaitAsync(TimeSpan.FromSeconds(30));
+            var information = job.AsSpan().IndexOf("\u001biz"u8); // ESC i z, with the number of raster lines
+            return BitConverter.ToInt32(job, information + 7);
+        }
+
+        var uncorrected = await LinesSentAsync(null);
+
+        Assert.InRange(await LinesSentAsync(5), uncorrected * 1.05 - 1, uncorrected * 1.05 + 1);
+    }
+
+    [Fact]
     public async Task EndToEnd_AJobFails_WithThePrintersMessage_WhenThePrinterStopsWhilePrinting()
     {
         using var listener = new TcpListener(IPAddress.Loopback, 0);

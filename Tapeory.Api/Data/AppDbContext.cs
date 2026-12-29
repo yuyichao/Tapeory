@@ -217,6 +217,7 @@ public class AppDbContext : DbContext
             entity.Property(printer => printer.UsbIdentifier).HasMaxLength(255);
             entity.Property(printer => printer.LabelMediaWidthMm).HasColumnType("decimal(6,2)");
             entity.Property(printer => printer.LabelMediaHeightMm).HasColumnType("decimal(6,2)");
+            entity.Property(printer => printer.LengthCorrectionPercent).HasColumnType("decimal(4,2)");
             entity.Property(printer => printer.LastErrorMessage).HasColumnType("text");
             entity.Property(printer => printer.InstanceId).HasMaxLength(32);
             entity.Property(printer => printer.ComputerName).HasMaxLength(100);

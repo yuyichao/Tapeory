@@ -85,6 +85,33 @@ describe("PrintersPage", () => {
     expect(JSON.parse(init!.body as string).description).toBe("");
   });
 
+  it("works out the length correction from a measurement, on top of the saved one", async () => {
+    const printer = { ...printerA, lengthCorrectionPercent: 1 };
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => jsonResponse([printer]));
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderPage();
+
+    expect(await screen.findByText("+1 %")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+
+    fireEvent.change(screen.getByLabelText("Should be (mm)"), { target: { value: "200" } });
+    // Half typed, the measured length can't be right yet.
+    fireEvent.change(screen.getByLabelText("Measured (mm)"), { target: { value: "19" } });
+    expect(screen.getByLabelText("Length correction (%)")).toHaveValue(1);
+    expect(screen.getByText(/more than 10 % apart/)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Measured (mm)"), { target: { value: "199" } });
+    expect(screen.getByLabelText("Length correction (%)")).toHaveValue(1.51);
+    expect(screen.queryByText(/more than 10 % apart/)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    await waitFor(() => expect(fetchMock.mock.calls.some(([, init]) => init?.method === "PUT")).toBe(true));
+    const [, init] = fetchMock.mock.calls.find(([, call]) => call?.method === "PUT")!;
+    expect(JSON.parse(init!.body as string).lengthCorrectionPercent).toBe(1.51);
+  });
+
   it("shows an error message when the request fails", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(null, false, 500)));
 

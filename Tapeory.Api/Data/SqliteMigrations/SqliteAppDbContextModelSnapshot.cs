@@ -259,6 +259,9 @@ namespace Tapeory.Api.Data.SqliteMigrations
                     b.Property<string>("LastErrorMessage")
                         .HasColumnType("TEXT");
 
+                    b.Property<double>("LengthCorrectionPercent")
+                        .HasColumnType("REAL");
+
                     b.Property<string>("Model")
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");

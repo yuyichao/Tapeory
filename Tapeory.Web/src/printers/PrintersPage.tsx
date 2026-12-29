@@ -18,6 +18,7 @@ import {
   type UsbPrinterInfo,
 } from "../api/printers";
 import { NumberInput } from "../components/NumberInput";
+import { LengthCorrectionFields } from "./LengthCorrectionFields";
 import { useNotifications } from "../notifications/NotificationsContext";
 import { useAuth } from "../auth/AuthContext";
 import { NetworkPrinterSearch } from "./NetworkPrinterSearch";
@@ -36,6 +37,7 @@ const EMPTY_FORM: PrinterRequest = {
   labelMediaHeightMm: null,
   enabled: true,
   description: "",
+  lengthCorrectionPercent: 0,
 };
 
 function toFormState(printer: PrinterResponse): PrinterRequest {
@@ -52,6 +54,7 @@ function toFormState(printer: PrinterResponse): PrinterRequest {
     labelMediaHeightMm: printer.labelMediaHeightMm,
     enabled: printer.enabled,
     description: printer.description ?? "",
+    lengthCorrectionPercent: printer.lengthCorrectionPercent ?? 0,
   };
 }
 
@@ -119,7 +122,7 @@ function connectionTarget(printer: PrinterResponse): string {
 }
 
 export function PrintersPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { notify } = useNotifications();
   // Managing printers is for administrators (the server refuses it otherwise); a user who opens
   // this page by its address just sees the list.
@@ -322,6 +325,8 @@ export function PrintersPage() {
   const isPrintServer = form.connectionType === "PrintServer";
   const isUsb = form.connectionType === "Usb";
   const usesQueue = isPrintServer && Boolean(form.queueName?.trim());
+
+  const savedLengthCorrection = printers?.find((printer) => printer.id === editingId)?.lengthCorrectionPercent ?? 0;
 
   // A queue is reached over IPP (port 631) rather than the raw port (9100); switch the port
   // along with it unless the user has set a custom one.
@@ -600,6 +605,16 @@ export function PrintersPage() {
                 </label>
               </div>
             </fieldset>
+
+            <details className="printer-form__section" open={savedLengthCorrection !== 0 ? true : undefined}>
+              <summary>{t("printers.advancedSettings")}</summary>
+              <LengthCorrectionFields
+                key={editingId ?? "new"}
+                value={form.lengthCorrectionPercent ?? 0}
+                saved={savedLengthCorrection}
+                onChange={(lengthCorrectionPercent) => setForm((prev) => ({ ...prev, lengthCorrectionPercent }))}
+              />
+            </details>
           </div>
 
           {formError && <p role="alert">{formError}</p>}
@@ -668,6 +683,17 @@ export function PrintersPage() {
                     <dt>{CONNECTION_TYPE_LABELS[printer.connectionType]}</dt>
                     <dd title={connectionTarget(printer)}>{connectionTarget(printer)}</dd>
                   </div>
+                  {Boolean(printer.lengthCorrectionPercent) && (
+                    <div>
+                      <dt>{t("printers.lengthCorrectionShort")}</dt>
+                      <dd>
+                        {new Intl.NumberFormat(i18n.language, { signDisplay: "always", maximumFractionDigits: 2 }).format(
+                          printer.lengthCorrectionPercent!,
+                        )}{" "}
+                        %
+                      </dd>
+                    </div>
+                  )}
                 </dl>
 
                 {printer.lastErrorMessage && (

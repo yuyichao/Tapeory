@@ -69,6 +69,8 @@ export interface PrinterResponse {
   onThisComputer?: boolean;
   /** What it is for and where it stands, for everyone who can print. */
   description?: string | null;
+  /** Added to the length of everything printed, along the tape; 0 for none. */
+  lengthCorrectionPercent?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -87,6 +89,8 @@ export interface PrinterRequest {
   enabled: boolean;
   /** Left out, it stays as it is; empty removes it. */
   description?: string;
+  /** Left out, it stays as it is. */
+  lengthCorrectionPercent?: number;
 }
 
 export interface TestConnectionResponse {

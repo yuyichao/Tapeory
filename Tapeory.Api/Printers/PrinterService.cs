@@ -41,6 +41,7 @@ public sealed class PrinterService(AppDbContext db, TapeoryInstance instance)
             QueueName = QueueNameFor(request.ConnectionType, request.QueueName),
             LabelMediaWidthMm = request.LabelMediaWidthMm,
             LabelMediaHeightMm = request.LabelMediaHeightMm,
+            LengthCorrectionPercent = request.LengthCorrectionPercent ?? 0,
             Enabled = request.Enabled,
             IsDefault = isFirstPrinter
         };
@@ -72,6 +73,7 @@ public sealed class PrinterService(AppDbContext db, TapeoryInstance instance)
         printer.QueueName = QueueNameFor(request.ConnectionType, request.QueueName);
         printer.LabelMediaWidthMm = request.LabelMediaWidthMm;
         printer.LabelMediaHeightMm = request.LabelMediaHeightMm;
+        printer.LengthCorrectionPercent = request.LengthCorrectionPercent ?? printer.LengthCorrectionPercent;
         printer.Enabled = request.Enabled;
         printer.UpdatedAt = DateTimeOffset.UtcNow;
         BindToComputer(printer);

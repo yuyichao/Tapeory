@@ -97,6 +97,21 @@ together, and what is set for the last label applies to each part.
 A PT-P950NW can't cut after every so many labels within one job, so on the PT-P900 series each strip
 is sent as a job of its own and starts with about 22 mm of blank tape (`stripLeadMm` in the API).
 
+## Getting lengths exact
+
+Printers feed the tape a little more or less than they should, usually by less than a percent. On a
+long strip, such as the labels of a front panel, that adds up to millimeters. To correct it:
+
+1. Print a label with two marks a known distance apart, the longer the better (say 200 mm).
+2. Measure the distance with a ruler.
+3. Edit the printer, open **Advanced settings**, and enter both lengths.
+
+Tapeory works out the correction and applies it, along the tape, to everything it prints on that
+printer from then on. If you measure again later, enter the new lengths the same way: they add to the
+correction already there. The size a template or a preview shows stays the real one. Tape types can
+differ slightly, so measure on the one you need it for. On die-cut labels only the print gets longer
+or shorter, around the label's middle.
+
 ## Not supported
 
 **With a computer connection, but no published raster protocol.** Brother publishes no Raster

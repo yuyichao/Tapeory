@@ -277,6 +277,9 @@ namespace Tapeory.Api.Data.Migrations
                     b.Property<string>("LastErrorMessage")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("LengthCorrectionPercent")
+                        .HasColumnType("decimal(4,2)");
+
                     b.Property<string>("Model")
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");

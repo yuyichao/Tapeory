@@ -206,7 +206,8 @@ public sealed class PrintJobProcessor(
 
                             var (bitmap, labelMedia) = BrotherLabelRaster.Render(
                                 renderer, label, resolvedValues, imageResolver.AsDelegate(),
-                                BrotherCatalog.Find(job.Printer!.Model), resolution!);
+                                BrotherCatalog.Find(job.Printer!.Model), resolution!,
+                                job.Printer.LengthCorrectionPercent);
                             bitmaps.Add(bitmap);
                             media = labelMedia;
                             labels.AddRange(Enumerable.Repeat(bitmap, item.Quantity));

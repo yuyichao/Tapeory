@@ -54,6 +54,9 @@ versions may include breaking changes.
   which anyone can read, with how to get in. The web pages and refused requests point to it.
 - **Access tokens** (Settings → Access tokens) let a script or an agent design and print labels as an
   account, without its password and without its other rights: `Authorization: Bearer tapeory_…`.
+- Printers: a **length correction** in the printer's advanced settings, for a printer whose prints
+  come out slightly too short or too long. Enter how long something should be and what you measured,
+  and Tapeory works it out; it then applies to everything printed on that printer.
 
 ### Changed
 - Once accounts exist, `/api/health` tells the server's storage folder only to signed-in accounts.
