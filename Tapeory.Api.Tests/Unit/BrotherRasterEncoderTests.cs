@@ -475,8 +475,8 @@ public sealed class BrotherRasterEncoderTests
         {
             var settings = CutSettings.For(mode);
 
-            // The PT-P950NW cuts off the strip with cut marks too.
-            if (modelName == "PT-P950NW" && mode == CutMode.CutMarks)
+            // P-touch printers cut off the strip with cut marks too.
+            if (modelName.StartsWith("PT-") && mode == CutMode.CutMarks)
             {
                 settings = settings with { AfterLast = AfterLastLabel.Cut };
             }
@@ -492,7 +492,8 @@ public sealed class BrotherRasterEncoderTests
         Assert.Contains("99", new CutSettings(CutEvery: 100).Problem(p750));
         Assert.Null(new CutSettings(CutEvery: 100).Problem(PrinterCapabilities.CustomCut("PT-P950NW")));
         Assert.Contains("cut marks", new CutSettings(CutMarks: true).Problem(p750), StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("Feed", new CutSettings(AfterLast: AfterLastLabel.Feed).Problem(p750));
+        Assert.Contains("Feed", new CutSettings(AfterLast: AfterLastLabel.Feed).Problem(PrinterCapabilities.CustomCut("QL-820NWB")));
+        Assert.Contains("Feed", new CutSettings(CutEvery: 0, AfterLast: AfterLastLabel.Feed).Problem(p750));
         Assert.Contains("half cut", new CutSettings(HalfCut: true).Problem(PrinterCapabilities.CustomCut("PT-P700")));
         Assert.Contains("Keep", new CutSettings(AfterLast: AfterLastLabel.Keep).Problem(PrinterCapabilities.CustomCut("QL-820NWB")));
         Assert.NotNull(new CutSettings(AfterLast: (AfterLastLabel)7).Problem(null));

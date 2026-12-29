@@ -89,7 +89,7 @@ cut marks only.
 | Cut labels off | `cutEvery` | After every so many labels: up to 99, or 255 on the PT-P900 series and QL printers. 0 doesn't cut between labels. |
 | Half cut between labels | `halfCut` | Where the model has a half cut |
 | Dashed cut marks | `cutMarks` | Instead of cuts between labels |
-| After the last label | `afterLast` | `Cut` feeds it out and cuts it off, `Feed` only feeds it out (not on the PT-P900 series, which cuts what it feeds out), `Keep` leaves it in the printer until the next job (not on QL printers) |
+| After the last label | `afterLast` | `Cut` feeds it out and cuts it off, `Feed` only feeds it out (QL printers only, as P-touch printers cut off what they feed out), `Keep` leaves it in the printer until the next job (not on QL printers) |
 
 The printer gets a long job in parts of up to 25 labels, or more to keep together what is cut off
 together, and what is set for the last label applies to each part.

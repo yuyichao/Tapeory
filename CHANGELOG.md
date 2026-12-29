@@ -78,6 +78,8 @@ versions may include breaking changes.
 - A label of more than about half a metre could be reported as failed while it was still printing.
 - With SQLite from the system (`UseSystemLibraries`), deleting an account left its bulk print
   profiles in the database.
+- Several labels with cut marks were reported as failed, with a wait of half a minute, although they
+  had printed: the printer counts them as one label.
 
 ## [0.7.2] - 2026-12-28
 

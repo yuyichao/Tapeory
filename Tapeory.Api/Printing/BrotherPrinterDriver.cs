@@ -80,10 +80,12 @@ public sealed class BrotherPrinterDriver(
         byte[] Job(PrinterStatusSnapshot? status) => BrotherRasterEncoder.Encode(
             labels, model, media, resolution.Quality == PrintQuality.High, cut, status?.MediaType);
 
+        var labelCount = BrotherRasterEncoder.PrintedLabels(labels.Count, media, cut);
+
         if (printer is { ConnectionType: PrinterConnectionType.PrintServer, QueueName: { } queue })
         {
             var queueUri = IppClient.QueueUri(target.Host, target.Port, queue);
-            return await PrintViaIppAsync(queueUri, Job, labels.Count, Timeout(labels, resolution), media, onStage, cancellationToken);
+            return await PrintViaIppAsync(queueUri, Job, labelCount, Timeout(labels, resolution), media, onStage, cancellationToken);
         }
 
         var before = await statusReader.ReadAsync(target.Host, cancellationToken);
@@ -109,7 +111,7 @@ public sealed class BrotherPrinterDriver(
         }
 
         await onStage(PrintStage.Printing);
-        return await WaitUntilPrintedAsync(target.Host, before, labels.Count, Timeout(labels, resolution), media, cancellationToken);
+        return await WaitUntilPrintedAsync(target.Host, before, labelCount, Timeout(labels, resolution), media, cancellationToken);
     }
 
     /// <summary>
@@ -144,7 +146,8 @@ public sealed class BrotherPrinterDriver(
         await onStage(PrintStage.Sending);
         var data = BrotherRasterEncoder.Encode(
             labels, model, media, resolution.Quality == PrintQuality.High, cut, before?.MediaType);
-        var result = await usb.PrintAsync(printer.UsbIdentifier, data, labels.Count, cancellationToken);
+        var labelCount = BrotherRasterEncoder.PrintedLabels(labels.Count, media, cut);
+        var result = await usb.PrintAsync(printer.UsbIdentifier, data, labelCount, cancellationToken);
 
         return !result.IsSuccess ? PrintOutcome.Failure(result.ErrorMessage ?? "Could not send to the printer.")
             : result.Confirmed ? PrintOutcome.Printed()
