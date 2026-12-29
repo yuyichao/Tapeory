@@ -75,6 +75,8 @@ versions may include breaking changes.
 - Once accounts exist, `/api/health` tells the server's storage folder only to signed-in accounts.
 
 ### Fixed
+- The editor shows a name for the font size of a text that shrinks or wraps, instead of
+  `editor.properties.maxFontSize`.
 - Web app: the print page no longer asks for 24 mm tape when a 36 mm label goes to a printer with
   36 mm tape, and no longer compares rolls in QL printers with tape widths. Heat-shrink tube is
   compared by its own sizes.
