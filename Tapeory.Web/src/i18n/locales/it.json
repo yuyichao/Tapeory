@@ -436,6 +436,8 @@
       "AutoCutHint": "Taglia completamente ogni etichetta.",
       "HalfCut": "Mezzo taglio",
       "HalfCutHint": "Taglia l’etichetta ma non il supporto, così le etichette restano unite e si staccano facilmente. La striscia viene tagliata dopo l’ultima etichetta.",
+      "AutoAndHalfCut": "Taglio automatico e mezzo taglio",
+      "AutoAndHalfCutHint": "Taglia completamente ogni etichetta e lascia sul bordo una linguetta con mezzo taglio, così si stacca facilmente.",
       "CutAtEnd": "Taglio alla fine",
       "CutAtEndHint": "Nessun taglio tra le etichette, uno solo dopo l’ultima.",
       "ChainPrinting": "Stampa a catena",

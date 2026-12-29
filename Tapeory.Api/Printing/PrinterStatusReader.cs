@@ -8,12 +8,16 @@ using Lextm.SharpSnmpLib.Messaging;
 namespace Tapeory.Api.Printing;
 
 /// <summary>What a printer reports about itself over SNMP (standard Host Resources and Printer
-/// MIBs, which Brother's network printers implement).</summary>
+/// MIBs, which Brother's network printers implement, and Brother's own status reply).</summary>
 /// <param name="MediaName">What the printer calls its loaded media, e.g. "9mm(0.35\")".</param>
 /// <param name="AlertCode">The printer's current alert (prtAlertCode), e.g. 802 for a job that
 /// doesn't match the loaded tape; null when it has none or doesn't say.</param>
+/// <param name="MediaType">What the loaded cassette says it holds, as in Brother's status reply:
+/// 0x01 laminated and 0x03 other tape, 0x11 and 0x17 heat-shrink tube. Null when the printer
+/// doesn't say.</param>
 public sealed partial record PrinterStatusSnapshot(
-    int DeviceStatus, byte[] ErrorState, string Display, long? LabelCount, string? MediaName = null, int? AlertCode = null)
+    int DeviceStatus, byte[] ErrorState, string Display, long? LabelCount, string? MediaName = null, int? AlertCode = null,
+    byte? MediaType = null)
 {
     /// <summary>The loaded tape width in mm, read from the media name ("9mm(0.35\")", "3.5mm…"),
     /// or null when the printer doesn't say or has no tape.</summary>
@@ -83,6 +87,9 @@ public sealed class SnmpPrinterStatusReader(ILogger<SnmpPrinterStatusReader> log
     private static readonly TimeSpan LookupLifetime = TimeSpan.FromMinutes(2);
     private static readonly OctetString Community = new("public");
 
+    /// <summary>Another port only in tests.</summary>
+    public int Port { get; init; } = 161;
+
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (IPAddress Address, DateTimeOffset Until)> _addresses =
         new(StringComparer.OrdinalIgnoreCase);
 
@@ -93,6 +100,9 @@ public sealed class SnmpPrinterStatusReader(ILogger<SnmpPrinterStatusReader> log
     private static readonly ObjectIdentifier MediaNameOid = new("1.3.6.1.2.1.43.8.2.1.12.1.1"); // prtInputMediaName
     private static readonly ObjectIdentifier AlertCodeOid = new("1.3.6.1.2.1.43.18.1.1.7.1.1"); // prtAlertCode
 
+    /// <summary>The 32 bytes that a USB printer sends as its status; network printers have them here.</summary>
+    private static readonly ObjectIdentifier BrotherStatusOid = new("1.3.6.1.4.1.2435.3.3.9.1.6.1.0");
+
     public async Task<PrinterStatusSnapshot?> ReadAsync(string host, CancellationToken cancellationToken)
     {
         try
@@ -102,14 +112,15 @@ public sealed class SnmpPrinterStatusReader(ILogger<SnmpPrinterStatusReader> log
             using var timeoutCts = new CancellationTokenSource(Timeout);
             using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
 
-            var results = await Messenger.GetAsync(
-                VersionCode.V2,
-                new IPEndPoint(address, 161),
-                Community,
-                [new(DeviceStatusOid), new(ErrorStateOid), new(DisplayOid), new(LabelCountOid), new(MediaNameOid), new(AlertCodeOid)],
-                linkedCts.Token);
+            var endpoint = new IPEndPoint(address, Port);
+            var byId = await AskAsync(endpoint, linkedCts.Token);
 
-            var byId = results.ToDictionary(variable => variable.Id, variable => variable.Data);
+            // A PT-P750W now and then answers while it is writing the name of its tape, with zeros in
+            // place of the size: once in about a hundred reads. The next answer is right.
+            for (var again = 0; again < 2 && IsHalfWritten(byId.GetValueOrDefault(MediaNameOid)); again++)
+            {
+                byId = await AskAsync(endpoint, linkedCts.Token);
+            }
 
             return new PrinterStatusSnapshot(
                 byId.GetValueOrDefault(DeviceStatusOid) is Integer32 status ? status.ToInt32() : 0,
@@ -122,7 +133,9 @@ public sealed class SnmpPrinterStatusReader(ILogger<SnmpPrinterStatusReader> log
                     _ => null
                 },
                 byId.GetValueOrDefault(MediaNameOid) is OctetString media ? media.ToString() : null,
-                byId.GetValueOrDefault(AlertCodeOid) is Integer32 alert ? alert.ToInt32() : null);
+                byId.GetValueOrDefault(AlertCodeOid) is Integer32 alert ? alert.ToInt32() : null,
+                byId.GetValueOrDefault(BrotherStatusOid) is OctetString reply
+                    ? BrotherStatusReply.Parse(reply.GetRaw())?.LoadedMediaType : null);
         }
         catch (Exception ex) when (ex is OperationCanceledException or SocketException or SnmpException
                                        or InvalidOperationException && !cancellationToken.IsCancellationRequested)
@@ -131,6 +144,22 @@ public sealed class SnmpPrinterStatusReader(ILogger<SnmpPrinterStatusReader> log
             return null;
         }
     }
+
+    private static async Task<Dictionary<ObjectIdentifier, ISnmpData>> AskAsync(IPEndPoint printer, CancellationToken cancellationToken)
+    {
+        var answer = await Messenger.GetAsync(
+            VersionCode.V2,
+            printer,
+            Community,
+            [new(DeviceStatusOid), new(ErrorStateOid), new(DisplayOid), new(LabelCountOid), new(MediaNameOid), new(AlertCodeOid),
+                new(BrotherStatusOid)],
+            cancellationToken);
+
+        return answer.ToDictionary(variable => variable.Id, variable => variable.Data);
+    }
+
+    private static bool IsHalfWritten(ISnmpData? mediaName) =>
+        mediaName is OctetString name && name.GetRaw().Contains((byte)0);
 
     private async Task<IPAddress> ResolveAsync(string host, CancellationToken cancellationToken)
     {

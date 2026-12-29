@@ -4,7 +4,8 @@ namespace Tapeory.Api.Printing;
 /// The 32-byte status a Brother label printer sends on its own connection: as the answer to a
 /// status request (ESC i S), and by itself while it prints ("phase change", "printing completed",
 /// "error occurred"). Network printers don't answer on their raw port, so this is how a USB
-/// printer says which tape is loaded and whether the labels came out.
+/// printer says which tape is loaded and whether the labels came out; a network printer gives the
+/// same bytes over SNMP.
 /// </summary>
 public sealed record BrotherStatusReply(byte Error1, byte Error2, byte MediaWidthMm, byte MediaType, byte StatusType, byte Phase)
 {
@@ -20,6 +21,9 @@ public sealed record BrotherStatusReply(byte Error1, byte Error2, byte MediaWidt
         reply.Length >= Length && reply[0] == 0x80 && reply[1] == 0x20
             ? new BrotherStatusReply(reply[8], reply[9], reply[10], reply[11], reply[18], reply[19])
             : null;
+
+    /// <summary>The type of the loaded media, or null without any.</summary>
+    public byte? LoadedMediaType => MediaType is 0x00 or 0xFF ? null : MediaType;
 
     /// <summary>What stops the printer, in words, or null.</summary>
     public string? Problem
@@ -50,5 +54,6 @@ public sealed record BrotherStatusReply(byte Error1, byte Error2, byte MediaWidt
         ErrorState: [],
         Display: Problem ?? (Phase == 0x01 ? "PRINTING" : "READY"),
         LabelCount: null,
-        MediaName: MediaWidthMm > 0 ? $"{MediaWidthMm}mm" : null);
+        MediaName: MediaWidthMm > 0 ? $"{MediaWidthMm}mm" : null,
+        MediaType: LoadedMediaType);
 }

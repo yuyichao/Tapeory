@@ -130,6 +130,7 @@ public sealed class BrotherRasterEncoderTests
     [Theory]
     [InlineData(CutMode.AutoCut, 1, 0x08)]
     [InlineData(CutMode.HalfCut, 3, 0x0C)]
+    [InlineData(CutMode.AutoAndHalfCut, 1, 0x0C)]
     [InlineData(CutMode.CutAtEnd, 3, 0x08)]
     [InlineData(CutMode.ChainPrinting, 1, 0x00)]
     public void Encode_SetsTheCutCommands_ForEachCutMode(CutMode cutMode, byte cutEvery, byte mode)
@@ -331,7 +332,101 @@ public sealed class BrotherRasterEncoderTests
 
         var raster = RasterSection(job);
         Assert.Equal([0x47, 71, 0x00, 69], raster[..4]); // G + one 70-byte literal run
-        Assert.True(Bit(raster[4..74], 45));            // 36 mm: the print area starts at pin 45
+        Assert.True(Bit(raster[4..74], 61));            // 36 mm: 61 pins of the right margin come first
+        Assert.False(Bit(raster[4..74], 60));
+    }
+
+    [Theory]
+    // The printer doesn't say what it holds: the label decides.
+    [InlineData("PT-P750W", "HSe-251", 23.6, null, 0x86, 0x11, 24)]
+    [InlineData("PT-P750W", "HSe-241E", 17.7, null, 0x86, 0x17, 18)]
+    [InlineData("PT-P950NW", "HSe-261E", 31, null, 0x86, 0x17, 31)]
+    [InlineData("PT-P950NW", "TZe-24", 24, null, 0x84, 0x00, 24)]
+    // It does: a cassette with 23.6 mm tube that says 24 mm non-laminated tape, and real tube.
+    [InlineData("PT-P750W", "HSe-251", 23.6, 0x03, 0x84, 0x00, 24)]
+    [InlineData("PT-P750W", "HSe-251", 23.6, 0x11, 0x86, 0x11, 24)]
+    [InlineData("PT-P750W", "TZe-24", 24, 0x11, 0x86, 0x11, 24)]
+    [InlineData("PT-P750W", "TZe-24", 24, 0x01, 0x84, 0x00, 24)]
+    public void Pt_MatchesTheMediaTypeOfTheLoadedCassette(
+        string modelName, string mediaId, double heightMm, int? loadedType, int flags, int type, int width)
+    {
+        var model = BrotherCatalog.Find(modelName);
+        var (media, _) = BrotherCatalog.MediaForLabel(model, 40, (decimal)heightMm, mediaId);
+        using var label = WhiteLabel(1, media.PrintPins);
+
+        var job = BrotherRasterEncoder.Encode([label], model, media, loadedType: (byte?)loadedType);
+
+        var information = IndexOf(job, [0x1B, 0x69, 0x7A]) + 3;
+        Assert.Equal([(byte)flags, (byte)type, (byte)width], job[information..(information + 3)]);
+    }
+
+    [Theory]
+    [InlineData("PT-P750W", 1, new byte[] { 0 })]
+    [InlineData("PT-P750W", 3, new byte[] { 0, 1, 1 })]
+    [InlineData("PT-P950NW", 1, new byte[] { 2 })]
+    [InlineData("PT-P950NW", 3, new byte[] { 0, 1, 2 })]
+    public void Pt_SaysWhichLabelIsTheLast_OnThePtP900Series(string modelName, int labels, byte[] expected)
+    {
+        var model = BrotherCatalog.Find(modelName);
+        using var label = WhiteLabel(1, 64);
+
+        var job = BrotherRasterEncoder.Encode(
+            Enumerable.Repeat(label, labels).ToList(), model, Media(model, "tze-12"), cutMode: CutMode.HalfCut);
+
+        var positions = Enumerable.Range(0, job.Length - 12)
+            .Where(at => job.AsSpan(at, 3).SequenceEqual(new byte[] { 0x1B, 0x69, 0x7A }))
+            .Select(at => job[at + 11]);
+        Assert.Equal(expected, positions);
+    }
+
+    [Theory]
+    [InlineData("PT-P750W", CutMode.HalfCut, 0x40, 0x0C)]
+    [InlineData("PT-P750W", CutMode.CutAtEnd, 0x40, 0x08)]
+    [InlineData("PT-P950NW", CutMode.HalfCut, 0x00, 0x0C)]
+    [InlineData("PT-P750W", CutMode.AutoAndHalfCut, 0x40, 0x0C)]
+    [InlineData("PT-P950NW", CutMode.AutoAndHalfCut, 0x40, 0x0C)]
+    [InlineData("PT-P700", CutMode.AutoAndHalfCut, 0x40, 0x08)]
+    [InlineData("PT-P950NW", CutMode.CutAtEnd, 0x00, 0x08)]
+    [InlineData("PT-P950NW", CutMode.AutoCut, 0x40, 0x08)]
+    [InlineData("PT-P950NW", CutMode.ChainPrinting, 0x40, 0x00)]
+    public void Pt_TurnsAutoCutOff_WhereItWouldCutJoinedLabelsApart(string modelName, CutMode cutMode, int autoCut, int advanced)
+    {
+        var model = BrotherCatalog.Find(modelName);
+        using var label = WhiteLabel(1, 64);
+
+        var job = BrotherRasterEncoder.Encode([label, label], model, Media(model, "tze-12"), cutMode: cutMode);
+
+        Assert.Equal(autoCut, job[IndexOf(job, [0x1B, 0x69, 0x4D]) + 3]);
+        Assert.Equal(advanced, job[IndexOf(job, [0x1B, 0x69, 0x4B]) + 3]);
+    }
+
+    [Theory]
+    [InlineData("PT-P750W", 99)]
+    [InlineData("PT-P950NW", 120)]
+    public void Pt_JoinsNoMoreLabelsThanTheCommandTakes(string modelName, int joined)
+    {
+        var model = BrotherCatalog.Find(modelName);
+        using var label = WhiteLabel(1, 64);
+
+        var job = BrotherRasterEncoder.Encode(
+            Enumerable.Repeat(label, 120).ToList(), model, Media(model, "tze-12"), cutMode: CutMode.CutAtEnd);
+
+        Assert.Equal(joined, job[IndexOf(job, [0x1B, 0x69, 0x41]) + 3]);
+    }
+
+    /// <summary>Brother's table has 16 more pins in the right margin than in the left one, for every
+    /// tape and tube, and the raster line starts at the right margin.</summary>
+    [Fact]
+    public void Pt360_StartsEveryMediaAfterItsRightMargin()
+    {
+        var model = BrotherCatalog.Find("PT-P950NW");
+
+        Assert.All(model.Media, media =>
+        {
+            var leftMargin = model.HeadPins - media.OffsetPins - media.PrintPins;
+            Assert.Equal(media.OffsetPins - 16, leftMargin);
+        });
+        Assert.Equal((128, 320), (Media(model, "tze-24").OffsetPins, Media(model, "tze-24").PrintPins));
     }
 
     [Theory]
@@ -375,6 +470,8 @@ public sealed class BrotherRasterEncoderTests
 
         Assert.Equal("tze-12", BrotherCatalog.MediaForLabel(p750w, 40, 11.7m).Media.Id);
         Assert.Equal("hse-11.7", BrotherCatalog.MediaForLabel(p750w, 40, 11.7m, "HSe-231").Media.Id);
+        Assert.Equal("hse-17.7", BrotherCatalog.MediaForLabel(p750w, 40, 17.7m, "HSe-241").Media.Id);
+        Assert.Equal("hse-17.7e", BrotherCatalog.MediaForLabel(p750w, 40, 17.7m, "HSe-241E").Media.Id);
         Assert.Equal("dk-62-red", BrotherCatalog.MediaForLabel(ql820, 80, 62, "DK-22251").Media.Id);
         Assert.Equal("dk-62", BrotherCatalog.MediaForLabel(BrotherCatalog.Find("QL-720NW"), 80, 62, "DK-22251").Media.Id);
     }
@@ -402,5 +499,7 @@ public sealed class BrotherRasterEncoderTests
         Assert.Equal([CutMode.CutMarks], PrinterCapabilities.CutModes("QL-500"));
         Assert.Contains(CutMode.HalfCut, PrinterCapabilities.CutModes("PT-P750W"));
         Assert.DoesNotContain(CutMode.HalfCut, PrinterCapabilities.CutModes("PT-P700"));
+        Assert.Contains(CutMode.AutoAndHalfCut, PrinterCapabilities.CutModes("PT-P950NW"));
+        Assert.DoesNotContain(CutMode.AutoAndHalfCut, PrinterCapabilities.CutModes("PT-P700"));
     }
 }
