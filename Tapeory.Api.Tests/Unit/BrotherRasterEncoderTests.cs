@@ -335,6 +335,30 @@ public sealed class BrotherRasterEncoderTests
         Assert.False(Bit(raster[4..74], 60));
     }
 
+    [Theory]
+    // The printer doesn't say what it holds: the label decides.
+    [InlineData("PT-P750W", "HSe-251", 23.6, null, 0x86, 0x11, 24)]
+    [InlineData("PT-P750W", "HSe-241E", 17.7, null, 0x86, 0x17, 18)]
+    [InlineData("PT-P950NW", "HSe-261E", 31, null, 0x86, 0x17, 31)]
+    [InlineData("PT-P950NW", "TZe-24", 24, null, 0x84, 0x00, 24)]
+    // It does: a cassette with 23.6 mm tube that says 24 mm non-laminated tape, and real tube.
+    [InlineData("PT-P750W", "HSe-251", 23.6, 0x03, 0x84, 0x00, 24)]
+    [InlineData("PT-P750W", "HSe-251", 23.6, 0x11, 0x86, 0x11, 24)]
+    [InlineData("PT-P750W", "TZe-24", 24, 0x11, 0x86, 0x11, 24)]
+    [InlineData("PT-P750W", "TZe-24", 24, 0x01, 0x84, 0x00, 24)]
+    public void Pt_MatchesTheMediaTypeOfTheLoadedCassette(
+        string modelName, string mediaId, double heightMm, int? loadedType, int flags, int type, int width)
+    {
+        var model = BrotherCatalog.Find(modelName);
+        var (media, _) = BrotherCatalog.MediaForLabel(model, 40, (decimal)heightMm, mediaId);
+        using var label = WhiteLabel(1, media.PrintPins);
+
+        var job = BrotherRasterEncoder.Encode([label], model, media, loadedType: (byte?)loadedType);
+
+        var information = IndexOf(job, [0x1B, 0x69, 0x7A]) + 3;
+        Assert.Equal([(byte)flags, (byte)type, (byte)width], job[information..(information + 3)]);
+    }
+
     /// <summary>Brother's table has 16 more pins in the right margin than in the left one, for every
     /// tape and tube, and the raster line starts at the right margin.</summary>
     [Fact]
@@ -391,6 +415,8 @@ public sealed class BrotherRasterEncoderTests
 
         Assert.Equal("tze-12", BrotherCatalog.MediaForLabel(p750w, 40, 11.7m).Media.Id);
         Assert.Equal("hse-11.7", BrotherCatalog.MediaForLabel(p750w, 40, 11.7m, "HSe-231").Media.Id);
+        Assert.Equal("hse-17.7", BrotherCatalog.MediaForLabel(p750w, 40, 17.7m, "HSe-241").Media.Id);
+        Assert.Equal("hse-17.7e", BrotherCatalog.MediaForLabel(p750w, 40, 17.7m, "HSe-241E").Media.Id);
         Assert.Equal("dk-62-red", BrotherCatalog.MediaForLabel(ql820, 80, 62, "DK-22251").Media.Id);
         Assert.Equal("dk-62", BrotherCatalog.MediaForLabel(BrotherCatalog.Find("QL-720NW"), 80, 62, "DK-22251").Media.Id);
     }

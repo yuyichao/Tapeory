@@ -316,6 +316,21 @@ public sealed class BrotherPrinterDriverTests : IDisposable
         Assert.Empty(stages);
     }
 
+    [Theory]
+    [InlineData("24mm(0.94\")", true)] // what a PT-P750W says about 23.6 mm tube
+    [InlineData("12mm(0.47\")", false)]
+    public async Task Print_ComparesTheSizeOfHeatShrinkTube(string loaded, bool printed)
+    {
+        var status = new PrinterStatusSnapshot(3, [0x00], "READY", 100, loaded);
+        var driver = Driver(new ScriptedStatusReader(status, status with { LabelCount = 101 }));
+
+        var outcome = await driver.PrintAsync(
+            PtPrinter(), [_label], BrotherCatalog.Find("PT-P750W").Media.Single(media => media.Id == "hse-23.6"),
+            PrinterCapabilities.Standard, CutMode.AutoCut, _ => Task.CompletedTask, CancellationToken.None);
+
+        Assert.Equal(printed, outcome.IsSuccess);
+    }
+
     [Fact]
     public async Task Print_Proceeds_WhenTheLoadedTapeMatchesTheLabel()
     {

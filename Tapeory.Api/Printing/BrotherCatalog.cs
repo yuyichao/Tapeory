@@ -42,6 +42,8 @@ public enum MediaKind
 /// first byte's most significant bit is pin 0).</param>
 /// <param name="PrintLengthDots">Die-cut labels: printable length along the feed at the head's
 /// native dpi; the raster line count must match it.</param>
+/// <param name="TypeCode">The media type byte of the print information command, for heat-shrink
+/// tube; 0 for the rest.</param>
 public sealed record BrotherMedia(
     string Id,
     MediaKind Kind,
@@ -51,8 +53,25 @@ public sealed record BrotherMedia(
     int PrintPins,
     int OffsetPins,
     int PrintLengthDots = 0,
-    bool TwoColor = false)
+    bool TwoColor = false,
+    byte TypeCode = 0)
 {
+    /// <summary>Heat-shrink tube that shrinks to half its size (HSe-2x1).</summary>
+    public const byte Tube2To1 = 0x11;
+
+    /// <summary>Heat-shrink tube that shrinks to a third of its size (HSe-2x1E).</summary>
+    public const byte Tube3To1 = 0x17;
+
+    /// <summary>The media type byte for a job on this media: what the loaded cassette says it is
+    /// decides, as the printer refuses anything else. Some cassettes with heat-shrink tube say that
+    /// they hold tape. If the printer doesn't tell, it's the label's own.</summary>
+    public byte JobTypeCode(byte? loadedType) => loadedType switch
+    {
+        null => TypeCode,
+        Tube2To1 or Tube3To1 => loadedType.Value,
+        _ => 0
+    };
+
     public bool IsDieCut => Kind is MediaKind.DieCut or MediaKind.Round;
 
     public bool IsQl => Kind is MediaKind.Continuous or MediaKind.DieCut or MediaKind.Round;
@@ -170,15 +189,16 @@ public static class BrotherCatalog
         new("tze-12", MediaKind.Tape, 12, 0, 12, 70, 29),
         new("tze-18", MediaKind.Tape, 18, 0, 18, 112, 8),
         new("tze-24", MediaKind.Tape, 24, 0, 24, 128, 0),
-        new("hse-5.2", MediaKind.Tube, 5.2m, 0, 5, 20, 54),
-        new("hse-5.8", MediaKind.Tube, 5.8m, 0, 6, 28, 50),
-        new("hse-8.8", MediaKind.Tube, 8.8m, 0, 9, 48, 40),
-        new("hse-9", MediaKind.Tube, 9, 0, 9, 44, 42),
-        new("hse-11.2", MediaKind.Tube, 11.2m, 0, 11, 50, 39),
-        new("hse-11.7", MediaKind.Tube, 11.7m, 0, 12, 66, 31),
-        new("hse-17.7", MediaKind.Tube, 17.7m, 0, 18, 106, 11),
-        new("hse-21", MediaKind.Tube, 21, 0, 21, 120, 4),
-        new("hse-23.6", MediaKind.Tube, 23.6m, 0, 24, 128, 0)
+        new("hse-5.2", MediaKind.Tube, 5.2m, 0, 5, 20, 54, TypeCode: BrotherMedia.Tube3To1),
+        new("hse-5.8", MediaKind.Tube, 5.8m, 0, 6, 28, 50, TypeCode: BrotherMedia.Tube2To1),
+        new("hse-8.8", MediaKind.Tube, 8.8m, 0, 9, 48, 40, TypeCode: BrotherMedia.Tube2To1),
+        new("hse-9", MediaKind.Tube, 9, 0, 9, 44, 42, TypeCode: BrotherMedia.Tube3To1),
+        new("hse-11.2", MediaKind.Tube, 11.2m, 0, 11, 50, 39, TypeCode: BrotherMedia.Tube3To1),
+        new("hse-11.7", MediaKind.Tube, 11.7m, 0, 12, 66, 31, TypeCode: BrotherMedia.Tube2To1),
+        new("hse-17.7", MediaKind.Tube, 17.7m, 0, 18, 106, 11, TypeCode: BrotherMedia.Tube2To1),
+        new("hse-17.7e", MediaKind.Tube, 17.7m, 0, 18, 106, 11, TypeCode: BrotherMedia.Tube3To1),
+        new("hse-21", MediaKind.Tube, 21, 0, 21, 120, 4, TypeCode: BrotherMedia.Tube3To1),
+        new("hse-23.6", MediaKind.Tube, 23.6m, 0, 24, 128, 0, TypeCode: BrotherMedia.Tube2To1)
     ];
 
     // The offset is the table's right margin, not the left one: the first byte of a raster line is
@@ -193,16 +213,17 @@ public static class BrotherCatalog
         new("tze-18", MediaKind.Tape, 18, 0, 18, 234, 171),
         new("tze-24", MediaKind.Tape, 24, 0, 24, 320, 128),
         new("tze-36", MediaKind.Tape, 36, 0, 36, 454, 61),
-        new("hse-5.2", MediaKind.Tube, 5.2m, 0, 5, 40, 268),
-        new("hse-5.8", MediaKind.Tube, 5.8m, 0, 6, 56, 260),
-        new("hse-8.8", MediaKind.Tube, 8.8m, 0, 9, 96, 240),
-        new("hse-9", MediaKind.Tube, 9, 0, 9, 88, 244),
-        new("hse-11.2", MediaKind.Tube, 11.2m, 0, 11, 100, 238),
-        new("hse-11.7", MediaKind.Tube, 11.7m, 0, 12, 132, 222),
-        new("hse-17.7", MediaKind.Tube, 17.7m, 0, 18, 212, 182),
-        new("hse-21", MediaKind.Tube, 21, 0, 21, 240, 168),
-        new("hse-23.6", MediaKind.Tube, 23.6m, 0, 24, 256, 160),
-        new("hse-31", MediaKind.Tube, 31, 0, 31, 360, 108)
+        new("hse-5.2", MediaKind.Tube, 5.2m, 0, 5, 40, 268, TypeCode: BrotherMedia.Tube3To1),
+        new("hse-5.8", MediaKind.Tube, 5.8m, 0, 6, 56, 260, TypeCode: BrotherMedia.Tube2To1),
+        new("hse-8.8", MediaKind.Tube, 8.8m, 0, 9, 96, 240, TypeCode: BrotherMedia.Tube2To1),
+        new("hse-9", MediaKind.Tube, 9, 0, 9, 88, 244, TypeCode: BrotherMedia.Tube3To1),
+        new("hse-11.2", MediaKind.Tube, 11.2m, 0, 11, 100, 238, TypeCode: BrotherMedia.Tube3To1),
+        new("hse-11.7", MediaKind.Tube, 11.7m, 0, 12, 132, 222, TypeCode: BrotherMedia.Tube2To1),
+        new("hse-17.7", MediaKind.Tube, 17.7m, 0, 18, 212, 182, TypeCode: BrotherMedia.Tube2To1),
+        new("hse-17.7e", MediaKind.Tube, 17.7m, 0, 18, 212, 182, TypeCode: BrotherMedia.Tube3To1),
+        new("hse-21", MediaKind.Tube, 21, 0, 21, 240, 168, TypeCode: BrotherMedia.Tube3To1),
+        new("hse-23.6", MediaKind.Tube, 23.6m, 0, 24, 256, 160, TypeCode: BrotherMedia.Tube2To1),
+        new("hse-31", MediaKind.Tube, 31, 0, 31, 360, 108, TypeCode: BrotherMedia.Tube3To1)
     ];
 
     // QL: the offset is the right-margin column of Brother's tables, which comes first in the
@@ -327,12 +348,14 @@ public static class BrotherCatalog
             return dieCut.Value;
         }
 
-        // Heat-shrink tube only for a template made for one (an HSe preset); otherwise tape.
+        // Heat-shrink tube only for a template made for one (an HSe preset); otherwise tape. The E
+        // at the end of the product code tells 3:1 from 2:1 tube: 17.7 mm exists as both.
         var wantsRed = model.TwoColor && string.Equals(mediaId, "DK-22251", StringComparison.OrdinalIgnoreCase);
-        var wantsTube = mediaId?.StartsWith("HSe", StringComparison.OrdinalIgnoreCase) == true;
+        var tubeType = mediaId?.StartsWith("HSe", StringComparison.OrdinalIgnoreCase) != true ? (byte)0
+            : mediaId.EndsWith("1E", StringComparison.OrdinalIgnoreCase) ? BrotherMedia.Tube3To1 : BrotherMedia.Tube2To1;
 
         var candidates = model.Media
-            .Where(media => !media.IsDieCut && media.TwoColor == wantsRed && (media.Kind == MediaKind.Tube) == wantsTube)
+            .Where(media => !media.IsDieCut && media.TwoColor == wantsRed && media.TypeCode == tubeType)
             .ToList();
 
         if (candidates.Count == 0)

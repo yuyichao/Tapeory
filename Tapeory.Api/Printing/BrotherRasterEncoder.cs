@@ -30,17 +30,18 @@ public static class BrotherRasterEncoder
         BrotherModel model,
         BrotherMedia media,
         bool highResolution = false,
-        CutMode cutMode = CutMode.AutoCut)
+        CutMode cutMode = CutMode.AutoCut,
+        byte? loadedType = null)
     {
         ArgumentOutOfRangeException.ThrowIfZero(labels.Count);
 
         return model.IsQl
             ? EncodeQl(labels, model, media, highResolution && model.HighResolution, cutMode)
-            : EncodePt(labels, model, media, highResolution && model.HighResolution, cutMode);
+            : EncodePt(labels, model, media, highResolution && model.HighResolution, cutMode, media.JobTypeCode(loadedType));
     }
 
     private static byte[] EncodePt(
-        IReadOnlyList<SKBitmap> labels, BrotherModel model, BrotherMedia media, bool highResolution, CutMode cutMode)
+        IReadOnlyList<SKBitmap> labels, BrotherModel model, BrotherMedia media, bool highResolution, CutMode cutMode, byte typeCode)
     {
         var bytesPerLine = model.HeadPins / 8;
         // Margin and gaps are counted in raster lines, which are twice as dense in high resolution.
@@ -64,8 +65,9 @@ public static class BrotherRasterEncoder
                                   | (highResolution ? 0x40 : 0x00));
 
         // ESC i z flags: 0x80 printer recovery on, 0x04 tape width valid (so the printer checks the
-        // loaded tape). Heat-shrink tube widths don't have a whole-mm code, so tubes skip the check.
-        var validFlags = (byte)(media.Kind == MediaKind.Tube ? 0x80 : 0x84);
+        // loaded tape), 0x02 media type valid (heat-shrink tube). A PT-P750W refuses a job without
+        // the width.
+        var validFlags = (byte)(typeCode == 0 ? 0x84 : 0x86);
 
         using var output = new MemoryStream();
 
@@ -77,7 +79,7 @@ public static class BrotherRasterEncoder
         {
             var lines = pages[page];
 
-            output.Write([0x1B, 0x69, 0x7A, validFlags, 0x00, media.WidthCode, 0x00]); // ESC i z: print information
+            output.Write([0x1B, 0x69, 0x7A, validFlags, typeCode, media.WidthCode, 0x00]); // ESC i z: print information
             output.Write(BitConverter.GetBytes(lines.Count)); // raster line count, little-endian
             output.Write([page == 0 ? (byte)0 : (byte)1, 0x00]);
 

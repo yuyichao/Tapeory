@@ -12,6 +12,12 @@ public sealed class PrinterStatusReaderTests
 {
     private const string TapeNameOid = "1.3.6.1.2.1.43.8.2.1.12.1.1";
 
+    private const string BrotherStatusOid = "1.3.6.1.4.1.2435.3.3.9.1.6.1.0";
+
+    // As read from a PT-P750W with an "HS-251" cassette: 24 mm, non-laminated tape.
+    private static readonly byte[] StatusOfAPtP750W =
+        Convert.FromHexString("8020423068300400000018030000004000000000000000000108000000000000");
+
     /// <summary>Reads the status of a printer that answers with these names for its tape in turn.</summary>
     private static async Task<(PrinterStatusSnapshot? Status, int Questions)> ReadAsync(params string[] tapeNames)
     {
@@ -29,6 +35,7 @@ public sealed class PrinterStatusReaderTests
                     .Select(variable => new Variable(variable.Id, variable.Id.ToString() switch
                     {
                         TapeNameOid => new OctetString(tapeName),
+                        BrotherStatusOid => new OctetString(StatusOfAPtP750W),
                         _ => new Integer32(3)
                     }))
                     .ToList();
@@ -55,6 +62,14 @@ public sealed class PrinterStatusReaderTests
 
         Assert.Equal(12m, status?.LoadedTapeMm);
         Assert.Equal(2, questions);
+    }
+
+    [Fact]
+    public async Task TheTypeOfTheTape_ComesFromBrothersOwnStatus()
+    {
+        var (status, _) = await ReadAsync("24mm(0.94\")");
+
+        Assert.Equal((byte)0x03, status?.MediaType);
     }
 
     [Theory]

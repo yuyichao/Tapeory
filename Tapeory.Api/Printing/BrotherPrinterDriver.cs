@@ -77,12 +77,13 @@ public sealed class BrotherPrinterDriver(
         }
 
         var model = BrotherCatalog.Find(printer.Model);
-        var data = BrotherRasterEncoder.Encode(labels, model, media, resolution.Quality == PrintQuality.High, cutMode);
+        byte[] Job(PrinterStatusSnapshot? status) => BrotherRasterEncoder.Encode(
+            labels, model, media, resolution.Quality == PrintQuality.High, cutMode, status?.MediaType);
 
         if (printer is { ConnectionType: PrinterConnectionType.PrintServer, QueueName: { } queue })
         {
             var queueUri = IppClient.QueueUri(target.Host, target.Port, queue);
-            return await PrintViaIppAsync(queueUri, data, labels.Count, Timeout(labels, resolution), media, onStage, cancellationToken);
+            return await PrintViaIppAsync(queueUri, Job, labels.Count, Timeout(labels, resolution), media, onStage, cancellationToken);
         }
 
         var before = await statusReader.ReadAsync(target.Host, cancellationToken);
@@ -93,7 +94,7 @@ public sealed class BrotherPrinterDriver(
         }
 
         await onStage(PrintStage.Sending);
-        var sent = await sender.SendAsync(printer, data, cancellationToken);
+        var sent = await sender.SendAsync(printer, Job(before), cancellationToken);
 
         if (!sent.IsSuccess)
         {
@@ -131,7 +132,6 @@ public sealed class BrotherPrinterDriver(
         }
 
         var model = BrotherCatalog.Find(printer.Model);
-        var data = BrotherRasterEncoder.Encode(labels, model, media, resolution.Quality == PrintQuality.High, cutMode);
 
         // Where the printer answers on its USB connection, it's asked first (errors, wrong tape).
         var before = await usb.ReadStatusAsync(printer.UsbIdentifier, cancellationToken);
@@ -142,6 +142,8 @@ public sealed class BrotherPrinterDriver(
         }
 
         await onStage(PrintStage.Sending);
+        var data = BrotherRasterEncoder.Encode(
+            labels, model, media, resolution.Quality == PrintQuality.High, cutMode, before?.MediaType);
         var result = await usb.PrintAsync(printer.UsbIdentifier, data, labels.Count, cancellationToken);
 
         return !result.IsSuccess ? PrintOutcome.Failure(result.ErrorMessage ?? "Could not send to the printer.")
@@ -150,11 +152,11 @@ public sealed class BrotherPrinterDriver(
     }
 
     /// <summary>Why the printer shouldn't get this job (an error it reports, or the wrong tape), or
-    /// null to go ahead. Without a status there's nothing to check.</summary>
-    /// Heat-shrink tube sizes aren't whole millimetres, so tubes aren't compared.
+    /// null to go ahead. Without a status there's nothing to check. The printer gives the size of
+    /// heat-shrink tube in whole millimetres too (24 mm for 23.6 mm).</summary>
     private static string? ProblemBeforePrinting(PrinterStatusSnapshot? status, BrotherMedia media) =>
         status?.BlockingError is { } problem ? $"The printer reports a problem: {problem}."
-        : media.Kind != MediaKind.Tube && status?.LoadedTapeMm is { } loaded && Math.Abs(loaded - media.WidthMm) >= 1
+        : status?.LoadedTapeMm is { } loaded && Math.Abs(loaded - media.WidthMm) >= 1
             ? TapeMismatchMessage(loaded, media.WidthMm, media.IsQl)
         : null;
 
@@ -166,7 +168,7 @@ public sealed class BrotherPrinterDriver(
     /// Without that, CUPS's own job state decides.
     /// </summary>
     private async Task<PrintOutcome> PrintViaIppAsync(
-        Uri queueUri, byte[] data, int labelCount, TimeSpan timeout, BrotherMedia media,
+        Uri queueUri, Func<PrinterStatusSnapshot?, byte[]> encode, int labelCount, TimeSpan timeout, BrotherMedia media,
         Func<PrintStage, Task> onStage, CancellationToken cancellationToken)
     {
         try
@@ -195,7 +197,7 @@ public sealed class BrotherPrinterDriver(
             }
 
             await onStage(PrintStage.Sending);
-            var submitted = await ipp.PrintJobAsync(queueUri, "Tapeory label", data, cancellationToken);
+            var submitted = await ipp.PrintJobAsync(queueUri, "Tapeory label", encode(before), cancellationToken);
 
             if (!submitted.IsSuccess || submitted.Integer("job-id") is not { } jobId)
             {
