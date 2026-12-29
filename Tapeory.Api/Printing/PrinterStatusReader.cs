@@ -83,6 +83,9 @@ public sealed class SnmpPrinterStatusReader(ILogger<SnmpPrinterStatusReader> log
     private static readonly TimeSpan LookupLifetime = TimeSpan.FromMinutes(2);
     private static readonly OctetString Community = new("public");
 
+    /// <summary>Another port only in tests.</summary>
+    public int Port { get; init; } = 161;
+
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (IPAddress Address, DateTimeOffset Until)> _addresses =
         new(StringComparer.OrdinalIgnoreCase);
 
@@ -102,14 +105,15 @@ public sealed class SnmpPrinterStatusReader(ILogger<SnmpPrinterStatusReader> log
             using var timeoutCts = new CancellationTokenSource(Timeout);
             using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
 
-            var results = await Messenger.GetAsync(
-                VersionCode.V2,
-                new IPEndPoint(address, 161),
-                Community,
-                [new(DeviceStatusOid), new(ErrorStateOid), new(DisplayOid), new(LabelCountOid), new(MediaNameOid), new(AlertCodeOid)],
-                linkedCts.Token);
+            var endpoint = new IPEndPoint(address, Port);
+            var byId = await AskAsync(endpoint, linkedCts.Token);
 
-            var byId = results.ToDictionary(variable => variable.Id, variable => variable.Data);
+            // A PT-P750W now and then answers while it is writing the name of its tape, with zeros in
+            // place of the size: once in about a hundred reads. The next answer is right.
+            for (var again = 0; again < 2 && IsHalfWritten(byId.GetValueOrDefault(MediaNameOid)); again++)
+            {
+                byId = await AskAsync(endpoint, linkedCts.Token);
+            }
 
             return new PrinterStatusSnapshot(
                 byId.GetValueOrDefault(DeviceStatusOid) is Integer32 status ? status.ToInt32() : 0,
@@ -131,6 +135,21 @@ public sealed class SnmpPrinterStatusReader(ILogger<SnmpPrinterStatusReader> log
             return null;
         }
     }
+
+    private static async Task<Dictionary<ObjectIdentifier, ISnmpData>> AskAsync(IPEndPoint printer, CancellationToken cancellationToken)
+    {
+        var answer = await Messenger.GetAsync(
+            VersionCode.V2,
+            printer,
+            Community,
+            [new(DeviceStatusOid), new(ErrorStateOid), new(DisplayOid), new(LabelCountOid), new(MediaNameOid), new(AlertCodeOid)],
+            cancellationToken);
+
+        return answer.ToDictionary(variable => variable.Id, variable => variable.Data);
+    }
+
+    private static bool IsHalfWritten(ISnmpData? mediaName) =>
+        mediaName is OctetString name && name.GetRaw().Contains((byte)0);
 
     private async Task<IPAddress> ResolveAsync(string host, CancellationToken cancellationToken)
     {

@@ -13,6 +13,7 @@ versions may include breaking changes.
   the top edge could run off it.
 - PT-P950NW: a label that came out was reported as failed after 23 seconds, because this printer
   doesn't count its labels. The job now completes once the printer has printed and is idle again.
+- PT-P750W: about one status in a hundred came without the tape size.
 - A label of more than about half a metre could be reported as failed while it was still printing.
 
 ## [0.7.2] - 2026-12-28
