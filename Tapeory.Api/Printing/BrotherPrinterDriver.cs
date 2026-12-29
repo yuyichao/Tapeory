@@ -47,6 +47,14 @@ public sealed class BrotherPrinterDriver(
 
     public TimeSpan TimeoutPerLabel { get; init; } = TimeSpan.FromSeconds(3);
 
+    /// <summary>What a long label gets on top: up to 1 m takes over half a minute, and longer in
+    /// high resolution. Well below any model's speed, as it only limits the wait.</summary>
+    private const double SlowestMmPerSecond = 10;
+
+    private TimeSpan Timeout(IReadOnlyList<SKBitmap> labels, PrintResolution resolution) =>
+        BaseTimeout + TimeoutPerLabel * labels.Count
+        + TimeSpan.FromSeconds(labels.Sum(label => label.Width * 25.4 / resolution.HorizontalDpi) / SlowestMmPerSecond);
+
     public async Task<PrintOutcome> PrintAsync(
         Printer printer,
         IReadOnlyList<SKBitmap> labels,
@@ -74,7 +82,7 @@ public sealed class BrotherPrinterDriver(
         if (printer is { ConnectionType: PrinterConnectionType.PrintServer, QueueName: { } queue })
         {
             var queueUri = IppClient.QueueUri(target.Host, target.Port, queue);
-            return await PrintViaIppAsync(queueUri, data, labels.Count, media, onStage, cancellationToken);
+            return await PrintViaIppAsync(queueUri, data, labels.Count, Timeout(labels, resolution), media, onStage, cancellationToken);
         }
 
         var before = await statusReader.ReadAsync(target.Host, cancellationToken);
@@ -100,7 +108,7 @@ public sealed class BrotherPrinterDriver(
         }
 
         await onStage(PrintStage.Printing);
-        return await WaitUntilPrintedAsync(target.Host, before, labels.Count, media, cancellationToken);
+        return await WaitUntilPrintedAsync(target.Host, before, labels.Count, Timeout(labels, resolution), media, cancellationToken);
     }
 
     /// <summary>
@@ -158,7 +166,7 @@ public sealed class BrotherPrinterDriver(
     /// Without that, CUPS's own job state decides.
     /// </summary>
     private async Task<PrintOutcome> PrintViaIppAsync(
-        Uri queueUri, byte[] data, int labelCount, BrotherMedia media,
+        Uri queueUri, byte[] data, int labelCount, TimeSpan timeout, BrotherMedia media,
         Func<PrintStage, Task> onStage, CancellationToken cancellationToken)
     {
         try
@@ -196,7 +204,7 @@ public sealed class BrotherPrinterDriver(
             }
 
             await onStage(PrintStage.Printing);
-            var deadline = DateTimeOffset.UtcNow + BaseTimeout + TimeoutPerLabel * labelCount;
+            var deadline = DateTimeOffset.UtcNow + timeout;
 
             while (DateTimeOffset.UtcNow < deadline)
             {
@@ -212,7 +220,7 @@ public sealed class BrotherPrinterDriver(
                         // CUPS has handed the job over; the printer's counter says when it's out.
                         return before is null
                             ? PrintOutcome.Printed()
-                            : await WaitUntilPrintedAsync(printerHost!, before, labelCount, media, cancellationToken);
+                            : await WaitUntilPrintedAsync(printerHost!, before, labelCount, timeout, media, cancellationToken);
                     case IppJobCanceled or IppJobAborted:
                         return PrintOutcome.Failure($"The print server stopped the job: {message}.");
                     case IppJobStopped:
@@ -261,11 +269,17 @@ public sealed class BrotherPrinterDriver(
     private const int IppJobAborted = 8;
     private const int IppJobCompleted = 9;
 
+    /// <summary>
+    /// Waits for the label counter to rise by the job's labels. A PT-P950NW has the counter but
+    /// leaves it at 0, so there the job is done once the printer has printed and stays idle; and if
+    /// it never said that it was printing, the job counts as sent, not as failed.
+    /// </summary>
     private async Task<PrintOutcome> WaitUntilPrintedAsync(
-        string host, PrinterStatusSnapshot before, int labelCount, BrotherMedia media, CancellationToken cancellationToken)
+        string host, PrinterStatusSnapshot before, int labelCount, TimeSpan timeout, BrotherMedia media, CancellationToken cancellationToken)
     {
-        var deadline = DateTimeOffset.UtcNow + BaseTimeout + TimeoutPerLabel * labelCount;
+        var deadline = DateTimeOffset.UtcNow + timeout;
         var seenPrinting = false;
+        var idleReads = 0;
         PrinterStatusSnapshot? last = null;
 
         while (DateTimeOffset.UtcNow < deadline)
@@ -286,15 +300,21 @@ public sealed class BrotherPrinterDriver(
             }
 
             seenPrinting |= now.IsPrinting;
+            idleReads = now.IsPrinting ? 0 : idleReads + 1;
 
-            var finished = before.LabelCount is { } startCount && now.LabelCount is { } count
+            var finished = before.LabelCount is { } startCount && now.LabelCount is > 0 and { } count
                 ? count - startCount >= labelCount
-                : seenPrinting; // no counter: settle for "it printed and went idle again"
+                : seenPrinting && idleReads >= 2; // twice, as it may pause between two labels
 
             if (finished && !now.IsPrinting)
             {
                 return PrintOutcome.Printed();
             }
+        }
+
+        if (last is { LabelCount: null or 0, IsPrinting: false })
+        {
+            return PrintOutcome.SentUnconfirmed();
         }
 
         var display = last?.Display.Trim();

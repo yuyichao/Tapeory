@@ -105,6 +105,53 @@ public sealed class BrotherPrinterDriverTests : IDisposable
     }
 
     [Fact]
+    public async Task Print_IsConfirmed_OnAPrinterThatLeavesItsLabelCounterAtZero_OnceItPrintedAndStaysIdle()
+    {
+        // A pause between two labels isn't the end yet: the error after it still counts.
+        var noTape = new PrinterStatusSnapshot(1, [0x40], "NO TAPE", 0);
+        var (printed, _) = await PrintAsync(new ScriptedStatusReader(Idle(0), Idle(0), Idle(0), Busy(0), Idle(0)));
+        var (stopped, _) = await PrintAsync(new ScriptedStatusReader(Idle(0), Busy(0), Idle(0), Busy(0), noTape), copies: 2);
+
+        Assert.True(printed is { IsSuccess: true, Confirmed: true }, printed.ErrorMessage);
+        Assert.Contains("NO TAPE", stopped.ErrorMessage);
+    }
+
+    [Fact]
+    public async Task Print_SucceedsUnconfirmed_WhenAPrinterWithoutACounterNeverSaysThatItPrints()
+    {
+        var (outcome, _) = await PrintAsync(new ScriptedStatusReader(Idle(0)));
+
+        Assert.True(outcome is { IsSuccess: true, Confirmed: false }, outcome.ErrorMessage);
+    }
+
+    [Fact]
+    public async Task Print_CountsFromZero_OnANewPrinterThatDoesCount()
+    {
+        var (outcome, _) = await PrintAsync(new ScriptedStatusReader(Idle(0), Busy(0), Busy(1), Idle(1), Idle(1), Idle(1), Busy(1), Idle(2)), copies: 2);
+
+        Assert.True(outcome is { IsSuccess: true, Confirmed: true }, outcome.ErrorMessage);
+    }
+
+    [Fact]
+    public async Task Print_WaitsLongerForALongLabel()
+    {
+        using var strip = new SKBitmap(1417, 64); // 200 mm at 180 dpi
+        var printing = Enumerable.Repeat(Busy(100), 150);
+        var driver = new BrotherPrinterDriver(
+            new PrinterRawSocketSender(), new ScriptedStatusReader([Idle(100), .. printing, Idle(101)]), new IppClient(new HttpClient()),
+            NullLogger<BrotherPrinterDriver>.Instance)
+        {
+            PollInterval = TimeSpan.FromMilliseconds(5), BaseTimeout = TimeSpan.Zero, TimeoutPerLabel = TimeSpan.Zero
+        };
+
+        var outcome = await driver.PrintAsync(
+            PtPrinter(), [strip], BrotherCatalog.Find("PT-P750W").Media.Single(media => media.Id == "tze-9"),
+            PrinterCapabilities.Standard, CutMode.AutoCut, _ => Task.CompletedTask, CancellationToken.None);
+
+        Assert.True(outcome is { IsSuccess: true, Confirmed: true }, outcome.ErrorMessage);
+    }
+
+    [Fact]
     public async Task Print_Fails_WhenThePrinterStopsWithAnError()
     {
         var noTape = new PrinterStatusSnapshot(1, [0x40], "NO TAPE", 100);
