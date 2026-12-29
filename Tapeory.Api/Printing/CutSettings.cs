@@ -11,7 +11,8 @@ public enum AfterLastLabel
     /// <summary>The last label is fed out and cut off.</summary>
     Cut,
 
-    /// <summary>The last label is fed out and stays on the tape.</summary>
+    /// <summary>The last label is fed out and stays on the tape. QL printers only: P-touch printers
+    /// cut off what they feed out.</summary>
     Feed,
 
     /// <summary>The last label stays in the printer until the next job or the feed button.</summary>
