@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CUT_MODES, type CutMode } from "../api/printJobs";
+import { CUT_MODE_SETTINGS, CUT_MODES, type CutMode, type CutSettings } from "../api/printJobs";
 import {
   getPrinterStatus,
   listPrinters,
@@ -10,6 +10,7 @@ import {
   type PrintQuality,
   type TubeType,
 } from "../api/printers";
+import { CutSettingsFields, fitCutSettings } from "./CutSettingsFields";
 
 const MANUAL_PRINTER_OPTION = "manual";
 
@@ -18,7 +19,9 @@ export interface PrintTarget {
   printerId: number | null;
   printerName: string | null;
   quality?: string;
-  cutMode?: CutMode;
+  cutMode?: CutMode | "Custom";
+  /** With the cut mode "Custom". */
+  cut?: CutSettings;
 }
 
 /**
@@ -31,7 +34,9 @@ export function usePrintOptions(labelHeightMm: number | null) {
   const [printerSelection, setPrinterSelection] = useState<string>(MANUAL_PRINTER_OPTION);
   const [manualPrinterName, setManualPrinterName] = useState("");
   const [quality, setQuality] = useState<PrintQuality>("Standard");
-  const [cutMode, setCutMode] = useState<CutMode>("AutoCut");
+  const [cutMode, setCutMode] = useState<CutMode | "Custom">("AutoCut");
+  // The settings behind "Custom"; it starts from the option chosen before.
+  const [cut, setCut] = useState<CutSettings>(CUT_MODE_SETTINGS.AutoCut);
 
   useEffect(() => {
     let cancelled = false;
@@ -108,6 +113,7 @@ export function usePrintOptions(labelHeightMm: number | null) {
 
     if (wanted.quality) setQuality(wanted.quality as PrintQuality);
     if (wanted.cutMode) setCutMode(wanted.cutMode);
+    if (wanted.cut) setCut(wanted.cut);
     setWanted(null);
   }, [wanted, printers]);
 
@@ -126,7 +132,15 @@ export function usePrintOptions(labelHeightMm: number | null) {
   // The printer's model decides the cutting options (no half cut on QL printers, only cut marks
   // without a cutter); a choice it doesn't offer falls back to its first.
   const cutModes: CutMode[] = selectedPrinter?.cutModes?.length ? selectedPrinter.cutModes : CUT_MODES;
-  const effectiveCutMode = cutModes.includes(cutMode) ? cutMode : cutModes[0];
+  const customCut = selectedPrinter?.customCut ?? null;
+  const effectiveCutMode =
+    cutMode === "Custom" ? (customCut ? cutMode : cutModes[0]) : cutModes.includes(cutMode) ? cutMode : cutModes[0];
+  const effectiveCut = effectiveCutMode === "Custom" && customCut ? fitCutSettings(cut, customCut) : undefined;
+
+  function chooseCutMode(mode: CutMode | "Custom") {
+    if (mode === "Custom" && effectiveCutMode !== "Custom") setCut(CUT_MODE_SETTINGS[effectiveCutMode]);
+    setCutMode(mode);
+  }
 
   const printerId = printerSelection === MANUAL_PRINTER_OPTION ? null : Number(printerSelection);
   const target: PrintTarget = {
@@ -134,6 +148,7 @@ export function usePrintOptions(labelHeightMm: number | null) {
     printerName: printerId === null ? manualPrinterName.trim() || null : null,
     quality: printerId === null ? undefined : effectiveQuality,
     cutMode: printerId === null ? undefined : effectiveCutMode,
+    cut: printerId === null ? undefined : effectiveCut,
   };
 
   return {
@@ -151,7 +166,10 @@ export function usePrintOptions(labelHeightMm: number | null) {
     setQuality,
     cutModes,
     effectiveCutMode,
-    setCutMode,
+    setCutMode: chooseCutMode,
+    customCut,
+    effectiveCut,
+    setCut,
     tapeMismatch,
     loadedTapeMm,
     loadedTube,
@@ -176,6 +194,9 @@ export function PrintOptionsFields({ options }: { options: ReturnType<typeof use
     cutModes,
     effectiveCutMode,
     setCutMode,
+    customCut,
+    effectiveCut,
+    setCut,
     tapeMismatch,
     loadedTapeMm,
     neededTapeMm,
@@ -233,7 +254,7 @@ export function PrintOptionsFields({ options }: { options: ReturnType<typeof use
             {t("printing.cutMode.label")}
             <select
               value={effectiveCutMode}
-              onChange={(e) => setCutMode(e.target.value as CutMode)}
+              onChange={(e) => setCutMode(e.target.value as CutMode | "Custom")}
               aria-describedby="print-cut-mode-hint"
             >
               {cutModes.map((mode) => (
@@ -241,11 +262,13 @@ export function PrintOptionsFields({ options }: { options: ReturnType<typeof use
                   {t(`printing.cutMode.${mode}`)}
                 </option>
               ))}
+              {customCut && <option value="Custom">{t("printing.cutMode.Custom")}</option>}
             </select>
           </label>
           <span id="print-cut-mode-hint" className="print-form__hint">
             {t(`printing.cutMode.${effectiveCutMode}Hint`)}
           </span>
+          {customCut && effectiveCut && <CutSettingsFields value={effectiveCut} printer={customCut} onChange={setCut} />}
         </div>
       )}
 

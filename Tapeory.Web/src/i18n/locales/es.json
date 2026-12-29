@@ -443,7 +443,22 @@
       "ChainPrinting": "Impresión en cadena",
       "ChainPrintingHint": "Corta entre etiquetas pero deja la última en la impresora hasta la siguiente impresión o el botón de avance. Ahorra la cinta en blanco que la impresora avanza al inicio de cada trabajo.",
       "CutMarks": "Marcas de corte",
-      "CutMarksHint": "Sin corte: todas las etiquetas se imprimen en una tira, con una línea discontinua en cada corte, para cortar a mano."
+      "CutMarksHint": "Sin corte: todas las etiquetas se imprimen en una tira, con una línea discontinua en cada corte, para cortar a mano.",
+      "Custom": "Personalizado…",
+      "CustomHint": "Ajusta cada corte por separado, a partir de la opción elegida antes."
+    },
+    "cutSettings": {
+      "cutOff": "Cortar las etiquetas",
+      "cutEvery": "Cada … etiquetas",
+      "halfCut": "Medio corte entre etiquetas",
+      "cutMarks": "Marcas de corte discontinuas en lugar de cortes",
+      "afterLast": "Después de la última etiqueta",
+      "afterLastCut": "Expulsar y cortar",
+      "afterLastFeed": "Expulsar sin cortar",
+      "afterLastKeep": "Dejar en la impresora hasta la próxima impresión",
+      "summaryCutEvery_one": "Cortar después de cada etiqueta",
+      "summaryCutEvery_many": "Cortar cada {{count}} etiquetas",
+      "summaryCutEvery_other": "Cortar cada {{count}} etiquetas"
     },
     "bulk": {
       "title": "Impresión en serie: {{name}}",

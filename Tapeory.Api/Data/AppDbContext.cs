@@ -151,6 +151,7 @@ public class AppDbContext : DbContext
         {
             entity.Property(job => job.PrinterName).HasMaxLength(200);
             entity.Property(job => job.ErrorMessage).HasColumnType("text");
+            entity.Property(job => job.CutSettingsJson).HasColumnType("text");
 
             // Print history should survive a template being removed in the future, so this
             // stays Restrict rather than cascading the job away with it.

@@ -27,7 +27,8 @@ public sealed record QuickPrintRequest(
     string? PrinterName,
     int Quantity = 1,
     string? Quality = null,
-    string? CutMode = null);
+    string? CutMode = null,
+    CutSettings? Cut = null);
 
 public sealed record QuickPreviewRequest(QuickLabelRequest? Label, int? PrinterId);
 

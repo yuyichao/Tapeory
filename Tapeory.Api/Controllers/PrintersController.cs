@@ -252,7 +252,7 @@ public sealed class PrintersController(
 
         using var _ = label;
         var result = await driver.PrintAsync(
-            printer, [label], media, resolution, PrinterCapabilities.CutModes(printer.Model)[0],
+            printer, [label], media, resolution, CutSettings.For(PrinterCapabilities.CutModes(printer.Model)[0]),
             _ => Task.CompletedTask, cancellationToken);
         await printers.RecordConnectionResultAsync(
             printer, new ConnectionTestResult(result.IsSuccess, result.ErrorMessage), cancellationToken);

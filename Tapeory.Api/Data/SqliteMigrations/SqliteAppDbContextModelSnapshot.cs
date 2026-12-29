@@ -92,6 +92,9 @@ namespace Tapeory.Api.Data.SqliteMigrations
                     b.Property<int>("CutMode")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("CutSettingsJson")
+                        .HasColumnType("TEXT");
+
                     b.Property<long?>("DeletedAt")
                         .HasColumnType("INTEGER");
 

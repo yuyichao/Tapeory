@@ -77,8 +77,21 @@ Adds 102 and 103.6 mm continuous rolls and 102 × 51, 102 × 152 and 103 × 164 
 | QL-1100 | USB (CUPS) | ✓ | ✓ |
 
 **Cutting options:** P-touch printers offer auto cut, cut at end, chain printing, cut marks, and,
-where the model has it, half cut, alone or together with auto cut. QL printers offer auto cut, cut at end and cut marks (they have no
-half cut or chain printing); the QL-500, without a cutter, prints cut marks only.
+where the model has it, half cut, alone or together with auto cut. QL printers offer auto cut, cut
+at end and cut marks (they have no half cut or chain printing); the QL-500, without a cutter, prints
+cut marks only.
+
+**Custom** (web app and API) sets each cut by itself:
+
+| Setting | In the API (`cut`) | |
+|---|---|---|
+| Cut labels off | `cutEvery` | After every so many labels: up to 99, or 255 on the PT-P900 series and QL printers. 0 doesn't cut between labels. |
+| Half cut between labels | `halfCut` | Where the model has a half cut |
+| Dashed cut marks | `cutMarks` | Instead of cuts between labels |
+| After the last label | `afterLast` | `Cut` feeds it out and cuts it off, `Feed` only feeds it out (not on the PT-P900 series, which cuts what it feeds out), `Keep` leaves it in the printer until the next job (not on QL printers) |
+
+The printer gets a long job in parts of up to 25 labels, or more to keep together what is cut off
+together, and what is set for the last label applies to each part.
 
 ## Not supported
 

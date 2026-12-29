@@ -1,3 +1,5 @@
+import type { CutSettings } from "./printJobs";
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
 
 export interface BulkPrintProfileColumn {
@@ -23,6 +25,8 @@ export interface BulkPrintProfileSettings {
   printerName: string | null;
   quality: string | null;
   cutMode: string | null;
+  /** With the cut mode "Custom". */
+  cut?: CutSettings | null;
   /** How many times each label is printed (on top of a copies column). */
   copies?: number | null;
   /** The web address the data comes from, instead of a file, with its optional request header. */

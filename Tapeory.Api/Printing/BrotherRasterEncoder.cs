@@ -1,5 +1,4 @@
 using SkiaSharp;
-using Tapeory.Api.Data.Entities;
 
 namespace Tapeory.Api.Printing;
 
@@ -30,18 +29,19 @@ public static class BrotherRasterEncoder
         BrotherModel model,
         BrotherMedia media,
         bool highResolution = false,
-        CutMode cutMode = CutMode.AutoCut,
+        CutSettings? cut = null,
         byte? loadedType = null)
     {
         ArgumentOutOfRangeException.ThrowIfZero(labels.Count);
+        cut ??= new CutSettings();
 
         return model.IsQl
-            ? EncodeQl(labels, model, media, highResolution && model.HighResolution, cutMode)
-            : EncodePt(labels, model, media, highResolution && model.HighResolution, cutMode, media.JobTypeCode(loadedType));
+            ? EncodeQl(labels, model, media, highResolution && model.HighResolution, cut)
+            : EncodePt(labels, model, media, highResolution && model.HighResolution, cut, media.JobTypeCode(loadedType));
     }
 
     private static byte[] EncodePt(
-        IReadOnlyList<SKBitmap> labels, BrotherModel model, BrotherMedia media, bool highResolution, CutMode cutMode, byte typeCode)
+        IReadOnlyList<SKBitmap> labels, BrotherModel model, BrotherMedia media, bool highResolution, CutSettings cut, byte typeCode)
     {
         var bytesPerLine = model.HeadPins / 8;
         // Margin and gaps are counted in raster lines, which are twice as dense in high resolution.
@@ -50,24 +50,28 @@ public static class BrotherRasterEncoder
 
         // Cut marks: no cutting at all; the labels print as one strip with a dashed line across
         // the tape at each cut, centred in the gap, to cut along by hand.
-        var pages = cutMode == CutMode.CutMarks
+        var pages = cut.CutMarks
             ? [WithCutMarks(labelLines, CutMarkLine(media, bytesPerLine), marginLines)]
             : labelLines;
 
-        // ESC i A: full cut after every n labels. Half cut and cut-at-end leave the labels
-        // joined and cut once after the last (the command takes at most 99, or 255 at 360 dpi).
-        var mostJoined = model.Family == BrotherFamily.Pt360 ? 255 : 99;
-        var cutEvery = cutMode is CutMode.HalfCut or CutMode.CutAtEnd ? (byte)Math.Min(labels.Count, mostJoined) : (byte)1;
+        // ESC i A: full cut after every n labels. Without cuts between them, labels stay joined and
+        // are cut once after the last (the command takes at most 99, or 255 at 360 dpi).
+        var isPt360 = model.Family == BrotherFamily.Pt360;
+        var joined = cut.CutEvery > 0 ? cut.CutEvery : cut.AfterLast == AfterLastLabel.Cut ? pages.Count : 1;
+        // A PT-P950NW doesn't count labels itself (see AutoCutAfter).
+        var cutEvery = isPt360 && cut.CutEvery > 0 ? (byte)1 : (byte)Math.Min(joined, isPt360 ? 255 : 99);
 
         // ESC i M: a PT-P950NW with auto cut on cuts every label off, whatever ESC i A and half cut
-        // say. Off, it still cuts once after the last label, as that one is fed out (ESC i K).
-        var autoCut = cutMode != CutMode.CutMarks
-                      && !(model.Family == BrotherFamily.Pt360 && cutMode is (CutMode.HalfCut or CutMode.CutAtEnd));
+        // say. So it goes on only for the labels to cut after. Off, the printer still cuts once
+        // after the last label, as that one is fed out (ESC i K).
+        bool AutoCutAfter(int page) => isPt360
+            ? cut.CutEvery > 0 && (page + 1) % cut.CutEvery == 0
+            : cut.CutEvery > 0 || cut.AfterLast == AfterLastLabel.Cut;
 
         // ESC i K: 0x08 feeds and cuts the last label (chain printing leaves it in the printer),
         // 0x04 half-cuts, 0x40 doubles the resolution along the tape.
-        var advancedMode = (byte)((cutMode == CutMode.ChainPrinting ? 0x00 : 0x08)
-                                  | (cutMode is (CutMode.HalfCut or CutMode.AutoAndHalfCut) && model.HalfCut ? 0x04 : 0x00)
+        var advancedMode = (byte)((cut.AfterLast == AfterLastLabel.Keep ? 0x00 : 0x08)
+                                  | (cut.HalfCut && model.HalfCut ? 0x04 : 0x00)
                                   | (highResolution ? 0x40 : 0x00));
 
         // ESC i z flags: 0x80 printer recovery on, 0x04 tape width valid (so the printer checks the
@@ -89,7 +93,7 @@ public static class BrotherRasterEncoder
             output.Write(BitConverter.GetBytes(lines.Count)); // raster line count, little-endian
             output.Write([PtPagePosition(model, page, pages.Count), 0x00]);
 
-            output.Write([0x1B, 0x69, 0x4D, autoCut ? (byte)0x40 : (byte)0x00]); // ESC i M: auto cut
+            output.Write([0x1B, 0x69, 0x4D, AutoCutAfter(page) ? (byte)0x40 : (byte)0x00]); // ESC i M: auto cut
             output.Write([0x1B, 0x69, 0x41, cutEvery]);
             output.Write([0x1B, 0x69, 0x4B, advancedMode]);
             output.Write([0x1B, 0x69, 0x64, (byte)(marginLines & 0xFF), (byte)(marginLines >> 8)]); // ESC i d: margin
@@ -121,11 +125,11 @@ public static class BrotherRasterEncoder
         model.Family == BrotherFamily.Pt360 && page == pages - 1 ? (byte)2 : page == 0 ? (byte)0 : (byte)1;
 
     private static byte[] EncodeQl(
-        IReadOnlyList<SKBitmap> labels, BrotherModel model, BrotherMedia media, bool highResolution, CutMode cutMode)
+        IReadOnlyList<SKBitmap> labels, BrotherModel model, BrotherMedia media, bool highResolution, CutSettings cut)
     {
         var bytesPerLine = model.HeadPins / 8;
         var twoColor = media.TwoColor && model.TwoColor;
-        var cut = model.AutoCut && cutMode != CutMode.CutMarks;
+        var cuts = model.AutoCut && (cut.CutEvery > 0 || cut.AfterLast == AfterLastLabel.Cut);
         var marginLines = media.IsDieCut ? 0 : QlContinuousMarginDots * (highResolution ? 2 : 1);
 
         var rasters = labels.Select(label =>
@@ -147,7 +151,7 @@ public static class BrotherRasterEncoder
 
         // Cut marks on a continuous roll: one uncut strip with dashed lines between the labels.
         // Die-cut labels are already separate, so they're just not cut.
-        if (cutMode == CutMode.CutMarks && !media.IsDieCut)
+        if (cut.CutMarks && !media.IsDieCut)
         {
             var mark = CutMarkLine(media, bytesPerLine);
             var black = WithCutMarks([.. rasters.Select(r => r.Black)], mark, marginLines);
@@ -155,7 +159,7 @@ public static class BrotherRasterEncoder
             rasters = [(black, red)];
         }
 
-        var cutEvery = cutMode == CutMode.CutAtEnd ? (byte)Math.Min(labels.Count, 255) : (byte)1;
+        var cutEvery = (byte)Math.Min(cut.CutEvery > 0 ? cut.CutEvery : rasters.Count, 255);
 
         using var output = new MemoryStream();
 
@@ -184,9 +188,9 @@ public static class BrotherRasterEncoder
 
             if (model.AutoCut)
             {
-                output.Write([0x1B, 0x69, 0x4D, cut ? (byte)0x40 : (byte)0x00]); // ESC i M: auto cut
+                output.Write([0x1B, 0x69, 0x4D, cuts ? (byte)0x40 : (byte)0x00]); // ESC i M: auto cut
 
-                if (cut && model.CutEvery)
+                if (cuts && model.CutEvery)
                 {
                     output.Write([0x1B, 0x69, 0x41, cutEvery]); // ESC i A: cut every n labels
                 }
@@ -195,7 +199,7 @@ public static class BrotherRasterEncoder
             if (model.ExpandedMode)
             {
                 // ESC i K: 0x08 cut at the end, 0x40 600 dpi along the feed, 0x01 two-colour printing.
-                output.Write([0x1B, 0x69, 0x4B, (byte)((cut ? 0x08 : 0x00) | (highResolution ? 0x40 : 0x00) | (twoColor ? 0x01 : 0x00))]);
+                output.Write([0x1B, 0x69, 0x4B, (byte)((cuts ? 0x08 : 0x00) | (highResolution ? 0x40 : 0x00) | (twoColor ? 0x01 : 0x00))]);
             }
 
             output.Write([0x1B, 0x69, 0x64, (byte)(marginLines & 0xFF), (byte)(marginLines >> 8)]); // ESC i d: margin

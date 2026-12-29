@@ -76,8 +76,8 @@ upload, and print job stays with you.
 
 **Printing**
 - Print form with values for each field, quantity, printer choice, print quality, cutting
-  (auto cut, half cut, both together, cut at end, chain printing, cut marks), and a preview that
-  updates as you type
+  (auto cut, half cut, both together, cut at end, chain printing, cut marks, or each cut by
+  itself), and a preview that updates as you type
 - **Quick print:** type a text and print it without making a template, on the tape that is in the
   printer, as large as it fits and as long as it needs
 - **Bulk printing:** one label per row of an Excel, CSV or text file, checked and previewed

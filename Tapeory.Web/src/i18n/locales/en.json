@@ -435,7 +435,21 @@
       "ChainPrinting": "Chain printing",
       "ChainPrintingHint": "Cuts between labels but keeps the last one in the printer until the next print or the feed button. Saves the blank tape the printer feeds at the start of each job.",
       "CutMarks": "Cut marks",
-      "CutMarksHint": "No cutting: all labels print as one strip with a dashed line at each cut, to cut by hand."
+      "CutMarksHint": "No cutting: all labels print as one strip with a dashed line at each cut, to cut by hand.",
+      "Custom": "Custom…",
+      "CustomHint": "Sets each cut yourself, starting from the option chosen before."
+    },
+    "cutSettings": {
+      "cutOff": "Cut labels off",
+      "cutEvery": "After every … labels",
+      "halfCut": "Half cut between labels",
+      "cutMarks": "Dashed cut marks instead of cuts",
+      "afterLast": "After the last label",
+      "afterLastCut": "Feed out and cut off",
+      "afterLastFeed": "Feed out, don't cut",
+      "afterLastKeep": "Keep in the printer until the next print",
+      "summaryCutEvery_one": "Cut off after every label",
+      "summaryCutEvery_other": "Cut off after every {{count}} labels"
     },
     "bulk": {
       "title": "Bulk print: {{name}}",

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getTemplate, type TemplateDetailResponse } from "../api/templates";
-import { createPrintJob, previewTemplate, type CutMode } from "../api/printJobs";
+import { createPrintJob, previewTemplate } from "../api/printJobs";
 import {
   CHECK_CHUNK_SIZE,
   MAX_FILE_MB,
@@ -22,7 +22,7 @@ import { PrinterIcon, TrashIcon } from "../components/icons";
 import { Pager } from "../components/Pager";
 import { ProgressBar } from "../components/ProgressBar";
 import { PrintModeSwitch } from "./PrintModeSwitch";
-import { PrintOptionsFields, usePrintOptions } from "./PrintOptions";
+import { PrintOptionsFields, usePrintOptions, type PrintTarget } from "./PrintOptions";
 import { canKeepFiles, droppedFile, keepFile, pickDataFile, reopenFile, type KeptFile } from "./fileHandles";
 import {
   applyProfile,
@@ -215,7 +215,8 @@ export function BulkPrintPage() {
           printerId: profile.settings.printerId,
           printerName: profile.settings.printerName,
           quality: profile.settings.quality ?? undefined,
-          cutMode: (profile.settings.cutMode as CutMode | null) ?? undefined,
+          cutMode: (profile.settings.cutMode as PrintTarget["cutMode"] | null) ?? undefined,
+          cut: profile.settings.cut ?? undefined,
         });
       }
 

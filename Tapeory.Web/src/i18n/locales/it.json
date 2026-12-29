@@ -443,7 +443,22 @@
       "ChainPrinting": "Stampa a catena",
       "ChainPrintingHint": "Taglia tra le etichette ma tiene l’ultima nella stampante fino alla stampa successiva o al tasto di avanzamento. Risparmia il nastro vuoto che la stampante fa avanzare all’inizio di ogni lavoro.",
       "CutMarks": "Segni di taglio",
-      "CutMarksHint": "Nessun taglio: tutte le etichette vengono stampate come un’unica striscia, con una linea tratteggiata a ogni taglio, da tagliare a mano."
+      "CutMarksHint": "Nessun taglio: tutte le etichette vengono stampate come un’unica striscia, con una linea tratteggiata a ogni taglio, da tagliare a mano.",
+      "Custom": "Personalizzato…",
+      "CustomHint": "Imposta ogni taglio singolarmente, a partire dall’opzione scelta prima."
+    },
+    "cutSettings": {
+      "cutOff": "Taglia le etichette",
+      "cutEvery": "Ogni … etichette",
+      "halfCut": "Mezzo taglio tra le etichette",
+      "cutMarks": "Segni di taglio tratteggiati invece dei tagli",
+      "afterLast": "Dopo l’ultima etichetta",
+      "afterLastCut": "Espelli e taglia",
+      "afterLastFeed": "Espelli senza tagliare",
+      "afterLastKeep": "Lascia nella stampante fino alla prossima stampa",
+      "summaryCutEvery_one": "Taglia dopo ogni etichetta",
+      "summaryCutEvery_many": "Taglia ogni {{count}} etichette",
+      "summaryCutEvery_other": "Taglia ogni {{count}} etichette"
     },
     "bulk": {
       "title": "Stampa in serie: {{name}}",

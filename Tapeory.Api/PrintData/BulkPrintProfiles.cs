@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Tapeory.Api.Data;
 using Tapeory.Api.Data.Entities;
+using Tapeory.Api.Printing;
 
 namespace Tapeory.Api.PrintData;
 
@@ -17,6 +18,7 @@ public sealed record BulkPrintProfileColumn(string Field, int Column, string? He
 /// <param name="Separator">As in <see cref="PrintDataResponse.Separator"/>; null for an Excel file.</param>
 /// <param name="Url">The web address the data comes from, instead of a file; with an optional
 /// request header (<paramref name="UrlHeaderName"/>, <paramref name="UrlHeaderValue"/>).</param>
+/// <param name="Cut">The settings behind the cut mode "Custom".</param>
 /// <param name="Copies">How many times each label is printed (on top of a copies column).</param>
 public sealed record BulkPrintProfileSettings(
     string? FileName,
@@ -34,7 +36,8 @@ public sealed record BulkPrintProfileSettings(
     int? Copies = null,
     string? Url = null,
     string? UrlHeaderName = null,
-    string? UrlHeaderValue = null);
+    string? UrlHeaderValue = null,
+    CutSettings? Cut = null);
 
 /// <param name="Replace">Overwrite a profile that already has this name; without it, saving under
 /// a taken name is refused, so the caller can ask first.</param>

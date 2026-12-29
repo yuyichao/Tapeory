@@ -104,6 +104,9 @@ namespace Tapeory.Api.Data.Migrations
                     b.Property<int>("CutMode")
                         .HasColumnType("int");
 
+                    b.Property<string>("CutSettingsJson")
+                        .HasColumnType("text");
+
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("datetime(6)");
 

@@ -18,6 +18,11 @@ versions may include breaking changes.
   `/api/print-jobs/quick/preview`.
 - Cutting: **Auto cut and half cut** together, on the P-touch printers with a half cut. Each label
   is cut off and has a half-cut tab at its edge to peel it by.
+- Web app: **Custom…** in the cutting options sets each cut by itself: cut off after every so many
+  labels, half cut, cut marks, and whether the last label is cut off, only fed out, or stays in the
+  printer. For example, strips of ten labels with a half cut between them. It shows what the printer
+  can do, starts from the option chosen before, and is saved in bulk print profiles. The API has it
+  as `cut` in print jobs, and the printers as `customCut`.
 
 ### Fixed
 - Web app: the print page no longer asks for 24 mm tape when a 36 mm label goes to a printer with

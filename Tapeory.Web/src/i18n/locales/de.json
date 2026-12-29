@@ -435,7 +435,21 @@
       "ChainPrinting": "Kettendruck",
       "ChainPrintingHint": "Schneidet zwischen den Etiketten, behält das letzte aber im Drucker, bis zum nächsten Druck oder zur Vorschubtaste. Spart das leere Band, das der Drucker zu Beginn jedes Auftrags vorschiebt.",
       "CutMarks": "Schnittmarken",
-      "CutMarksHint": "Kein Schneiden: Alle Etiketten werden als ein Streifen gedruckt, mit einer gestrichelten Linie an jeder Schnittstelle zum Schneiden von Hand."
+      "CutMarksHint": "Kein Schneiden: Alle Etiketten werden als ein Streifen gedruckt, mit einer gestrichelten Linie an jeder Schnittstelle zum Schneiden von Hand.",
+      "Custom": "Eigene Einstellung…",
+      "CustomHint": "Stellt jeden Schnitt einzeln ein, ausgehend von der zuvor gewählten Option."
+    },
+    "cutSettings": {
+      "cutOff": "Etiketten abschneiden",
+      "cutEvery": "Nach jeweils … Etiketten",
+      "halfCut": "Halbschnitt zwischen den Etiketten",
+      "cutMarks": "Gestrichelte Schnittmarken statt Schnitten",
+      "afterLast": "Nach dem letzten Etikett",
+      "afterLastCut": "Ausgeben und abschneiden",
+      "afterLastFeed": "Ausgeben, nicht schneiden",
+      "afterLastKeep": "Bis zum nächsten Druck im Drucker lassen",
+      "summaryCutEvery_one": "Nach jedem Etikett abschneiden",
+      "summaryCutEvery_other": "Nach jeweils {{count}} Etiketten abschneiden"
     },
     "bulk": {
       "title": "Seriendruck: {{name}}",

@@ -88,7 +88,7 @@ public sealed class PrintJobService(
             version,
             new CreatePrintJobRequest(
                 0, request.PrinterId, request.PrinterName,
-                [new PrintJobItemRequest(layout.FieldValues, request.Quantity)], request.Quality, request.CutMode),
+                [new PrintJobItemRequest(layout.FieldValues, request.Quantity)], request.Quality, request.CutMode, request.Cut),
             cancellationToken,
             author);
     }
@@ -192,6 +192,28 @@ public sealed class PrintJobService(
         {
             errors.Add($"Unknown cut mode '{request.CutMode}'.");
         }
+        else if (request.Cut is not null && request.CutMode is not null && cutMode != CutMode.Custom)
+        {
+            errors.Add($"The cut settings don't go with the cut mode {cutMode}. Leave the cut mode out, or set it to Custom.");
+        }
+        else if (request.Cut is { } cut)
+        {
+            cutMode = CutMode.Custom;
+            var custom = printer is null ? null : PrinterCapabilities.CustomCut(printer.Model);
+
+            if (printer is not null && custom is null)
+            {
+                errors.Add($"Printer '{printer.Name}' doesn't take custom cut settings.");
+            }
+            else if (cut.Problem(custom) is { } problem)
+            {
+                errors.Add(problem);
+            }
+        }
+        else if (cutMode == CutMode.Custom)
+        {
+            errors.Add("The cut mode Custom needs the cut settings in \"cut\".");
+        }
         else if (printer is not null && !PrinterCapabilities.CutModes(printer.Model).Contains(cutMode))
         {
             errors.Add($"Printer '{printer.Name}' doesn't support the {cutMode} cutting option.");
@@ -213,7 +235,8 @@ public sealed class PrintJobService(
             PrintedByUserId = author?.UserId,
             PrintedByName = author?.Name,
             Quality = quality,
-            CutMode = cutMode
+            CutMode = cutMode,
+            CutSettingsJson = request.Cut?.ToJson()
         };
 
         foreach (var item in request.Items)
@@ -305,7 +328,7 @@ public sealed class PrintJobService(
 
         var request = new CreatePrintJobRequest(
             job.TemplateId, job.PrinterId, job.PrinterId is null ? job.PrinterName : null, unprinted,
-            job.Quality.ToString(), job.CutMode.ToString());
+            job.Quality.ToString(), job.CutMode.ToString(), CutSettings.FromJson(job.CutSettingsJson));
 
         // The label of a quick print isn't found as a template, but whoever sees the job may print it.
         var quickPrint = await db.TemplateVersions

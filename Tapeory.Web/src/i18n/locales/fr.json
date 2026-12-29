@@ -443,7 +443,22 @@
       "ChainPrinting": "Impression en chaîne",
       "ChainPrintingHint": "Coupe entre les étiquettes mais garde la dernière dans l’imprimante jusqu’à la prochaine impression ou la touche d’avance. Économise le ruban vierge avancé au début de chaque tâche.",
       "CutMarks": "Repères de coupe",
-      "CutMarksHint": "Pas de coupe : toutes les étiquettes s’impriment en une bande, avec une ligne pointillée à chaque coupe, à couper à la main."
+      "CutMarksHint": "Pas de coupe : toutes les étiquettes s’impriment en une bande, avec une ligne pointillée à chaque coupe, à couper à la main.",
+      "Custom": "Personnalisé…",
+      "CustomHint": "Règle chaque coupe séparément, à partir de l’option choisie avant."
+    },
+    "cutSettings": {
+      "cutOff": "Couper les étiquettes",
+      "cutEvery": "Toutes les … étiquettes",
+      "halfCut": "Mi-coupe entre les étiquettes",
+      "cutMarks": "Repères de coupe en pointillés au lieu de coupes",
+      "afterLast": "Après la dernière étiquette",
+      "afterLastCut": "Sortir et couper",
+      "afterLastFeed": "Sortir sans couper",
+      "afterLastKeep": "Garder dans l’imprimante jusqu’à la prochaine impression",
+      "summaryCutEvery_one": "Couper après chaque étiquette",
+      "summaryCutEvery_many": "Couper toutes les {{count}} étiquettes",
+      "summaryCutEvery_other": "Couper toutes les {{count}} étiquettes"
     },
     "bulk": {
       "title": "Impression en série : {{name}}",

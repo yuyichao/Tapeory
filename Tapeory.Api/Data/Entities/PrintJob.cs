@@ -42,6 +42,9 @@ public sealed class PrintJob
 
     public CutMode CutMode { get; set; } = CutMode.AutoCut;
 
+    /// <summary>The <see cref="Printing.CutSettings"/> of a job with <see cref="CutMode.Custom"/>.</summary>
+    public string? CutSettingsJson { get; set; }
+
     public string? ErrorMessage { get; set; }
 
     public List<PrintJobItem> Items { get; set; } = [];
