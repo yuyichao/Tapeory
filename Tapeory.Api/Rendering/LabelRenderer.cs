@@ -395,11 +395,8 @@ public sealed class LabelRenderer
 
         // High quality has twice the dots along the tape but not across it. The squares of a 2D code
         // must be whole dots both ways, so the coarser direction decides.
-        if (matrix.IsTwoDimensional)
-        {
-            pxPerUnit = MathF.Min(pxPerUnit, MathF.Sqrt(
-                matrixTransform.SkewX * matrixTransform.SkewX + matrixTransform.ScaleY * matrixTransform.ScaleY));
-        }
+        var pxPerUnitAcross = MathF.Sqrt(matrixTransform.SkewX * matrixTransform.SkewX + matrixTransform.ScaleY * matrixTransform.ScaleY);
+        var coarserPxPerUnit = matrix.IsTwoDimensional ? MathF.Min(pxPerUnit, pxPerUnitAcross) : pxPerUnit;
 
         var textHeight = !matrix.IsTwoDimensional && barcode.ShowText ? BarcodeLayout.TextHeight(height) : 0f;
         var barsHeight = height - textHeight;
@@ -407,10 +404,13 @@ public sealed class LabelRenderer
         var fitColumns = width / matrix.Columns;
         var fitRows = matrix.IsTwoDimensional ? barsHeight / matrix.Rows : float.MaxValue;
         var fit = MathF.Min(fitColumns, fitRows);
-        var module = snapToPixels ? Snap(fit, pxPerUnit) : fit;
-        var moduleHeight = matrix.IsTwoDimensional ? module : barsHeight;
-        var left = (width - module * matrix.Columns) / 2f;
-        var top = matrix.IsTwoDimensional ? (barsHeight - module * matrix.Rows) / 2f : 0f;
+        var module = snapToPixels ? Snap(fit, coarserPxPerUnit) : fit;
+        // A printer's length correction makes the two directions differ by a percent or so. The squares
+        // stay whole dots, rather than an odd column or row coming out a dot wider than the others.
+        var moduleWidth = snapToPixels ? ToWholePixels(module, pxPerUnit) : module;
+        var moduleHeight = !matrix.IsTwoDimensional ? barsHeight : snapToPixels ? ToWholePixels(module, pxPerUnitAcross) : module;
+        var left = (width - moduleWidth * matrix.Columns) / 2f;
+        var top = matrix.IsTwoDimensional ? (barsHeight - moduleHeight * matrix.Rows) / 2f : 0f;
 
         using var paint = new SKPaint
         {
@@ -438,7 +438,7 @@ public sealed class LabelRenderer
                 }
 
                 canvas.DrawRect(
-                    SKRect.Create(left + runStart * module, top + row * moduleHeight, (column - runStart) * module, moduleHeight),
+                    SKRect.Create(left + runStart * moduleWidth, top + row * moduleHeight, (column - runStart) * moduleWidth, moduleHeight),
                     paint);
             }
         }
@@ -456,6 +456,10 @@ public sealed class LabelRenderer
         var pixels = MathF.Floor(size * pxPerUnit);
         return pixels >= 1 ? pixels / pxPerUnit : size;
     }
+
+    /// <summary>The nearest whole number of output pixels, in document units.</summary>
+    private static float ToWholePixels(float size, float pxPerUnit) =>
+        size * pxPerUnit >= 1 ? MathF.Round(size * pxPerUnit) / pxPerUnit : size;
 
     private static void DrawBarcodeText(SKCanvas canvas, string text, float width, float top, float height, string fill)
     {

@@ -26,6 +26,10 @@ public sealed class Printer
 
     public decimal? LabelMediaHeightMm { get; set; }
 
+    /// <summary>How much longer (or, below 0, shorter) than its real size everything is sent to this
+    /// printer along the tape, to make up for a printer that feeds a little too little or too much.</summary>
+    public decimal LengthCorrectionPercent { get; set; }
+
     public bool IsDefault { get; set; }
 
     public bool Enabled { get; set; }

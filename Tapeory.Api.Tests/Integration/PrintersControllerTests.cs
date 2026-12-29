@@ -97,6 +97,40 @@ public sealed class PrintersControllerTests(TapeoryWebApplicationFactory factory
     }
 
     [Fact]
+    public async Task LengthCorrection_IsKeptWhenAnUpdateLeavesItOut_AndCanBeSetBackToZero()
+    {
+        var request = ValidIpPrinterRequest(UniqueName("Printer")) with { LengthCorrectionPercent = -1.25m };
+        var created = await (await _client.PostAsJsonAsync("/api/printers", request, JsonOptions)).Content.ReadFromJsonAsync<PrinterResponse>(JsonOptions);
+        Assert.Equal(-1.25m, created!.LengthCorrectionPercent);
+
+        async Task<decimal> UpdateAsync(decimal? percent)
+        {
+            var update = new UpdatePrinterRequest(
+                request.Name, request.Model, request.ConnectionType, request.Address, request.Port, null, null, null, null, true,
+                LengthCorrectionPercent: percent);
+            var response = await _client.PutAsJsonAsync($"/api/printers/{created.Id}", update, JsonOptions);
+            return (await response.Content.ReadFromJsonAsync<PrinterResponse>(JsonOptions))!.LengthCorrectionPercent;
+        }
+
+        // As an app sends it that doesn't know the correction yet.
+        Assert.Equal(-1.25m, await UpdateAsync(null));
+        Assert.Equal(1.01m, await UpdateAsync(1.01m));
+        Assert.Equal(0m, await UpdateAsync(0m));
+    }
+
+    [Theory]
+    [InlineData(10.5)]
+    [InlineData(-80)]
+    public async Task CreatePrinter_ReturnsBadRequest_ForALengthCorrectionThatCantBeRight(double percent)
+    {
+        var request = ValidIpPrinterRequest(UniqueName("Printer")) with { LengthCorrectionPercent = (decimal)percent };
+
+        var response = await _client.PostAsJsonAsync("/api/printers", request, JsonOptions);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task GetModels_ListsTheSupportedBrotherModels()
     {
         var models = await _client.GetFromJsonAsync<List<PrinterModelResponse>>("/api/printers/models", JsonOptions);

@@ -11,7 +11,8 @@ public sealed record CreatePrinterRequest(
     decimal? LabelMediaWidthMm,
     decimal? LabelMediaHeightMm,
     bool Enabled,
-    string? QueueName = null);
+    string? QueueName = null,
+    decimal? LengthCorrectionPercent = null);
 
 public sealed record UpdatePrinterRequest(
     string Name,
@@ -24,7 +25,9 @@ public sealed record UpdatePrinterRequest(
     decimal? LabelMediaWidthMm,
     decimal? LabelMediaHeightMm,
     bool Enabled,
-    string? QueueName = null);
+    string? QueueName = null,
+    // Left out (as by the desktop app, which doesn't know it), it stays as it is.
+    decimal? LengthCorrectionPercent = null);
 
 public sealed record PrinterResponse(
     int Id,
@@ -52,7 +55,9 @@ public sealed record PrinterResponse(
     // A USB printer's computer; null for network printers.
     string? ComputerName = null,
     // False for a USB printer connected to another computer: it can't be printed to from here.
-    bool OnThisComputer = true);
+    bool OnThisComputer = true,
+    // Added to the length of everything printed, along the tape.
+    decimal LengthCorrectionPercent = 0);
 
 public sealed record PrintResolutionResponse(string Quality, int HorizontalDpi, int VerticalDpi);
 

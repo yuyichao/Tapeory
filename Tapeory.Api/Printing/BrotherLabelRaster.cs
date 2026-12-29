@@ -5,7 +5,8 @@ namespace Tapeory.Api.Printing;
 
 /// <summary>Renders a label the way a Brother printer needs it: at the model's resolution, with
 /// the tape or roll width top to bottom. Die-cut templates designed the other way round (width
-/// across the roll) are turned a quarter clockwise.</summary>
+/// across the roll) are turned a quarter clockwise. A length correction stretches the label along the
+/// tape, for printers that feed a little too little or too much.</summary>
 public static class BrotherLabelRaster
 {
     public static (SKBitmap Bitmap, BrotherMedia Media) Render(
@@ -14,17 +15,19 @@ public static class BrotherLabelRaster
         IReadOnlyDictionary<string, string> fieldValues,
         ImageResolver resolveImage,
         BrotherModel model,
-        PrintResolution resolution)
+        PrintResolution resolution,
+        decimal lengthCorrectionPercent = 0)
     {
+        var alongTape = resolution.HorizontalDpi * (float)(1 + lengthCorrectionPercent / 100);
         var (media, rotated) = BrotherCatalog.MediaForLabel(model, document.WidthMm, document.HeightMm, document.Media);
 
         if (!rotated)
         {
-            return (renderer.RenderBitmap(document, fieldValues, resolveImage, resolution.HorizontalDpi, resolution.VerticalDpi), media);
+            return (renderer.RenderBitmap(document, fieldValues, resolveImage, alongTape, resolution.VerticalDpi), media);
         }
 
         // The template's width runs across the roll: render it with the dpi swapped, then turn it.
-        using var upright = renderer.RenderBitmap(document, fieldValues, resolveImage, resolution.VerticalDpi, resolution.HorizontalDpi);
+        using var upright = renderer.RenderBitmap(document, fieldValues, resolveImage, resolution.VerticalDpi, alongTape);
         var turned = new SKBitmap(upright.Height, upright.Width);
 
         using (var canvas = new SKCanvas(turned))

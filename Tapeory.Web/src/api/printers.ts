@@ -56,6 +56,8 @@ export interface PrinterResponse {
   computerName?: string | null;
   /** False for a USB printer connected to another computer: only Tapeory there can print to it. */
   onThisComputer?: boolean;
+  /** Added to the length of everything printed, along the tape; 0 for none. */
+  lengthCorrectionPercent?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -72,6 +74,8 @@ export interface PrinterRequest {
   labelMediaWidthMm?: number | null;
   labelMediaHeightMm?: number | null;
   enabled: boolean;
+  /** Left out, it stays as it is. */
+  lengthCorrectionPercent?: number;
 }
 
 export interface TestConnectionResponse {
