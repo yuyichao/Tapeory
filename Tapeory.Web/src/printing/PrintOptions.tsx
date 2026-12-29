@@ -8,6 +8,7 @@ import {
   usesRolls,
   type PrinterResponse,
   type PrintQuality,
+  type TubeType,
 } from "../api/printers";
 
 const MANUAL_PRINTER_OPTION = "manual";
@@ -59,7 +60,7 @@ export function usePrintOptions(labelHeightMm: number | null) {
   const selectedPrinter = printers.find((printer) => String(printer.id) === printerSelection);
 
   // Ask the selected printer which tape is loaded, to warn before a label goes onto the wrong one.
-  const [loadedTape, setLoadedTape] = useState<{ printerId: number; mm: number | null } | null>(null);
+  const [loadedTape, setLoadedTape] = useState<{ printerId: number; mm: number | null; tube?: TubeType | null } | null>(null);
   // Asked again on coming back to the page, as the tape may have been changed meanwhile.
   const [asked, setAsked] = useState(0);
 
@@ -77,7 +78,7 @@ export function usePrintOptions(labelHeightMm: number | null) {
 
     getPrinterStatus(printerId)
       .then((status) => {
-        if (!cancelled) setLoadedTape({ printerId, mm: status.loadedTapeMm });
+        if (!cancelled) setLoadedTape({ printerId, mm: status.loadedTapeMm, tube: status.loadedTube });
       })
       .catch(() => {
         // The warning is a convenience; without the status, printing still checks the tape.
@@ -114,7 +115,12 @@ export function usePrintOptions(labelHeightMm: number | null) {
   // those before it prints.
   const neededTapeMm = labelHeightMm === null || usesRolls(selectedPrinter?.model) ? null : tapeForLabelHeight(labelHeightMm);
   const loadedTapeMm = loadedTape?.printerId === selectedPrinter?.id ? loadedTape?.mm ?? null : null;
-  const tapeMismatch = loadedTapeMm !== null && neededTapeMm !== null && loadedTapeMm !== neededTapeMm;
+  const loadedTube = loadedTapeMm === null ? null : loadedTape?.tube ?? null;
+  // Tube comes in other sizes than tape, and the printer gives them in whole millimetres.
+  const tapeMismatch =
+    loadedTapeMm !== null &&
+    neededTapeMm !== null &&
+    (loadedTube !== null && labelHeightMm !== null ? Math.abs(loadedTapeMm - labelHeightMm) >= 1 : loadedTapeMm !== neededTapeMm);
   const resolutions = selectedPrinter?.resolutions ?? [];
   const effectiveQuality = resolutions.some((resolution) => resolution.quality === quality) ? quality : "Standard";
   // The printer's model decides the cutting options (no half cut on QL printers, only cut marks
@@ -148,6 +154,7 @@ export function usePrintOptions(labelHeightMm: number | null) {
     setCutMode,
     tapeMismatch,
     loadedTapeMm,
+    loadedTube,
     /** The selected printer hasn't answered yet which tape is loaded. */
     askingForTape: selectedPrinter !== undefined && loadedTape?.printerId !== selectedPrinter.id,
     neededTapeMm,

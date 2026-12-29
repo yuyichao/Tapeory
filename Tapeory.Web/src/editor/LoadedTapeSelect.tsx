@@ -53,10 +53,8 @@ export function LoadedTapeSelect({ onChange }: LoadedTapeSelectProps) {
     const current = ++request.current;
     setMessage(t("editor.loadedTape.asking"));
 
-    const tapeMm = await getPrinterStatus(printer.id).then(
-      (status) => status.loadedTapeMm,
-      () => null,
-    );
+    const status = await getPrinterStatus(printer.id).catch(() => null);
+    const tapeMm = status?.loadedTapeMm ?? null;
 
     if (current !== request.current) return;
 
@@ -65,9 +63,11 @@ export function LoadedTapeSelect({ onChange }: LoadedTapeSelectProps) {
       return;
     }
 
-    const preset = presetForLoadedTape(tapeMm, usesRolls(printer.model));
+    const preset = presetForLoadedTape(tapeMm, usesRolls(printer.model), status?.loadedTube);
     apply.current({ heightMm: preset?.heightMm ?? tapeMm, media: preset?.id });
-    setMessage(t("editor.loadedTape.found", { printer: printer.name, size: units.dimension(tapeMm) }));
+    const size = units.dimension(preset?.heightMm ?? tapeMm);
+    const tube = preset?.group === "hse" ? ` · ${preset.code}` : "";
+    setMessage(t("editor.loadedTape.found", { printer: printer.name, size: size + tube }));
   }
 
   if (printers.length === 0) {

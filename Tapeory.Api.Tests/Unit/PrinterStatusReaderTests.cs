@@ -73,6 +73,14 @@ public sealed class PrinterStatusReaderTests
     }
 
     [Theory]
+    [InlineData(0x11, "2:1")]
+    [InlineData(0x17, "3:1")]
+    [InlineData(0x01, null)]
+    [InlineData(null, null)]
+    public void TheKindOfHeatShrinkTube_IsToldFromTape(int? mediaType, string? tube) =>
+        Assert.Equal(tube, new PrinterStatusSnapshot(3, [], "READY", 1, "24mm", MediaType: (byte?)mediaType).LoadedTube);
+
+    [Theory]
     [InlineData("24mm(0.94\")", 24)]
     [InlineData("", null)] // no tape: an answer like any other
     public async Task TheTape_IsAskedOnce_WhenTheAnswerIsWhole(string tapeName, int? tapeMm)

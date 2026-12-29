@@ -1,3 +1,5 @@
+import type { TubeType } from "../api/printers";
+
 /**
  * Official Brother label media, as published by Brother. "Height" is the size across the tape
  * or roll (the label's short side as it leaves the printer); die-cut labels also fix the width.
@@ -93,11 +95,21 @@ export function getMediaPreset(id: string | undefined | null): MediaPreset | und
   return id ? MEDIA_PRESETS.find((preset) => preset.id === id) : undefined;
 }
 
+/** Brother's product codes for 3:1 tube end in E. */
+const tubeType = (preset: MediaPreset): TubeType => (preset.code?.endsWith("E") ? "3:1" : "2:1");
+
 /**
  * The medium for what a printer reports as loaded. It only tells the width, so a QL printer gets
- * the continuous roll of that width. Undefined for a width that isn't one of Brother's.
+ * the continuous roll of that width. For heat-shrink tube it also tells the type, and the size in
+ * whole millimetres. Undefined for a width that isn't one of Brother's.
  */
-export function presetForLoadedTape(tapeMm: number, rolls: boolean): MediaPreset | undefined {
+export function presetForLoadedTape(tapeMm: number, rolls: boolean, tube?: TubeType | null): MediaPreset | undefined {
+  if (tube) {
+    return MEDIA_PRESETS.find(
+      (preset) => preset.group === "hse" && tubeType(preset) === tube && Math.round(preset.heightMm) === Math.round(tapeMm),
+    );
+  }
+
   const groups: MediaGroup[] = rolls ? ["dkContinuous"] : ["tze", "hse"];
   return groups
     .map((group) => MEDIA_PRESETS.find((preset) => preset.group === group && same(preset.heightMm, tapeMm)))
