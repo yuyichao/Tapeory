@@ -88,6 +88,36 @@ public sealed class BarcodeTests
     }
 
     [Theory]
+    [InlineData("qr", 5.5, 360, 180, 0)]
+    [InlineData("qr", 5.5, 360, 180, 90)]
+    [InlineData("datamatrix", 6.4, 360, 180, 0)]
+    [InlineData("datamatrix", 5.6, 360, 180, 0)]
+    [InlineData("qr", 5.5, 720, 360, 0)]
+    public void Render_DrawsTheSquaresOf2DCodesAsWholeDots_InHighQuality(string symbology, double sizeMm, int dpiAlong, int dpiAcross, int rotation)
+    {
+        // At these sizes an odd number of dots along the tape fits, which isn't a whole number across.
+        var barcode = new RenderableBarcode(rotation == 90 ? 10 : 2, 2, rotation, false, false, (decimal)sizeMm, (decimal)sizeMm, symbology, "PT-0042", "", false, "#000000");
+        using var bitmap = new LabelRenderer().RenderBitmap(
+            new RenderableDocument(12, 12, [barcode]), new Dictionary<string, string>(), _ => null, dpiAlong, dpiAcross);
+
+        // The rows of dots, each repeated for every dot of its squares.
+        var rows = Enumerable.Range(0, bitmap.Height)
+            .Select(y => string.Concat(Enumerable.Range(0, bitmap.Width).Select(x => bitmap.GetPixel(x, y).Red < 128 ? '#' : '.')))
+            .Where(row => row.Contains('#'))
+            .ToList();
+        var repeats = new List<int>();
+        for (var y = 0; y < rows.Count; y++)
+        {
+            if (y > 0 && rows[y] == rows[y - 1]) repeats[^1]++;
+            else repeats.Add(1);
+        }
+
+        var modules = BarcodeEncoder.Encode(symbology, "PT-0042").Matrix!.Rows;
+        Assert.Equal(0, rows.Count % modules);
+        Assert.All(repeats, count => Assert.Equal(0, count % (rows.Count / modules)));
+    }
+
+    [Theory]
     [InlineData("code128", "TAPEORY-42", 38, 8)]
     [InlineData("ean13", "400638133393", 38, 10)]
     [InlineData("qr", "https://github.com/Tunefish92/Tapeory", 14, 14)]

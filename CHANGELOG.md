@@ -17,6 +17,8 @@ versions may include breaking changes.
   and type of the tube. Both now match what the loaded cassette says it is. The size of the loaded
   tube is now checked before printing too.
 - PT-P750W: about one status in a hundred came without the tape size.
+- High quality on P-touch printers: QR codes and other 2D codes could come out with uneven rows, too
+  damaged to scan.
 - A label of more than about half a metre could be reported as failed while it was still printing.
 
 ## [0.7.2] - 2026-12-28
