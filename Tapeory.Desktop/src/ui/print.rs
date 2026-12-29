@@ -183,7 +183,14 @@ impl PrintOptions {
             }
 
             let cut_modes = if printer.cut_modes.is_empty() {
-                vec!["AutoCut".into(), "HalfCut".into(), "CutAtEnd".into(), "ChainPrinting".into(), "CutMarks".into()]
+                vec![
+                    "AutoCut".into(),
+                    "HalfCut".into(),
+                    "AutoAndHalfCut".into(),
+                    "CutAtEnd".into(),
+                    "ChainPrinting".into(),
+                    "CutMarks".into(),
+                ]
             } else {
                 printer.cut_modes.clone()
             };

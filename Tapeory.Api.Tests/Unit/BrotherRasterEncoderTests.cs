@@ -130,6 +130,7 @@ public sealed class BrotherRasterEncoderTests
     [Theory]
     [InlineData(CutMode.AutoCut, 1, 0x08)]
     [InlineData(CutMode.HalfCut, 3, 0x0C)]
+    [InlineData(CutMode.AutoAndHalfCut, 1, 0x0C)]
     [InlineData(CutMode.CutAtEnd, 3, 0x08)]
     [InlineData(CutMode.ChainPrinting, 1, 0x00)]
     public void Encode_SetsTheCutCommands_ForEachCutMode(CutMode cutMode, byte cutEvery, byte mode)
@@ -382,6 +383,9 @@ public sealed class BrotherRasterEncoderTests
     [InlineData("PT-P750W", CutMode.HalfCut, 0x40, 0x0C)]
     [InlineData("PT-P750W", CutMode.CutAtEnd, 0x40, 0x08)]
     [InlineData("PT-P950NW", CutMode.HalfCut, 0x00, 0x0C)]
+    [InlineData("PT-P750W", CutMode.AutoAndHalfCut, 0x40, 0x0C)]
+    [InlineData("PT-P950NW", CutMode.AutoAndHalfCut, 0x40, 0x0C)]
+    [InlineData("PT-P700", CutMode.AutoAndHalfCut, 0x40, 0x08)]
     [InlineData("PT-P950NW", CutMode.CutAtEnd, 0x00, 0x08)]
     [InlineData("PT-P950NW", CutMode.AutoCut, 0x40, 0x08)]
     [InlineData("PT-P950NW", CutMode.ChainPrinting, 0x40, 0x00)]
@@ -495,5 +499,7 @@ public sealed class BrotherRasterEncoderTests
         Assert.Equal([CutMode.CutMarks], PrinterCapabilities.CutModes("QL-500"));
         Assert.Contains(CutMode.HalfCut, PrinterCapabilities.CutModes("PT-P750W"));
         Assert.DoesNotContain(CutMode.HalfCut, PrinterCapabilities.CutModes("PT-P700"));
+        Assert.Contains(CutMode.AutoAndHalfCut, PrinterCapabilities.CutModes("PT-P950NW"));
+        Assert.DoesNotContain(CutMode.AutoAndHalfCut, PrinterCapabilities.CutModes("PT-P700"));
     }
 }

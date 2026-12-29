@@ -75,7 +75,8 @@ upload, and print job stays with you.
 
 **Printing**
 - Print form with values for each field, quantity, printer choice, print quality, cutting
-  (auto cut, half cut, cut at end, chain printing, cut marks), and a preview that updates as you type
+  (auto cut, half cut, both together, cut at end, chain printing, cut marks), and a preview that
+  updates as you type
 - **Bulk printing:** one label per row of an Excel, CSV or text file, checked and previewed
   before it prints (see [Bulk printing](#bulk-printing))
 - Server-side rendering to PNG (300 DPI) and PDF with SkiaSharp

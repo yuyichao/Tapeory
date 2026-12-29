@@ -8,6 +8,10 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Added
+- Cutting: **Auto cut and half cut** together, on the P-touch printers with a half cut. Each label
+  is cut off and has a half-cut tab at its edge to peel it by.
+
 ### Fixed
 - PT-P900, PT-P900W, PT-P950NW and PT-P910BT: labels printed 1.1 mm too high on every tape, so that
   the top edge could run off it.

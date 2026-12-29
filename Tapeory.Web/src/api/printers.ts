@@ -12,7 +12,13 @@ export interface PrintResolution {
 }
 
 /** Cutting options, as the server names them (see api/printJobs CutMode). */
-export type PrinterCutMode = "AutoCut" | "HalfCut" | "CutAtEnd" | "ChainPrinting" | "CutMarks";
+export type PrinterCutMode =
+  | "AutoCut"
+  | "HalfCut"
+  | "AutoAndHalfCut"
+  | "CutAtEnd"
+  | "ChainPrinting"
+  | "CutMarks";
 
 /** A Brother model Tapeory knows. `network` models print directly; others through a CUPS queue. */
 export interface PrinterModelResponse {

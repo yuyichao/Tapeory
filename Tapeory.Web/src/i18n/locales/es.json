@@ -410,6 +410,8 @@
       "AutoCutHint": "Corta cada etiqueta por completo.",
       "HalfCut": "Medio corte",
       "HalfCutHint": "Corta la etiqueta pero no el soporte, así las etiquetas quedan unidas y se despegan fácilmente. La tira se corta después de la última etiqueta.",
+      "AutoAndHalfCut": "Corte automático y medio corte",
+      "AutoAndHalfCutHint": "Corta cada etiqueta por completo y deja en el borde una pestaña con medio corte, así se despega fácilmente.",
       "CutAtEnd": "Cortar al final",
       "CutAtEndHint": "Sin cortes entre etiquetas; un corte después de la última.",
       "ChainPrinting": "Impresión en cadena",

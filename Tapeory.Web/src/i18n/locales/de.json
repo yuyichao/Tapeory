@@ -402,6 +402,8 @@
       "AutoCutHint": "Schneidet jedes Etikett vollständig ab.",
       "HalfCut": "Halbschnitt",
       "HalfCutHint": "Schneidet das Etikett, aber nicht das Trägerpapier, sodass die Etiketten zusammenbleiben und sich leicht abziehen lassen. Nach dem letzten Etikett wird abgeschnitten.",
+      "AutoAndHalfCut": "Automatisch schneiden und Halbschnitt",
+      "AutoAndHalfCutHint": "Schneidet jedes Etikett vollständig ab und lässt am Rand eine Lasche mit Halbschnitt, sodass es sich leicht abziehen lässt.",
       "CutAtEnd": "Am Ende schneiden",
       "CutAtEndHint": "Keine Schnitte zwischen den Etiketten, ein Schnitt nach dem letzten.",
       "ChainPrinting": "Kettendruck",

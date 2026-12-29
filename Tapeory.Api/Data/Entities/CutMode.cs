@@ -20,5 +20,10 @@ public enum CutMode
 
     /// <summary>No cutting: the labels print as one strip with a dashed cut mark between them,
     /// to cut by hand.</summary>
-    CutMarks = 4
+    CutMarks = 4,
+
+    /// <summary>Cut each label off completely, with the printer's half cut on as well. The printer
+    /// leaves a tab on every label to peel it by: the blank leader on the first, a short one at the
+    /// end of the others (seen on a PT-P750W and a PT-P950NW).</summary>
+    AutoAndHalfCut = 5
 }

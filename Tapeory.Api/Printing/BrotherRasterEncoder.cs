@@ -65,9 +65,9 @@ public static class BrotherRasterEncoder
                       && !(model.Family == BrotherFamily.Pt360 && cutMode is (CutMode.HalfCut or CutMode.CutAtEnd));
 
         // ESC i K: 0x08 feeds and cuts the last label (chain printing leaves it in the printer),
-        // 0x04 half-cuts between labels, 0x40 doubles the resolution along the tape.
+        // 0x04 half-cuts, 0x40 doubles the resolution along the tape.
         var advancedMode = (byte)((cutMode == CutMode.ChainPrinting ? 0x00 : 0x08)
-                                  | (cutMode == CutMode.HalfCut && model.HalfCut ? 0x04 : 0x00)
+                                  | (cutMode is (CutMode.HalfCut or CutMode.AutoAndHalfCut) && model.HalfCut ? 0x04 : 0x00)
                                   | (highResolution ? 0x40 : 0x00));
 
         // ESC i z flags: 0x80 printer recovery on, 0x04 tape width valid (so the printer checks the
