@@ -181,25 +181,28 @@ public static class BrotherCatalog
         new("hse-23.6", MediaKind.Tube, 23.6m, 0, 24, 128, 0)
     ];
 
+    // The offset is the table's right margin, not the left one: the first byte of a raster line is
+    // the end of the head where the right margin is. Here they differ by 16 pins (1.1 mm); on the
+    // 128-pin head they are the same.
     private static readonly IReadOnlyList<BrotherMedia> Pt360Media =
     [
-        new("tze-3.5", MediaKind.Tape, 3.5m, 0, 4, 48, 248),
-        new("tze-6", MediaKind.Tape, 6, 0, 6, 64, 240),
-        new("tze-9", MediaKind.Tape, 9, 0, 9, 106, 219),
-        new("tze-12", MediaKind.Tape, 12, 0, 12, 150, 197),
-        new("tze-18", MediaKind.Tape, 18, 0, 18, 234, 155),
-        new("tze-24", MediaKind.Tape, 24, 0, 24, 320, 112),
-        new("tze-36", MediaKind.Tape, 36, 0, 36, 454, 45),
-        new("hse-5.2", MediaKind.Tube, 5.2m, 0, 5, 40, 252),
-        new("hse-5.8", MediaKind.Tube, 5.8m, 0, 6, 56, 244),
-        new("hse-8.8", MediaKind.Tube, 8.8m, 0, 9, 96, 224),
-        new("hse-9", MediaKind.Tube, 9, 0, 9, 88, 228),
-        new("hse-11.2", MediaKind.Tube, 11.2m, 0, 11, 100, 222),
-        new("hse-11.7", MediaKind.Tube, 11.7m, 0, 12, 132, 206),
-        new("hse-17.7", MediaKind.Tube, 17.7m, 0, 18, 212, 166),
-        new("hse-21", MediaKind.Tube, 21, 0, 21, 240, 152),
-        new("hse-23.6", MediaKind.Tube, 23.6m, 0, 24, 256, 144),
-        new("hse-31", MediaKind.Tube, 31, 0, 31, 360, 92)
+        new("tze-3.5", MediaKind.Tape, 3.5m, 0, 4, 48, 264),
+        new("tze-6", MediaKind.Tape, 6, 0, 6, 64, 256),
+        new("tze-9", MediaKind.Tape, 9, 0, 9, 106, 235),
+        new("tze-12", MediaKind.Tape, 12, 0, 12, 150, 213),
+        new("tze-18", MediaKind.Tape, 18, 0, 18, 234, 171),
+        new("tze-24", MediaKind.Tape, 24, 0, 24, 320, 128),
+        new("tze-36", MediaKind.Tape, 36, 0, 36, 454, 61),
+        new("hse-5.2", MediaKind.Tube, 5.2m, 0, 5, 40, 268),
+        new("hse-5.8", MediaKind.Tube, 5.8m, 0, 6, 56, 260),
+        new("hse-8.8", MediaKind.Tube, 8.8m, 0, 9, 96, 240),
+        new("hse-9", MediaKind.Tube, 9, 0, 9, 88, 244),
+        new("hse-11.2", MediaKind.Tube, 11.2m, 0, 11, 100, 238),
+        new("hse-11.7", MediaKind.Tube, 11.7m, 0, 12, 132, 222),
+        new("hse-17.7", MediaKind.Tube, 17.7m, 0, 18, 212, 182),
+        new("hse-21", MediaKind.Tube, 21, 0, 21, 240, 168),
+        new("hse-23.6", MediaKind.Tube, 23.6m, 0, 24, 256, 160),
+        new("hse-31", MediaKind.Tube, 31, 0, 31, 360, 108)
     ];
 
     // QL: the offset is the right-margin column of Brother's tables, which comes first in the

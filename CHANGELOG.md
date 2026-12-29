@@ -8,6 +8,10 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Fixed
+- PT-P900, PT-P900W, PT-P950NW and PT-P910BT: labels printed 1.1 mm too high on every tape, so that
+  the top edge could run off it.
+
 ## [0.7.2] - 2026-12-28
 
 ### Changed

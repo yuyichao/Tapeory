@@ -331,7 +331,23 @@ public sealed class BrotherRasterEncoderTests
 
         var raster = RasterSection(job);
         Assert.Equal([0x47, 71, 0x00, 69], raster[..4]); // G + one 70-byte literal run
-        Assert.True(Bit(raster[4..74], 45));            // 36 mm: the print area starts at pin 45
+        Assert.True(Bit(raster[4..74], 61));            // 36 mm: 61 pins of the right margin come first
+        Assert.False(Bit(raster[4..74], 60));
+    }
+
+    /// <summary>Brother's table has 16 more pins in the right margin than in the left one, for every
+    /// tape and tube, and the raster line starts at the right margin.</summary>
+    [Fact]
+    public void Pt360_StartsEveryMediaAfterItsRightMargin()
+    {
+        var model = BrotherCatalog.Find("PT-P950NW");
+
+        Assert.All(model.Media, media =>
+        {
+            var leftMargin = model.HeadPins - media.OffsetPins - media.PrintPins;
+            Assert.Equal(media.OffsetPins - 16, leftMargin);
+        });
+        Assert.Equal((128, 320), (Media(model, "tze-24").OffsetPins, Media(model, "tze-24").PrintPins));
     }
 
     [Theory]
