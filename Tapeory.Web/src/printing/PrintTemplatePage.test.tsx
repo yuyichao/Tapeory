@@ -70,6 +70,47 @@ function stubFetchRouter() {
 }
 
 describe("PrintTemplatePage", () => {
+  it("prints with cut settings of its own, starting from the option chosen before", async () => {
+    stubFetchRouter();
+    const fallback = vi.mocked(fetch).getMockImplementation()!;
+    const printer = {
+      id: 3, name: "Lab", model: "PT-P750W", isDefault: true, enabled: true, onThisComputer: true,
+      resolutions: [{ quality: "Standard", horizontalDpi: 180, verticalDpi: 180 }],
+      cutModes: ["AutoCut", "HalfCut"],
+      customCut: { maxCutEvery: 99, halfCut: true, afterLast: ["Cut", "Feed", "Keep"] },
+    };
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.endsWith("/api/printers")) return { ok: true, json: async () => [printer] } as Response;
+      if (url.endsWith("/status")) return { ok: true, json: async () => ({ available: false, loadedTapeMm: null }) } as Response;
+      return fallback(input, init);
+    });
+
+    renderPage();
+    const cutting = await screen.findByLabelText("Cutting");
+    fireEvent.change(cutting, { target: { value: "HalfCut" } });
+    expect(screen.queryByLabelText("After the last label")).not.toBeInTheDocument();
+    fireEvent.change(cutting, { target: { value: "Custom" } });
+
+    // What "Half cut" stands for.
+    expect(screen.getByLabelText("Half cut between labels")).toBeChecked();
+    expect(screen.getByLabelText("Cut labels off")).not.toBeChecked();
+
+    // Fed out uncut doesn't go with labels that are cut off.
+    fireEvent.change(screen.getByLabelText("After the last label"), { target: { value: "Feed" } });
+    fireEvent.click(screen.getByLabelText("Cut labels off"));
+    expect(screen.getByLabelText("After the last label")).toHaveValue("Cut");
+    fireEvent.change(screen.getByLabelText("After every … labels"), { target: { value: "10" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Submit Print Job" }));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalled());
+    const [, init] = vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith("/api/print-jobs"))!;
+    expect(JSON.parse(init!.body as string)).toMatchObject({
+      cutMode: "Custom",
+      cut: { cutEvery: 10, halfCut: true, cutMarks: false, afterLast: "Cut" },
+    });
+  });
+
   beforeEach(() => {
     mockNavigate.mockClear();
 

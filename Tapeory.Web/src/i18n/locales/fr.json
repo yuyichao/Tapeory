@@ -445,7 +445,22 @@
       "ChainPrinting": "Impression en chaîne",
       "ChainPrintingHint": "Coupe entre les étiquettes mais garde la dernière dans l’imprimante jusqu’à la prochaine impression ou la touche d’avance. Économise le ruban vierge avancé au début de chaque tâche.",
       "CutMarks": "Repères de coupe",
-      "CutMarksHint": "Pas de coupe : toutes les étiquettes s’impriment en une bande, avec une ligne pointillée à chaque coupe, à couper à la main."
+      "CutMarksHint": "Pas de coupe : toutes les étiquettes s’impriment en une bande, avec une ligne pointillée à chaque coupe, à couper à la main.",
+      "Custom": "Personnalisé…",
+      "CustomHint": "Règle chaque coupe séparément, à partir de l’option choisie avant."
+    },
+    "cutSettings": {
+      "cutOff": "Couper les étiquettes",
+      "cutEvery": "Toutes les … étiquettes",
+      "halfCut": "Mi-coupe entre les étiquettes",
+      "cutMarks": "Repères de coupe en pointillés au lieu de coupes",
+      "afterLast": "Après la dernière étiquette",
+      "afterLastCut": "Sortir et couper",
+      "afterLastFeed": "Sortir sans couper",
+      "afterLastKeep": "Garder dans l’imprimante jusqu’à la prochaine impression",
+      "summaryCutEvery_one": "Couper après chaque étiquette",
+      "summaryCutEvery_many": "Couper toutes les {{count}} étiquettes",
+      "summaryCutEvery_other": "Couper toutes les {{count}} étiquettes"
     },
     "bulk": {
       "title": "Impression en série : {{name}}",
@@ -700,6 +715,8 @@
     "networkSearchNone": "Aucune imprimante d’étiquettes n’a répondu. Vérifiez qu’elle est allumée et sur le même réseau que le serveur Tapeory, ou saisissez son adresse. Dans un conteneur Docker, la recherche ne fonctionne qu’avec le réseau de l’hôte.",
     "networkSearchSaved": "Déjà ajoutée sous le nom « {{name}} »",
     "networkSearchErrorFallback": "La recherche sur le réseau a échoué.",
+    "description": "Description",
+    "descriptionHint": "À quoi elle sert, où elle se trouve, quel ruban elle contient d’habitude. Toute personne pouvant imprimer la voit.",
     "enabled": "Activée",
     "loading": "Chargement des imprimantes…",
     "empty": "Aucune imprimante configurée pour l’instant.",
@@ -735,7 +752,8 @@
     "elsewhereNote": "Connectée à {{name}}. Testez et imprimez avec Tapeory sur cet ordinateur."
   },
   "footer": {
-    "copyright": "© {{year}} par"
+    "copyright": "© {{year}} par",
+    "agentGuide": "Imprimer depuis des scripts et des agents IA"
   },
   "settings": {
     "title": "Paramètres",
@@ -821,7 +839,18 @@
     "usersDeleteTemplatesToo": "Les supprimer aussi",
     "usersDeleteAction": "Supprimer le compte",
     "guestPrinting": "Autoriser la création et l’impression sans connexion",
-    "guestPrintingHint": "Toute personne ayant accès à Tapeory peut alors voir, copier et imprimer les modèles publics, y compris ceux créés avant les comptes, et en créer de nouveaux, publics eux aussi. Ses impressions apparaissent dans l’historique sous « Guest ». L’historique, les imprimantes et les paramètres nécessitent toujours un compte."
+    "guestPrintingHint": "Toute personne ayant accès à Tapeory peut alors voir, copier et imprimer les modèles publics, y compris ceux créés avant les comptes, et en créer de nouveaux, publics eux aussi. Ses impressions apparaissent dans l’historique sous « Guest ». L’historique, les imprimantes et les paramètres nécessitent toujours un compte.",
+    "tokens": "Jetons d’accès",
+    "tokensIntro": "Avec un jeton, un script ou un agent IA peut créer et imprimer des étiquettes en votre nom, sans votre mot de passe. Il ne peut modifier ni les imprimantes, ni les paramètres, ni les comptes.",
+    "tokensGuide": "Comment imprimer avec",
+    "tokensCreated": "Jeton pour {{name}} :",
+    "tokensCreatedHint": "Copiez-le maintenant : il ne sera plus affiché. Il reste valable jusqu’à sa suppression ici, même après un changement de mot de passe.",
+    "tokensName": "À quoi il sert",
+    "tokensNamePlaceholder": "p. ex. Assistant du labo",
+    "tokensCreate": "Créer un jeton",
+    "tokensLastUsed": "dernière utilisation {{when}}",
+    "tokensNeverUsed": "jamais utilisé",
+    "tokensDeleteConfirm": "Supprimer le jeton « {{name}} » ? Ce qui l’utilise ne pourra plus imprimer."
   },
   "setup": {
     "title": "Bienvenue dans Tapeory",

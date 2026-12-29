@@ -22,6 +22,28 @@ export interface LabelStrip {
   rows: Record<string, string>[];
 }
 
+/** The cutter's settings one by one, for a job with the cut mode "Custom". */
+export interface CutSettings {
+  /** Cuts the tape through after every so many labels; 0 doesn't between labels. */
+  cutEvery: number;
+  /** Cuts through the labels between them, but not through the backing. */
+  halfCut: boolean;
+  /** Prints dashed lines instead of cutting between labels. */
+  cutMarks: boolean;
+  /** Feeds the last label out and cuts it off, only feeds it out, or keeps it in the printer. */
+  afterLast: "Cut" | "Feed" | "Keep";
+}
+
+/** What each cutting option stands for, as on the server. */
+export const CUT_MODE_SETTINGS: Record<CutMode, CutSettings> = {
+  AutoCut: { cutEvery: 1, halfCut: false, cutMarks: false, afterLast: "Cut" },
+  HalfCut: { cutEvery: 0, halfCut: true, cutMarks: false, afterLast: "Cut" },
+  AutoAndHalfCut: { cutEvery: 1, halfCut: true, cutMarks: false, afterLast: "Cut" },
+  CutAtEnd: { cutEvery: 0, halfCut: false, cutMarks: false, afterLast: "Cut" },
+  ChainPrinting: { cutEvery: 1, halfCut: false, cutMarks: false, afterLast: "Keep" },
+  CutMarks: { cutEvery: 0, halfCut: false, cutMarks: true, afterLast: "Feed" },
+};
+
 export interface PrintJobItemRequest {
   fieldValues: Record<string, string>;
   /** With `strip`, the number of strips. */
@@ -36,7 +58,9 @@ export interface CreatePrintJobRequest {
   printerName: string | null;
   items: PrintJobItemRequest[];
   quality?: string;
-  cutMode?: CutMode;
+  cutMode?: CutMode | "Custom";
+  /** With the cut mode "Custom". */
+  cut?: CutSettings;
 }
 
 export interface PrintJobItemResponse {
@@ -65,6 +89,7 @@ export interface PrintJobResponse {
   printedBy?: string | null;
   quality?: string;
   cutMode?: string;
+  cut?: CutSettings | null;
   status: string;
   errorMessage: string | null;
   createdAt: string;
@@ -115,7 +140,9 @@ export interface QuickPrintRequest {
   printerId: number | null;
   printerName: string | null;
   quality?: string;
-  cutMode?: CutMode;
+  cutMode?: CutMode | "Custom";
+  /** With the cut mode "Custom". */
+  cut?: CutSettings;
 }
 
 export interface QuickPreviewResponse {

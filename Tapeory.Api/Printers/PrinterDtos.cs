@@ -1,5 +1,8 @@
+using Tapeory.Api.Printing;
+
 namespace Tapeory.Api.Printers;
 
+/// <param name="Description">For the people who print, who all see it.</param>
 public sealed record CreatePrinterRequest(
     string Name,
     string? Model,
@@ -11,8 +14,10 @@ public sealed record CreatePrinterRequest(
     decimal? LabelMediaWidthMm,
     decimal? LabelMediaHeightMm,
     bool Enabled,
-    string? QueueName = null);
+    string? QueueName = null,
+    string? Description = null);
 
+/// <param name="Description">Left out, the description stays as it is; an empty one removes it.</param>
 public sealed record UpdatePrinterRequest(
     string Name,
     string? Model,
@@ -24,7 +29,8 @@ public sealed record UpdatePrinterRequest(
     decimal? LabelMediaWidthMm,
     decimal? LabelMediaHeightMm,
     bool Enabled,
-    string? QueueName = null);
+    string? QueueName = null,
+    string? Description = null);
 
 public sealed record PrinterResponse(
     int Id,
@@ -52,7 +58,11 @@ public sealed record PrinterResponse(
     // A USB printer's computer; null for network printers.
     string? ComputerName = null,
     // False for a USB printer connected to another computer: it can't be printed to from here.
-    bool OnThisComputer = true);
+    bool OnThisComputer = true,
+    // What a job's own cut settings can set here; null when only the cutting options above work.
+    CutCapabilities? CustomCut = null,
+    // What it is for and where it stands, for everyone who can print.
+    string? Description = null);
 
 public sealed record PrintResolutionResponse(string Quality, int HorizontalDpi, int VerticalDpi);
 

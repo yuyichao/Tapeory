@@ -321,6 +321,12 @@
   letter-spacing: 0.05em;
 }
 
+.settings-users__temporary .settings-tokens__secret {
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
 .settings-users__error {
   font-size: var(--fs-sm);
   color: var(--color-danger-text);

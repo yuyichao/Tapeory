@@ -64,6 +64,12 @@ public static class GuestAccess
             return false;
         }
 
+        if (ApiTokens.In(context.Request) is not null)
+        {
+            // Whoever sends a token means to print as its account, and should hear that it is no good.
+            return false;
+        }
+
         if (HasSessionCookie(context))
         {
             // The session ended. Going on as a guest would hide that from the web UI, so this

@@ -137,7 +137,7 @@ public sealed class BrotherRasterEncoderTests
     {
         using var label = WhiteLabel(2, 64);
 
-        var job = BrotherRasterEncoder.Encode([label, label, label], P750W, NineMm, cutMode: cutMode);
+        var job = BrotherRasterEncoder.Encode([label, label, label], P750W, NineMm, cut: CutSettings.For(cutMode));
 
         Assert.Equal(0x40, job[IndexOf(job, [0x1B, 0x69, 0x4D]) + 3]); // auto cut on
         Assert.Equal(cutEvery, job[IndexOf(job, [0x1B, 0x69, 0x41]) + 3]);
@@ -149,7 +149,7 @@ public sealed class BrotherRasterEncoderTests
     {
         using var label = WhiteLabel(10, 64);
 
-        var job = BrotherRasterEncoder.Encode([label, label], P750W, NineMm, cutMode: CutMode.CutMarks);
+        var job = BrotherRasterEncoder.Encode([label, label], P750W, NineMm, cut: CutSettings.For(CutMode.CutMarks));
 
         // One page (a single print command, no form feeds) with auto cut off.
         Assert.Equal(0, job.Count(b => b == 0x0C));
@@ -371,7 +371,7 @@ public sealed class BrotherRasterEncoderTests
         using var label = WhiteLabel(1, 64);
 
         var job = BrotherRasterEncoder.Encode(
-            Enumerable.Repeat(label, labels).ToList(), model, Media(model, "tze-12"), cutMode: CutMode.HalfCut);
+            Enumerable.Repeat(label, labels).ToList(), model, Media(model, "tze-12"), cut: CutSettings.For(CutMode.HalfCut));
 
         var positions = Enumerable.Range(0, job.Length - 12)
             .Where(at => job.AsSpan(at, 3).SequenceEqual(new byte[] { 0x1B, 0x69, 0x7A }))
@@ -394,11 +394,96 @@ public sealed class BrotherRasterEncoderTests
         var model = BrotherCatalog.Find(modelName);
         using var label = WhiteLabel(1, 64);
 
-        var job = BrotherRasterEncoder.Encode([label, label], model, Media(model, "tze-12"), cutMode: cutMode);
+        var job = BrotherRasterEncoder.Encode([label, label], model, Media(model, "tze-12"), cut: CutSettings.For(cutMode));
 
         Assert.Equal(autoCut, job[IndexOf(job, [0x1B, 0x69, 0x4D]) + 3]);
         Assert.Equal(advanced, job[IndexOf(job, [0x1B, 0x69, 0x4B]) + 3]);
     }
+
+    /// <summary>Cut after every second of five labels, half cut between them.</summary>
+    [Theory]
+    [InlineData("PT-P750W", 2, new byte[] { 0x40, 0x40, 0x40, 0x40, 0x40 })]
+    [InlineData("PT-P950NW", 1, new byte[] { 0x00, 0x40, 0x00, 0x40, 0x00 })]
+    public void Pt_CutsAfterEverySoManyLabels(string modelName, byte cutEvery, byte[] autoCut)
+    {
+        var model = BrotherCatalog.Find(modelName);
+        using var label = WhiteLabel(1, 64);
+
+        var job = BrotherRasterEncoder.Encode(
+            Enumerable.Repeat(label, 5).ToList(), model, Media(model, "tze-12"), cut: new CutSettings(CutEvery: 2, HalfCut: true));
+
+        byte[] ValuesOf(byte command) => [.. Enumerable.Range(0, job.Length - 3)
+            .Where(at => job.AsSpan(at, 3).SequenceEqual(new byte[] { 0x1B, 0x69, command }))
+            .Select(at => job[at + 3])];
+        Assert.Equal(autoCut, ValuesOf(0x4D));
+        Assert.All(ValuesOf(0x41), value => Assert.Equal(cutEvery, value));
+        Assert.All(ValuesOf(0x4B), value => Assert.Equal(0x0C, value));
+    }
+
+    [Theory]
+    [InlineData(AfterLastLabel.Cut, 0x40, 0x08)]
+    [InlineData(AfterLastLabel.Feed, 0x00, 0x08)]
+    [InlineData(AfterLastLabel.Keep, 0x00, 0x00)]
+    public void Pt_TreatsTheLastLabelAsAsked(AfterLastLabel afterLast, int autoCut, int advanced)
+    {
+        using var label = WhiteLabel(1, 64);
+
+        var job = BrotherRasterEncoder.Encode([label, label], P750W, NineMm, cut: new CutSettings(CutEvery: 0, AfterLast: afterLast));
+
+        Assert.Equal(autoCut, job[IndexOf(job, [0x1B, 0x69, 0x4D]) + 3]);
+        Assert.Equal(advanced, job[IndexOf(job, [0x1B, 0x69, 0x4B]) + 3]);
+    }
+
+    [Theory]
+    [InlineData("PT-P750W")]
+    [InlineData("PT-P950NW")]
+    [InlineData("PT-P700")]
+    [InlineData("QL-820NWB")]
+    [InlineData("QL-550")]
+    [InlineData("QL-500")]
+    public void CustomCut_TakesWhatTheCuttingOptionsStandFor(string modelName)
+    {
+        if (PrinterCapabilities.CustomCut(modelName) is not { } custom)
+        {
+            Assert.StartsWith("QL-5", modelName);
+            return;
+        }
+
+        foreach (var mode in PrinterCapabilities.CutModes(modelName))
+        {
+            var settings = CutSettings.For(mode);
+
+            // The PT-P950NW cuts off the strip with cut marks too.
+            if (modelName == "PT-P950NW" && mode == CutMode.CutMarks)
+            {
+                settings = settings with { AfterLast = AfterLastLabel.Cut };
+            }
+
+            Assert.Null(settings.Problem(custom));
+        }
+    }
+
+    [Fact]
+    public void CutSettings_SayWhatDoesNotGoTogether()
+    {
+        var p750 = PrinterCapabilities.CustomCut("PT-P750W");
+        Assert.Contains("99", new CutSettings(CutEvery: 100).Problem(p750));
+        Assert.Null(new CutSettings(CutEvery: 100).Problem(PrinterCapabilities.CustomCut("PT-P950NW")));
+        Assert.Contains("cut marks", new CutSettings(CutMarks: true).Problem(p750), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Feed", new CutSettings(AfterLast: AfterLastLabel.Feed).Problem(p750));
+        Assert.Contains("half cut", new CutSettings(HalfCut: true).Problem(PrinterCapabilities.CustomCut("PT-P700")));
+        Assert.Contains("Keep", new CutSettings(AfterLast: AfterLastLabel.Keep).Problem(PrinterCapabilities.CustomCut("QL-820NWB")));
+        Assert.NotNull(new CutSettings(AfterLast: (AfterLastLabel)7).Problem(null));
+    }
+
+    [Theory]
+    [InlineData(0, 25)]
+    [InlineData(1, 25)]
+    [InlineData(3, 24)]
+    [InlineData(25, 25)]
+    [InlineData(40, 40)]
+    public void Batches_KeepLabelsTogetherThatAreCutOffTogether(int cutEvery, int labels) =>
+        Assert.Equal(labels, Tapeory.Api.PrintJobs.PrintJobProcessor.LabelsInBatch(cutEvery));
 
     [Theory]
     [InlineData("PT-P750W", 99)]
@@ -409,7 +494,7 @@ public sealed class BrotherRasterEncoderTests
         using var label = WhiteLabel(1, 64);
 
         var job = BrotherRasterEncoder.Encode(
-            Enumerable.Repeat(label, 120).ToList(), model, Media(model, "tze-12"), cutMode: CutMode.CutAtEnd);
+            Enumerable.Repeat(label, 120).ToList(), model, Media(model, "tze-12"), cut: CutSettings.For(CutMode.CutAtEnd));
 
         Assert.Equal(joined, job[IndexOf(job, [0x1B, 0x69, 0x41]) + 3]);
     }

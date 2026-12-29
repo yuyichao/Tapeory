@@ -33,7 +33,9 @@ public static class PrinterMapper
         printer.CreatedAt,
         printer.UpdatedAt,
         printer.ComputerName,
-        instance?.Owns(printer.InstanceId) ?? true);
+        instance?.Owns(printer.InstanceId) ?? true,
+        CustomCut: PrinterCapabilities.CustomCut(printer.Model),
+        Description: printer.Description);
 
     /// <summary>What a guest needs to print: which printers there are, not where they are.</summary>
     public static PrinterResponse ForGuest(PrinterResponse printer) => printer with

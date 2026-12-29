@@ -35,6 +35,7 @@ const EMPTY_FORM: PrinterRequest = {
   labelMediaWidthMm: null,
   labelMediaHeightMm: null,
   enabled: true,
+  description: "",
 };
 
 function toFormState(printer: PrinterResponse): PrinterRequest {
@@ -50,6 +51,7 @@ function toFormState(printer: PrinterResponse): PrinterRequest {
     labelMediaWidthMm: printer.labelMediaWidthMm,
     labelMediaHeightMm: printer.labelMediaHeightMm,
     enabled: printer.enabled,
+    description: printer.description ?? "",
   };
 }
 
@@ -424,6 +426,22 @@ export function PrintersPage() {
                 {modelHint(form.model, models, t)}
               </span>
 
+              <div className="printer-form__field">
+                <label className="properties-field">
+                  {t("printers.description")}
+                  <textarea
+                    className="printer-form__description"
+                    maxLength={2000}
+                    value={form.description ?? ""}
+                    onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
+                    aria-describedby="printer-description-hint"
+                  />
+                </label>
+                <span id="printer-description-hint" className="printer-form__hint">
+                  {t("printers.descriptionHint")}
+                </span>
+              </div>
+
               <label className="properties-field properties-field--inline">
                 <input
                   type="checkbox"
@@ -638,6 +656,8 @@ export function PrintersPage() {
                     </span>
                   </div>
                 </div>
+
+                {printer.description && <p className="printer-card__description">{printer.description}</p>}
 
                 <dl className="printer-card__details">
                   <div>

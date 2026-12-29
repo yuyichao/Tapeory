@@ -256,6 +256,28 @@
   color: var(--color-text-muted);
 }
 
+/* The single settings behind the cutting option "Custom". */
+.cut-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-width: 0;
+  margin: 0.4rem 0 0;
+  padding: 0.2rem 0 0.2rem 0.9rem;
+  border: 0;
+  border-left: 3px solid var(--color-border);
+}
+
+.cut-settings__detail {
+  margin-left: 1.6rem;
+}
+
+.print-form__printer-description {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
 .print-job-item__note {
   color: var(--color-text-muted);
   font-size: var(--fs-sm);

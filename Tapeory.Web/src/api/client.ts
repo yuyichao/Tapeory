@@ -107,3 +107,6 @@ export async function getInstalledVersion(): Promise<InstalledVersion> {
 
   return (await response.json()) as InstalledVersion;
 }
+
+/** The server's guide to printing without the web pages, for scripts and agents. */
+export const AGENT_GUIDE_URL = "/llms.txt";

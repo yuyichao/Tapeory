@@ -437,7 +437,21 @@
       "ChainPrinting": "Kettendruck",
       "ChainPrintingHint": "Schneidet zwischen den Etiketten, behält das letzte aber im Drucker, bis zum nächsten Druck oder zur Vorschubtaste. Spart das leere Band, das der Drucker zu Beginn jedes Auftrags vorschiebt.",
       "CutMarks": "Schnittmarken",
-      "CutMarksHint": "Kein Schneiden: Alle Etiketten werden als ein Streifen gedruckt, mit einer gestrichelten Linie an jeder Schnittstelle zum Schneiden von Hand."
+      "CutMarksHint": "Kein Schneiden: Alle Etiketten werden als ein Streifen gedruckt, mit einer gestrichelten Linie an jeder Schnittstelle zum Schneiden von Hand.",
+      "Custom": "Eigene Einstellung…",
+      "CustomHint": "Stellt jeden Schnitt einzeln ein, ausgehend von der zuvor gewählten Option."
+    },
+    "cutSettings": {
+      "cutOff": "Etiketten abschneiden",
+      "cutEvery": "Nach jeweils … Etiketten",
+      "halfCut": "Halbschnitt zwischen den Etiketten",
+      "cutMarks": "Gestrichelte Schnittmarken statt Schnitten",
+      "afterLast": "Nach dem letzten Etikett",
+      "afterLastCut": "Ausgeben und abschneiden",
+      "afterLastFeed": "Ausgeben, nicht schneiden",
+      "afterLastKeep": "Bis zum nächsten Druck im Drucker lassen",
+      "summaryCutEvery_one": "Nach jedem Etikett abschneiden",
+      "summaryCutEvery_other": "Nach jeweils {{count}} Etiketten abschneiden"
     },
     "bulk": {
       "title": "Seriendruck: {{name}}",
@@ -684,6 +698,8 @@
     "networkSearchNone": "Kein Etikettendrucker hat geantwortet. Prüfe, ob er eingeschaltet und im selben Netzwerk wie der Tapeory-Server ist, oder gib seine Adresse ein. In einem Docker-Container funktioniert die Suche nur mit dem Netzwerk des Hosts.",
     "networkSearchSaved": "Bereits hinzugefügt als „{{name}}“",
     "networkSearchErrorFallback": "Die Suche im Netzwerk ist fehlgeschlagen.",
+    "description": "Beschreibung",
+    "descriptionHint": "Wofür er da ist, wo er steht, welches Band meistens eingelegt ist. Alle, die drucken können, sehen das.",
     "enabled": "Aktiviert",
     "loading": "Drucker werden geladen…",
     "empty": "Noch keine Drucker konfiguriert.",
@@ -719,7 +735,8 @@
     "elsewhereNote": "Mit {{name}} verbunden. Teste und drucke mit Tapeory auf diesem Computer."
   },
   "footer": {
-    "copyright": "© {{year}} von"
+    "copyright": "© {{year}} von",
+    "agentGuide": "Drucken aus Skripten und KI-Agenten"
   },
   "settings": {
     "title": "Einstellungen",
@@ -805,7 +822,18 @@
     "usersDeleteTemplatesToo": "Ebenfalls löschen",
     "usersDeleteAction": "Konto löschen",
     "guestPrinting": "Gestalten und Drucken ohne Anmeldung erlauben",
-    "guestPrintingHint": "Jeder, der Tapeory erreichen kann, kann dann öffentliche Vorlagen sehen, kopieren und drucken, auch solche aus der Zeit vor den Konten, und neue anlegen, die ebenfalls öffentlich sind. Diese Aufträge stehen als „Guest“ im Druckverlauf. Für Druckverlauf, Drucker und Einstellungen ist weiterhin ein Konto nötig."
+    "guestPrintingHint": "Jeder, der Tapeory erreichen kann, kann dann öffentliche Vorlagen sehen, kopieren und drucken, auch solche aus der Zeit vor den Konten, und neue anlegen, die ebenfalls öffentlich sind. Diese Aufträge stehen als „Guest“ im Druckverlauf. Für Druckverlauf, Drucker und Einstellungen ist weiterhin ein Konto nötig.",
+    "tokens": "Zugriffstoken",
+    "tokensIntro": "Mit einem Token kann ein Skript oder ein KI-Agent in deinem Namen Etiketten gestalten und drucken, ohne dein Passwort. Drucker, Einstellungen und Konten kann er nicht ändern.",
+    "tokensGuide": "So wird damit gedruckt",
+    "tokensCreated": "Token für {{name}}:",
+    "tokensCreatedHint": "Kopiere es jetzt: Es wird nicht noch einmal angezeigt. Es gilt, bis du es hier löschst, auch nach einer Passwortänderung.",
+    "tokensName": "Wofür es ist",
+    "tokensNamePlaceholder": "z. B. Laborassistent",
+    "tokensCreate": "Token erstellen",
+    "tokensLastUsed": "zuletzt verwendet {{when}}",
+    "tokensNeverUsed": "nie verwendet",
+    "tokensDeleteConfirm": "Das Token „{{name}}“ löschen? Was es verwendet, kann dann nicht mehr drucken."
   },
   "setup": {
     "title": "Willkommen bei Tapeory",

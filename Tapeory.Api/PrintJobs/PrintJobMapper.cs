@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Tapeory.Api.Data.Entities;
+using Tapeory.Api.Printing;
 
 namespace Tapeory.Api.PrintJobs;
 
@@ -71,7 +72,8 @@ public static class PrintJobMapper
             job.ErrorMessage,
             job.CreatedAt,
             job.CompletedAt,
-            [.. job.Items.Select(ToItemResponse)]);
+            [.. job.Items.Select(ToItemResponse)],
+            CutSettings.FromJson(job.CutSettingsJson));
     }
 
     private static Dictionary<string, string> DeserializeFieldValues(string json)

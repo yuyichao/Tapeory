@@ -120,6 +120,7 @@ describe("bulk print helpers", () => {
       printerName: null,
       quality: "High",
       cutMode: "HalfCut",
+      cut: null,
       copies: 1,
       strip: null,
     });

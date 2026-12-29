@@ -100,3 +100,29 @@ export function resetUserPassword(id: number): Promise<TemporaryPasswordResponse
 export function deleteUser(id: number, templates: "transfer" | "delete" = "transfer"): Promise<void> {
   return send("DELETE", `/users/${id}?templates=${templates}`);
 }
+
+/** Lets a script or an agent design and print labels as this account, without its password. */
+export interface ApiTokenResponse {
+  id: number;
+  name: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
+/** A new token: the token itself is only shown this once. */
+export interface NewApiTokenResponse {
+  details: ApiTokenResponse;
+  token: string;
+}
+
+export function listApiTokens(): Promise<ApiTokenResponse[]> {
+  return send("GET", "/auth/tokens");
+}
+
+export function createApiToken(name: string): Promise<NewApiTokenResponse> {
+  return send("POST", "/auth/tokens", { name });
+}
+
+export function deleteApiToken(id: number): Promise<void> {
+  return send("DELETE", `/auth/tokens/${id}`);
+}

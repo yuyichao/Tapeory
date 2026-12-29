@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 import { changePassword, createFirstUser, login, type AuthState } from "../api/auth";
+import { AGENT_GUIDE_URL } from "../api/client";
 import "../setup/setup.css";
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -117,6 +118,9 @@ export function LoginPage({
         )}
       </div>
       <p className="setup-card__note">{t("auth.forgotPassword")}</p>
+      <p className="setup-card__note">
+        <a href={AGENT_GUIDE_URL}>{t("footer.agentGuide")}</a>
+      </p>
     </AuthCard>
   );
 }

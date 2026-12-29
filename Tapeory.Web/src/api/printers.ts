@@ -31,6 +31,13 @@ export interface PrinterModelResponse {
   cutModes: PrinterCutMode[];
 }
 
+/** What the cut mode "Custom" can set on a printer (see api/printJobs CutSettings). */
+export interface CutCapabilities {
+  maxCutEvery: number;
+  halfCut: boolean;
+  afterLast: ("Cut" | "Feed" | "Keep")[];
+}
+
 export interface PrinterResponse {
   id: number;
   name: string;
@@ -52,10 +59,14 @@ export interface PrinterResponse {
   resolutions: PrintResolution[];
   /** The cutting options this printer's model offers. */
   cutModes?: PrinterCutMode[];
+  /** What the cut mode "Custom" can set; null when only the options above work. */
+  customCut?: CutCapabilities | null;
   /** A USB printer's computer; null for network printers. */
   computerName?: string | null;
   /** False for a USB printer connected to another computer: only Tapeory there can print to it. */
   onThisComputer?: boolean;
+  /** What it is for and where it stands, for everyone who can print. */
+  description?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -72,6 +83,8 @@ export interface PrinterRequest {
   labelMediaWidthMm?: number | null;
   labelMediaHeightMm?: number | null;
   enabled: boolean;
+  /** Left out, it stays as it is; empty removes it. */
+  description?: string;
 }
 
 export interface TestConnectionResponse {

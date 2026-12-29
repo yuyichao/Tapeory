@@ -25,5 +25,8 @@ public enum CutMode
     /// <summary>Cut each label off completely, with the printer's half cut on as well. The printer
     /// leaves a tab on every label to peel it by: the blank leader on the first, a short one at the
     /// end of the others (seen on a PT-P750W and a PT-P950NW).</summary>
-    AutoAndHalfCut = 5
+    AutoAndHalfCut = 5,
+
+    /// <summary>The job brings its own <see cref="Printing.CutSettings"/>.</summary>
+    Custom = 6
 }

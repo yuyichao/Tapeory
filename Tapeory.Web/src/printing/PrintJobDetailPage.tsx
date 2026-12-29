@@ -6,6 +6,7 @@ import { useAuth } from "../auth/AuthContext";
 import { Pager } from "../components/Pager";
 import { ProgressBar } from "../components/ProgressBar";
 import { useUnits } from "../settings/AppSettingsContext";
+import { describeCutSettings } from "./CutSettingsFields";
 import "./printing.css";
 
 const POLL_INTERVAL_MS = 1500;
@@ -142,7 +143,9 @@ export function PrintJobDetailPage() {
         {job.cutMode && (
           <>
             <dt>{t("printing.cutMode.label")}</dt>
-            <dd>{t(`printing.cutMode.${job.cutMode}`, { defaultValue: job.cutMode })}</dd>
+            <dd>
+              {job.cut ? describeCutSettings(job.cut, t) : t(`printing.cutMode.${job.cutMode}`, { defaultValue: job.cutMode })}
+            </dd>
           </>
         )}
         <dt>{t("printing.printJobDetail.status")}</dt>

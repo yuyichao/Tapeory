@@ -41,6 +41,8 @@ public class AppDbContext : DbContext
 
     public DbSet<User> Users => Set<User>();
 
+    public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<ApplicationSetting>(entity =>
@@ -147,10 +149,23 @@ public class AppDbContext : DbContext
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
+        modelBuilder.Entity<ApiToken>(entity =>
+        {
+            entity.Property(token => token.Name).HasMaxLength(100);
+            entity.Property(token => token.TokenHash).HasMaxLength(64);
+            entity.HasIndex(token => token.TokenHash).IsUnique();
+
+            entity.HasOne(token => token.User)
+                .WithMany()
+                .HasForeignKey(token => token.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<PrintJob>(entity =>
         {
             entity.Property(job => job.PrinterName).HasMaxLength(200);
             entity.Property(job => job.ErrorMessage).HasColumnType("text");
+            entity.Property(job => job.CutSettingsJson).HasColumnType("text");
 
             // Print history should survive a template being removed in the future, so this
             // stays Restrict rather than cascading the job away with it.
@@ -195,6 +210,7 @@ public class AppDbContext : DbContext
         {
             entity.Property(printer => printer.Name).HasMaxLength(200);
             entity.Property(printer => printer.Model).HasMaxLength(200);
+            entity.Property(printer => printer.Description).HasColumnType("text");
             entity.Property(printer => printer.Address).HasMaxLength(255);
             entity.Property(printer => printer.PrintServerAddress).HasMaxLength(255);
             entity.Property(printer => printer.QueueName).HasMaxLength(127);

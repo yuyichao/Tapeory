@@ -60,13 +60,13 @@ public sealed class BrotherPrinterDriver(
         IReadOnlyList<SKBitmap> labels,
         BrotherMedia media,
         PrintResolution resolution,
-        CutMode cutMode,
+        CutSettings cut,
         Func<PrintStage, Task> onStage,
         CancellationToken cancellationToken)
     {
         if (printer.ConnectionType == PrinterConnectionType.Usb)
         {
-            return await PrintViaUsbAsync(printer, labels, media, resolution, cutMode, onStage, cancellationToken);
+            return await PrintViaUsbAsync(printer, labels, media, resolution, cut, onStage, cancellationToken);
         }
 
         var target = PrinterNetworkResolver.Resolve(printer);
@@ -78,7 +78,7 @@ public sealed class BrotherPrinterDriver(
 
         var model = BrotherCatalog.Find(printer.Model);
         byte[] Job(PrinterStatusSnapshot? status) => BrotherRasterEncoder.Encode(
-            labels, model, media, resolution.Quality == PrintQuality.High, cutMode, status?.MediaType);
+            labels, model, media, resolution.Quality == PrintQuality.High, cut, status?.MediaType);
 
         if (printer is { ConnectionType: PrinterConnectionType.PrintServer, QueueName: { } queue })
         {
@@ -122,7 +122,7 @@ public sealed class BrotherPrinterDriver(
         IReadOnlyList<SKBitmap> labels,
         BrotherMedia media,
         PrintResolution resolution,
-        CutMode cutMode,
+        CutSettings cut,
         Func<PrintStage, Task> onStage,
         CancellationToken cancellationToken)
     {
@@ -143,7 +143,7 @@ public sealed class BrotherPrinterDriver(
 
         await onStage(PrintStage.Sending);
         var data = BrotherRasterEncoder.Encode(
-            labels, model, media, resolution.Quality == PrintQuality.High, cutMode, before?.MediaType);
+            labels, model, media, resolution.Quality == PrintQuality.High, cut, before?.MediaType);
         var result = await usb.PrintAsync(printer.UsbIdentifier, data, labels.Count, cancellationToken);
 
         return !result.IsSuccess ? PrintOutcome.Failure(result.ErrorMessage ?? "Could not send to the printer.")

@@ -437,7 +437,21 @@
       "ChainPrinting": "Chain printing",
       "ChainPrintingHint": "Cuts between labels but keeps the last one in the printer until the next print or the feed button. Saves the blank tape the printer feeds at the start of each job.",
       "CutMarks": "Cut marks",
-      "CutMarksHint": "No cutting: all labels print as one strip with a dashed line at each cut, to cut by hand."
+      "CutMarksHint": "No cutting: all labels print as one strip with a dashed line at each cut, to cut by hand.",
+      "Custom": "Custom…",
+      "CustomHint": "Sets each cut yourself, starting from the option chosen before."
+    },
+    "cutSettings": {
+      "cutOff": "Cut labels off",
+      "cutEvery": "After every … labels",
+      "halfCut": "Half cut between labels",
+      "cutMarks": "Dashed cut marks instead of cuts",
+      "afterLast": "After the last label",
+      "afterLastCut": "Feed out and cut off",
+      "afterLastFeed": "Feed out, don't cut",
+      "afterLastKeep": "Keep in the printer until the next print",
+      "summaryCutEvery_one": "Cut off after every label",
+      "summaryCutEvery_other": "Cut off after every {{count}} labels"
     },
     "bulk": {
       "title": "Bulk print: {{name}}",
@@ -684,6 +698,8 @@
     "networkSearchNone": "No label printer answered. Check that it's switched on and in the same network as the Tapeory server, or enter its address. In a Docker container the search only works with the host's network.",
     "networkSearchSaved": "Already added as \"{{name}}\"",
     "networkSearchErrorFallback": "The network search failed.",
+    "description": "Description",
+    "descriptionHint": "What it is for, where it stands, which tape it usually holds. Everyone who can print sees it.",
     "enabled": "Enabled",
     "loading": "Loading printers…",
     "empty": "No printers configured yet.",
@@ -719,7 +735,8 @@
     "elsewhereNote": "Connected to {{name}}. Test and print from Tapeory on that computer."
   },
   "footer": {
-    "copyright": "© {{year}} by"
+    "copyright": "© {{year}} by",
+    "agentGuide": "Printing from scripts and AI agents"
   },
   "settings": {
     "title": "Settings",
@@ -805,7 +822,18 @@
     "usersDeleteTemplatesToo": "Delete them too",
     "usersDeleteAction": "Delete account",
     "guestPrinting": "Allow designing and printing without signing in",
-    "guestPrintingHint": "Anyone who can reach Tapeory can then see, copy and print public templates, including those from before accounts existed, and make new ones, which are public too. Their jobs appear in the print history as “Guest”. The print history, printers and settings still need an account."
+    "guestPrintingHint": "Anyone who can reach Tapeory can then see, copy and print public templates, including those from before accounts existed, and make new ones, which are public too. Their jobs appear in the print history as “Guest”. The print history, printers and settings still need an account.",
+    "tokens": "Access tokens",
+    "tokensIntro": "A token lets a script or an AI agent design and print labels as you, without your password. It can't change printers, settings or accounts.",
+    "tokensGuide": "How to print with it",
+    "tokensCreated": "Token for {{name}}:",
+    "tokensCreatedHint": "Copy it now: it isn't shown again. It works until you delete it here, also after you change your password.",
+    "tokensName": "What it is for",
+    "tokensNamePlaceholder": "e.g. Lab assistant",
+    "tokensCreate": "Create token",
+    "tokensLastUsed": "last used {{when}}",
+    "tokensNeverUsed": "never used",
+    "tokensDeleteConfirm": "Delete the token “{{name}}”? Whatever uses it can't print any more."
   },
   "setup": {
     "title": "Welcome to Tapeory",

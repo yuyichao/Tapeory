@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Tapeory.Api.Data;
 using Tapeory.Api.Data.Entities;
+using Tapeory.Api.Printing;
 using Tapeory.Api.Printers;
 using Tapeory.Api.PrintJobs;
 using Tapeory.Api.Stats;
@@ -159,6 +160,45 @@ public sealed class PrintJobsControllerTests(TapeoryWebApplicationFactory factor
         {
             var created = await response.Content.ReadFromJsonAsync<PrintJobResponse>(JsonOptions);
             Assert.Equal(quality, created!.Quality);
+        }
+    }
+
+    [Theory]
+    [InlineData("PT-P750W", "{\"cutEvery\":3,\"halfCut\":true}", null, HttpStatusCode.Created)]
+    [InlineData("PT-P750W", "{\"cutEvery\":3,\"halfCut\":true}", "Custom", HttpStatusCode.Created)]
+    [InlineData("PT-P750W", "{\"cutEvery\":0,\"afterLast\":\"Keep\"}", null, HttpStatusCode.Created)]
+    [InlineData("PT-P750W", "{\"cutEvery\":3}", "AutoCut", HttpStatusCode.BadRequest)]
+    [InlineData("PT-P750W", "{\"cutEvery\":-1}", null, HttpStatusCode.BadRequest)]
+    [InlineData("PT-P750W", "{\"afterLast\":\"Shred\"}", null, HttpStatusCode.BadRequest)]
+    [InlineData("PT-P750W", "null", "Custom", HttpStatusCode.BadRequest)]
+    [InlineData("QL-500", "{}", null, HttpStatusCode.BadRequest)]
+    public async Task CreatePrintJob_TakesItsOwnCutSettings(string model, string cut, string? cutMode, HttpStatusCode expected)
+    {
+        var printer = await (await _client.PostAsJsonAsync(
+            "/api/printers",
+            new CreatePrinterRequest(UniqueName("Printer"), model, "IpAddress", "127.0.0.1", 9100, null, null, null, null, false),
+            JsonOptions)).Content.ReadFromJsonAsync<PrinterResponse>(JsonOptions);
+        var template = await CreateTemplateWithFieldAsync(required: false);
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/print-jobs",
+            new
+            {
+                templateId = template.Id,
+                printerId = printer!.Id,
+                items = new[] { new { quantity = 1 } },
+                cutMode,
+                cut = System.Text.Json.Nodes.JsonNode.Parse(cut)
+            },
+            JsonOptions);
+
+        Assert.Equal(expected, response.StatusCode);
+
+        if (expected == HttpStatusCode.Created)
+        {
+            var created = await response.Content.ReadFromJsonAsync<PrintJobResponse>(JsonOptions);
+            Assert.Equal("Custom", created!.CutMode);
+            Assert.Equal(CutSettings.FromJson(cut), created.Cut);
         }
     }
 

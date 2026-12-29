@@ -83,7 +83,7 @@ public sealed class BrotherPrinterDriverTests : IDisposable
             Enumerable.Repeat(_label, copies).ToList(),
             BrotherCatalog.Find("PT-P750W").Media.Single(media => media.Id == "tze-9"),
             PrinterCapabilities.Standard,
-            CutMode.AutoCut,
+            new CutSettings(),
             stage =>
             {
                 stages.Add(stage);
@@ -146,7 +146,7 @@ public sealed class BrotherPrinterDriverTests : IDisposable
 
         var outcome = await driver.PrintAsync(
             PtPrinter(), [strip], BrotherCatalog.Find("PT-P750W").Media.Single(media => media.Id == "tze-9"),
-            PrinterCapabilities.Standard, CutMode.AutoCut, _ => Task.CompletedTask, CancellationToken.None);
+            PrinterCapabilities.Standard, new CutSettings(), _ => Task.CompletedTask, CancellationToken.None);
 
         Assert.True(outcome is { IsSuccess: true, Confirmed: true }, outcome.ErrorMessage);
     }
@@ -193,7 +193,7 @@ public sealed class BrotherPrinterDriverTests : IDisposable
             Enumerable.Repeat(_label, copies).ToList(),
             BrotherCatalog.Find("PT-P750W").Media.Single(media => media.Id == "tze-9"),
             PrinterCapabilities.Standard,
-            CutMode.AutoCut,
+            new CutSettings(),
             _ => Task.CompletedTask,
             CancellationToken.None);
     }
@@ -326,7 +326,7 @@ public sealed class BrotherPrinterDriverTests : IDisposable
 
         var outcome = await driver.PrintAsync(
             PtPrinter(), [_label], BrotherCatalog.Find("PT-P750W").Media.Single(media => media.Id == "hse-23.6"),
-            PrinterCapabilities.Standard, CutMode.AutoCut, _ => Task.CompletedTask, CancellationToken.None);
+            PrinterCapabilities.Standard, new CutSettings(), _ => Task.CompletedTask, CancellationToken.None);
 
         Assert.Equal(printed, outcome.IsSuccess);
     }
@@ -354,7 +354,7 @@ public sealed class BrotherPrinterDriverTests : IDisposable
         var stages = new List<PrintStage>();
         var outcome = await Driver(new ScriptedStatusReader([null])).PrintAsync(
             printer, [label], model.Media.Single(media => media.Id == "dk-62"), PrinterCapabilities.Resolutions(printer.Model)[0],
-            CutMode.AutoCut, stage => { stages.Add(stage); return Task.CompletedTask; }, CancellationToken.None);
+            new CutSettings(), stage => { stages.Add(stage); return Task.CompletedTask; }, CancellationToken.None);
 
         Assert.True(outcome.IsSuccess, outcome.ErrorMessage);
         Assert.Equal([PrintStage.Sending], stages);

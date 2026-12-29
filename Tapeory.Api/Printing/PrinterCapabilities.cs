@@ -57,4 +57,26 @@ public static class PrinterCapabilities
             ? [CutMode.AutoCut, CutMode.HalfCut, CutMode.AutoAndHalfCut, CutMode.CutAtEnd, CutMode.ChainPrinting, CutMode.CutMarks]
             : [CutMode.AutoCut, CutMode.CutAtEnd, CutMode.ChainPrinting, CutMode.CutMarks];
     }
+
+    /// <summary>What <see cref="CutMode.Custom"/> can set on this model; null for the ones that can't
+    /// do more than their cutting options.</summary>
+    public static CutCapabilities? CustomCut(string? model)
+    {
+        var brother = BrotherCatalog.Find(model);
+
+        if (!brother.AutoCut || !brother.CutEvery)
+        {
+            return null;
+        }
+
+        if (brother.IsQl)
+        {
+            return new CutCapabilities(byte.MaxValue, HalfCut: false, [AfterLastLabel.Cut, AfterLastLabel.Feed]);
+        }
+
+        // A PT-P950NW cuts off what it feeds out, also with auto cut off.
+        return brother.Family == BrotherFamily.Pt360
+            ? new CutCapabilities(byte.MaxValue, brother.HalfCut, [AfterLastLabel.Cut, AfterLastLabel.Keep])
+            : new CutCapabilities(99, brother.HalfCut, [AfterLastLabel.Cut, AfterLastLabel.Feed, AfterLastLabel.Keep]);
+    }
 }

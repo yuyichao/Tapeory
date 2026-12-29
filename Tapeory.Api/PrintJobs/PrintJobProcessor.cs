@@ -34,6 +34,10 @@ public sealed class PrintJobProcessor(
     /// <summary>How many labels go to the printer in one transmission.</summary>
     public const int LabelsPerBatch = 25;
 
+    /// <summary>Labels that are cut off several at a time aren't split between two transmissions.</summary>
+    public static int LabelsInBatch(int cutEvery) =>
+        cutEvery > 1 ? cutEvery * Math.Max(1, LabelsPerBatch / cutEvery) : LabelsPerBatch;
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         while (!stoppingToken.IsCancellationRequested)
@@ -131,6 +135,8 @@ public sealed class PrintJobProcessor(
             };
             var printing = job.Printer is { Enabled: true };
             var resolution = printing ? PrinterCapabilities.Resolve(job.Printer!.Model, job.Quality) : null;
+            var cut = CutSettings.For(job);
+            var labelsPerBatch = LabelsInBatch(cut.CutEvery);
             var items = job.Items.OrderBy(item => item.Id).ToList();
             var anyItemFailed = false;
             var stoppedByUser = false;
@@ -154,7 +160,7 @@ public sealed class PrintJobProcessor(
 
                 try
                 {
-                    while (next < items.Count && (labels.Count == 0 || labels.Count + items[next].Quantity <= LabelsPerBatch) && batch.Count < LabelsPerBatch)
+                    while (next < items.Count && (labels.Count == 0 || labels.Count + items[next].Quantity <= labelsPerBatch) && batch.Count < labelsPerBatch)
                     {
                         var item = items[next++];
 
@@ -222,7 +228,7 @@ public sealed class PrintJobProcessor(
                             labels,
                             media!,
                             resolution!,
-                            job.CutMode,
+                            cut,
                             async stage =>
                             {
                                 var status = stage == PrintStage.Sending ? PrintJobStatus.Sending : PrintJobStatus.Printing;

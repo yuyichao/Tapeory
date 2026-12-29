@@ -26,6 +26,7 @@ public sealed class PrintersController(
 {
     private const int MaxNameLength = 200;
     private const int MaxQueueNameLength = 127;
+    private const int MaxDescriptionLength = 2000;
 
     [HttpGet]
     [AllowGuests]
@@ -86,7 +87,7 @@ public sealed class PrintersController(
     {
         var validationError = Validate(
             request.Name, request.ConnectionType, request.Address, request.PrintServerAddress, request.Port,
-            request.QueueName, request.UsbIdentifier);
+            request.QueueName, request.UsbIdentifier, request.Description);
 
         if (validationError is not null)
         {
@@ -105,7 +106,7 @@ public sealed class PrintersController(
     {
         var validationError = Validate(
             request.Name, request.ConnectionType, request.Address, request.PrintServerAddress, request.Port,
-            request.QueueName, request.UsbIdentifier);
+            request.QueueName, request.UsbIdentifier, request.Description);
 
         if (validationError is not null)
         {
@@ -264,7 +265,7 @@ public sealed class PrintersController(
 
         using var _ = label;
         var result = await driver.PrintAsync(
-            printer, [label], media, resolution, PrinterCapabilities.CutModes(printer.Model)[0],
+            printer, [label], media, resolution, CutSettings.For(PrinterCapabilities.CutModes(printer.Model)[0]),
             _ => Task.CompletedTask, cancellationToken);
         await printers.RecordConnectionResultAsync(
             printer, new ConnectionTestResult(result.IsSuccess, result.ErrorMessage), cancellationToken);
@@ -274,7 +275,7 @@ public sealed class PrintersController(
 
     private static string? Validate(
         string? name, string? connectionType, string? address, string? printServerAddress, int? port,
-        string? queueName, string? usbIdentifier)
+        string? queueName, string? usbIdentifier, string? description)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -284,6 +285,11 @@ public sealed class PrintersController(
         if (name.Length > MaxNameLength)
         {
             return $"Name must be {MaxNameLength} characters or fewer.";
+        }
+
+        if (description?.Length > MaxDescriptionLength)
+        {
+            return $"The description must be {MaxDescriptionLength} characters or fewer.";
         }
 
         if (!Enum.TryParse<PrinterConnectionType>(connectionType, true, out var parsedType))

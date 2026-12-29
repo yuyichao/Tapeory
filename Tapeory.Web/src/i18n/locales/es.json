@@ -445,7 +445,22 @@
       "ChainPrinting": "Impresión en cadena",
       "ChainPrintingHint": "Corta entre etiquetas pero deja la última en la impresora hasta la siguiente impresión o el botón de avance. Ahorra la cinta en blanco que la impresora avanza al inicio de cada trabajo.",
       "CutMarks": "Marcas de corte",
-      "CutMarksHint": "Sin corte: todas las etiquetas se imprimen en una tira, con una línea discontinua en cada corte, para cortar a mano."
+      "CutMarksHint": "Sin corte: todas las etiquetas se imprimen en una tira, con una línea discontinua en cada corte, para cortar a mano.",
+      "Custom": "Personalizado…",
+      "CustomHint": "Ajusta cada corte por separado, a partir de la opción elegida antes."
+    },
+    "cutSettings": {
+      "cutOff": "Cortar las etiquetas",
+      "cutEvery": "Cada … etiquetas",
+      "halfCut": "Medio corte entre etiquetas",
+      "cutMarks": "Marcas de corte discontinuas en lugar de cortes",
+      "afterLast": "Después de la última etiqueta",
+      "afterLastCut": "Expulsar y cortar",
+      "afterLastFeed": "Expulsar sin cortar",
+      "afterLastKeep": "Dejar en la impresora hasta la próxima impresión",
+      "summaryCutEvery_one": "Cortar después de cada etiqueta",
+      "summaryCutEvery_many": "Cortar cada {{count}} etiquetas",
+      "summaryCutEvery_other": "Cortar cada {{count}} etiquetas"
     },
     "bulk": {
       "title": "Impresión en serie: {{name}}",
@@ -700,6 +715,8 @@
     "networkSearchNone": "No respondió ninguna impresora de etiquetas. Comprueba que esté encendida y en la misma red que el servidor de Tapeory, o introduce su dirección. En un contenedor de Docker, la búsqueda solo funciona con la red del host.",
     "networkSearchSaved": "Ya añadida como «{{name}}»",
     "networkSearchErrorFallback": "Error al buscar en la red.",
+    "description": "Descripción",
+    "descriptionHint": "Para qué sirve, dónde está, qué cinta suele llevar. La ve cualquiera que pueda imprimir.",
     "enabled": "Habilitada",
     "loading": "Cargando impresoras…",
     "empty": "Todavía no hay impresoras configuradas.",
@@ -735,7 +752,8 @@
     "elsewhereNote": "Conectada a {{name}}. Prueba e imprime con Tapeory en ese ordenador."
   },
   "footer": {
-    "copyright": "© {{year}} por"
+    "copyright": "© {{year}} por",
+    "agentGuide": "Imprimir desde scripts y agentes de IA"
   },
   "settings": {
     "title": "Configuración",
@@ -821,7 +839,18 @@
     "usersDeleteTemplatesToo": "Eliminarlas también",
     "usersDeleteAction": "Eliminar cuenta",
     "guestPrinting": "Permitir diseñar e imprimir sin iniciar sesión",
-    "guestPrintingHint": "Cualquiera que tenga acceso a Tapeory podrá ver, copiar e imprimir las plantillas públicas, incluidas las anteriores a las cuentas, y crear otras nuevas, que también serán públicas. Sus trabajos aparecen en el historial como «Guest». El historial, las impresoras y la configuración siguen necesitando una cuenta."
+    "guestPrintingHint": "Cualquiera que tenga acceso a Tapeory podrá ver, copiar e imprimir las plantillas públicas, incluidas las anteriores a las cuentas, y crear otras nuevas, que también serán públicas. Sus trabajos aparecen en el historial como «Guest». El historial, las impresoras y la configuración siguen necesitando una cuenta.",
+    "tokens": "Tokens de acceso",
+    "tokensIntro": "Con un token, un script o un agente de IA puede diseñar e imprimir etiquetas en tu nombre, sin tu contraseña. No puede cambiar impresoras, configuración ni cuentas.",
+    "tokensGuide": "Cómo imprimir con él",
+    "tokensCreated": "Token para {{name}}:",
+    "tokensCreatedHint": "Cópialo ahora: no se vuelve a mostrar. Sirve hasta que lo elimines aquí, también después de cambiar la contraseña.",
+    "tokensName": "Para qué es",
+    "tokensNamePlaceholder": "p. ej. Asistente del laboratorio",
+    "tokensCreate": "Crear token",
+    "tokensLastUsed": "último uso {{when}}",
+    "tokensNeverUsed": "nunca usado",
+    "tokensDeleteConfirm": "¿Eliminar el token «{{name}}»? Lo que lo use ya no podrá imprimir."
   },
   "setup": {
     "title": "Te damos la bienvenida a Tapeory",

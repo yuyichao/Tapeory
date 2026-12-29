@@ -8,7 +8,7 @@ describe("Footer", () => {
     void i18n.changeLanguage("en");
   });
 
-  it("shows only the copyright, linking Tunefish to its GitHub repositories", () => {
+  it("shows the copyright, linking Tunefish to its GitHub repositories, and the guide for agents", () => {
     render(<Footer />);
 
     const year = new Date().getFullYear();
@@ -17,6 +17,7 @@ describe("Footer", () => {
       "href",
       "https://github.com/Tunefish92?tab=repositories",
     );
+    expect(screen.getByRole("link", { name: "Printing from scripts and AI agents" })).toHaveAttribute("href", "/llms.txt");
   });
 
   it("translates the copyright but keeps the name", async () => {

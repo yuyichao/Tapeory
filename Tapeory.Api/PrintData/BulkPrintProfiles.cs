@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Tapeory.Api.Data;
 using Tapeory.Api.Data.Entities;
+using Tapeory.Api.Printing;
 
 namespace Tapeory.Api.PrintData;
 
@@ -17,6 +18,7 @@ public sealed record BulkPrintProfileColumn(string Field, int Column, string? He
 /// <param name="Separator">As in <see cref="PrintDataResponse.Separator"/>; null for an Excel file.</param>
 /// <param name="Url">The web address the data comes from, instead of a file; with an optional
 /// request header (<paramref name="UrlHeaderName"/>, <paramref name="UrlHeaderValue"/>).</param>
+/// <param name="Cut">The settings behind the cut mode "Custom".</param>
 /// <param name="Copies">How many times each label is printed (on top of a copies column).</param>
 /// <param name="Numbering">How the labels are numbered, instead of coming from data.</param>
 /// <param name="Strip">Set when the labels are printed as one strip.</param>
@@ -38,7 +40,8 @@ public sealed record BulkPrintProfileSettings(
     string? UrlHeaderName = null,
     string? UrlHeaderValue = null,
     BulkPrintNumbering? Numbering = null,
-    BulkPrintStrip? Strip = null);
+    BulkPrintStrip? Strip = null,
+    CutSettings? Cut = null);
 
 /// <summary>Labels the web app numbers itself, without data (numbering.ts there works them out).</summary>
 /// <param name="Combine">"nested" (every combination of the variables) or "parallel".</param>

@@ -1,3 +1,5 @@
+using Tapeory.Api.Printing;
+
 namespace Tapeory.Api.PrintJobs;
 
 /// <param name="Strip">Prints several labels as one long one, instead of <paramref name="FieldValues"/>;
@@ -8,14 +10,16 @@ public sealed record PrintJobItemRequest(Dictionary<string, string>? FieldValues
 /// PrinterName is used as-is only when PrinterId is omitted — e.g. no printers are configured
 /// yet, or the user just wants a label for a manual/offline print. Quality ("Standard" or
 /// "High") must be one the printer supports; it defaults to Standard. CutMode ("AutoCut",
-/// "HalfCut", "AutoAndHalfCut", "CutAtEnd", "ChainPrinting" or "CutMarks") defaults to AutoCut.</summary>
+/// "HalfCut", "AutoAndHalfCut", "CutAtEnd", "ChainPrinting" or "CutMarks") defaults to AutoCut; Cut
+/// sets the cutter's settings one by one instead ("Custom").</summary>
 public sealed record CreatePrintJobRequest(
     int TemplateId,
     int? PrinterId,
     string? PrinterName,
     List<PrintJobItemRequest>? Items,
     string? Quality = null,
-    string? CutMode = null);
+    string? CutMode = null,
+    CutSettings? Cut = null);
 
 /// <summary>Jobs still queued or printing are left alone and counted in SkippedInProgress.</summary>
 public sealed record DeleteAllPrintJobsResponse(int Deleted, int SkippedInProgress);
@@ -49,4 +53,6 @@ public sealed record PrintJobResponse(
     string? ErrorMessage,
     DateTimeOffset CreatedAt,
     DateTimeOffset? CompletedAt,
-    List<PrintJobItemResponse> Items);
+    List<PrintJobItemResponse> Items,
+    // The settings behind the cut mode "Custom".
+    CutSettings? Cut = null);

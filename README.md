@@ -76,8 +76,8 @@ upload, and print job stays with you.
 
 **Printing**
 - Print form with values for each field, quantity, printer choice, print quality, cutting
-  (auto cut, half cut, both together, cut at end, chain printing, cut marks), and a preview that
-  updates as you type
+  (auto cut, half cut, both together, cut at end, chain printing, cut marks, or each cut by
+  itself), and a preview that updates as you type
 - **Quick print:** type a text and print it without making a template, on the tape that is in the
   printer, as large as it fits and as long as it needs
 - **Bulk printing:** one label per row of an Excel, CSV or text file, or numbered labels,
@@ -313,8 +313,10 @@ language, theme, units, and the default printer.
 
 ## Printers
 
-Add printers on the **Printers** page, then pick one when printing. Tapeory prints on Brother
-P-touch (PT) and QL label printers; [docs/printers.md](docs/printers.md) lists every supported
+Add printers on the **Printers** page, then pick one when printing. A description, such as where
+the printer stands and which tape it usually holds, shows below it in the print forms.
+
+Tapeory prints on Brother P-touch (PT) and QL label printers; [docs/printers.md](docs/printers.md) lists every supported
 model and how to connect it. Choose the model from the list so Tapeory knows its print head,
 media, resolutions and cutting options; USB-only models print from the computer they're plugged
 into (see below) or through a CUPS server.
@@ -437,8 +439,8 @@ read as UTF-8, or as Windows-1252 if they aren't (what Excel on Windows saves).
 ## Users
 
 The first account, created right after the database setup, is the **administrator**. Once it
-exists, everyone has to sign in, unless you allow some use without it (see below). Administrators add more accounts in **Settings → Users** and give
-each one a role:
+exists, everyone has to sign in, unless you allow some use without it (see below). Administrators
+add more accounts in **Settings → Users** and give each one a role:
 
 | Role | Can do |
 | --- | --- |
@@ -478,6 +480,15 @@ off by default. Anyone who can reach Tapeory can then:
 The print history, printers, settings, template files (import and download), bulk print profiles and
 bulk printing from a web address still need an account. Addresses and folders of the server and its
 printers aren't shown.
+
+**Scripts and AI agents** can design and print labels without the web pages. Your server explains how
+at `/llms.txt`, a page anyone can read: point an agent to it (`http://<your server>/llms.txt`), and it
+finds the printers with their descriptions, previews a label and prints it. Unless Tapeory is open or
+printing without signing in is allowed, it needs an **access token**, which any account can create in
+**Settings → Access tokens**. With one, an agent prints as that account and can use its templates, but
+can't change printers, settings or accounts, even if the account is an administrator's. A token is
+shown once, works until it is deleted (also after a new password), and stops while the account is
+disabled.
 
 **Upgrading from 0.3 or older:** existing installs stay open, as before, until someone creates
 the first account. A banner at the top of every page offers to create it.

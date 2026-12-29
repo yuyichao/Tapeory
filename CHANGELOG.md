@@ -40,6 +40,19 @@ versions may include breaking changes.
   `/api/print-jobs/quick/preview`.
 - Cutting: **Auto cut and half cut** together, on the P-touch printers with a half cut. Each label
   is cut off and has a half-cut tab at its edge to peel it by.
+- Web app: **Custom…** in the cutting options sets each cut by itself: cut off after every so many
+  labels, half cut, cut marks, and whether the last label is cut off, only fed out, or stays in the
+  printer. For example, strips of ten labels with a half cut between them. It shows what the printer
+  can do, starts from the option chosen before, and is saved in bulk print profiles. The API has it
+  as `cut` in print jobs, and the printers as `customCut`.
+- Web app: a printer can have a **description**: what it is for, where it stands, or which tape it
+  usually holds. It shows on the Printers page and below the printer in the print forms, and the
+  API has it as `description`. The desktop app doesn't show it yet, and keeps it when it saves a
+  printer.
+- **Printing from scripts and AI agents:** the server explains its API for printing at `/llms.txt`,
+  which anyone can read, with how to get in. The web pages and refused requests point to it.
+- **Access tokens** (Settings → Access tokens) let a script or an agent design and print labels as an
+  account, without its password and without its other rights: `Authorization: Bearer tapeory_…`.
 
 ### Changed
 - Once accounts exist, `/api/health` tells the server's storage folder only to signed-in accounts.
@@ -62,6 +75,8 @@ versions may include breaking changes.
   strip, which is cut off after the last one.
 - More than 99 labels in one strip (half cut, cut at end) on 180 dpi P-touch printers.
 - A label of more than about half a metre could be reported as failed while it was still printing.
+- With SQLite from the system (`UseSystemLibraries`), deleting an account left its bulk print
+  profiles in the database.
 
 ## [0.7.2] - 2026-12-28
 

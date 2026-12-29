@@ -7,6 +7,7 @@ import { SUPPORTED_LANGUAGES, type SupportedLanguage } from "../i18n";
 import { StatisticsCard } from "./StatisticsCard";
 import { BackupCard } from "./BackupCard";
 import { UsersCard } from "./UsersCard";
+import { ApiTokensCard } from "./ApiTokensCard";
 import { useAuth } from "../auth/AuthContext";
 import "./settings.css";
 
@@ -136,6 +137,17 @@ export function SettingsPage() {
         }
       />
       </>
+      )}
+
+      {user && (
+        <ApiTokensCard
+          icon={
+            <SectionIcon>
+              <circle cx="8" cy="15" r="4.5" />
+              <path d="M11.2 11.8 20 3M16 7l3 3M13.5 9.5l2 2" />
+            </SectionIcon>
+          }
+        />
       )}
 
       {user?.role === "Admin" && (
