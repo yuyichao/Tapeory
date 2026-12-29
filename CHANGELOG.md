@@ -33,6 +33,9 @@ versions may include breaking changes.
   it as `GET /api/printers/network`.
 - Web app: **Tape in a printer** next to the label's height in the editor asks a printer which tape
   is loaded and sets the height to it, also to heat-shrink tube when the cassette says it holds some.
+- Web app: after changing the tape in a printer, a button asks it again: beside the tape of the quick
+  print, beside **Tape in a printer** in the editor, and in the warning of the print pages that
+  another tape is loaded.
 - Web app: **Quick print** on the Templates page prints a text without making a template. The label
   takes the height of the tape in the printer, the text is as large as fits, and the label is as
   long as the text; font size, length, font and tape can also be set. Such a job shows up in the

@@ -251,6 +251,34 @@
   font-size: var(--fs-sm);
 }
 
+.print-form__warning p {
+  margin: 0;
+}
+
+.print-form__warning .btn {
+  margin-top: 0.5rem;
+}
+
+/* The tape, with the button that asks the printer again. */
+.tape-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.35rem 0.5rem;
+}
+
+.tape-field select {
+  width: 100%;
+}
+
+.tape-field__message {
+  grid-column: 1 / -1;
+}
+
+.tape-field__message:empty {
+  display: none;
+}
+
 .print-form__hint {
   font-size: var(--fs-xs);
   color: var(--color-text-muted);

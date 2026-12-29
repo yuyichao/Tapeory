@@ -70,6 +70,34 @@ describe("LoadedTapeSelect", () => {
     await waitFor(() => expect(onChange).toHaveBeenLastCalledWith({ heightMm: 24, media: "tze-24" }));
   });
 
+  it("asks the printer chosen last again at the press of a button", async () => {
+    const onChange = vi.fn();
+    const tapes: Record<number, number> = { 1: 12, 2: 9 };
+    stubPrinters([printer(1, "Lab"), printer(2, "Office")], tapes);
+    render(<LoadedTapeSelect onChange={onChange} />);
+    expect(await screen.findByRole("button", { name: "Choose a printer first" })).toBeDisabled();
+
+    await choose("Lab");
+    await screen.findByText("Lab: 12 mm");
+    tapes[1] = 24;
+    fireEvent.click(screen.getByRole("button", { name: "Read the tape in Lab again" }));
+
+    await waitFor(() => expect(onChange).toHaveBeenLastCalledWith({ heightMm: 24, media: "tze-24" }));
+  });
+
+  it("can ask the printer the label was started for right away", async () => {
+    const onChange = vi.fn();
+    stubPrinters([printer(1, "Lab"), printer(2, "Office")], { 1: 12, 2: 36 });
+    // Which one it is may come in after the editor is there.
+    const { rerender } = render(<LoadedTapeSelect onChange={onChange} />);
+    await screen.findByRole("button", { name: "Choose a printer first" });
+    rerender(<LoadedTapeSelect onChange={onChange} startPrinterId={2} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Read the tape in Office again" }));
+
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith({ heightMm: 36, media: "tze-36" }));
+  });
+
   it("leaves the label alone when the printer doesn't say", async () => {
     const onChange = vi.fn();
     stubPrinters([printer(1, "Lab")], { 1: null });

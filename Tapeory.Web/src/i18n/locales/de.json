@@ -979,5 +979,11 @@
     "severalVersions": "Änderungen aus {{count}} Versionen, die neueste zuerst:",
     "allNotes": "Versionshinweise auf GitHub",
     "close": "Alles klar"
+  },
+  "tapeRefresh": {
+    "label": "Band in {{printer}} neu abfragen",
+    "choosePrinter": "Zuerst einen Drucker auswählen",
+    "check": "Erneut prüfen",
+    "checking": "Wird geprüft…"
   }
 }

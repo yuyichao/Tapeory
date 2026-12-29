@@ -4,6 +4,7 @@ import { listFonts } from "../api/fonts";
 import type { QuickLabelRequest } from "../api/printJobs";
 import { usesRolls } from "../api/printers";
 import { getMediaPreset, MEDIA_PRESETS, presetForLoadedTape, type MediaGroup, type MediaPreset } from "../editor/brotherMedia";
+import { RefreshTapeButton } from "../components/RefreshTapeButton";
 import { defaultFontFamily } from "../editor/document";
 import { FontFamilySelect } from "../editor/FontFamilySelect";
 import { useUnits } from "../settings/AppSettingsContext";
@@ -87,35 +88,54 @@ export type QuickLabel = ReturnType<typeof useQuickLabel>;
 export function TapeSelect({ label }: { label: QuickLabel }) {
   const { t } = useTranslation();
   const units = useUnits();
-  const { asking, loaded, byHand, fallback, groups, setChosenMedia } = label;
+  const { asking, loaded, byHand, fallback, groups, setChosenMedia, options } = label;
+  const printer = options.selectedPrinter?.name;
 
   function tapeName(preset: MediaPreset): string {
     return `${units.dimension(preset.heightMm)}${preset.code ? ` · ${preset.code}` : ""}`;
   }
 
+  // Says what came in, as a tape chosen by hand stays chosen.
+  const message =
+    options.refresh === "asking"
+      ? t("editor.loadedTape.asking")
+      : options.refresh === "answered"
+        ? loaded
+          ? t("editor.loadedTape.found", { printer, size: tapeName(loaded) })
+          : t("editor.loadedTape.unknown", { printer })
+        : null;
+
   return (
-    <label className="properties-field">
-      {t("printing.quickPrint.tape")}
-      <select
-        value={byHand?.id ?? (asking || loaded ? LOADED : fallback.id)}
-        onChange={(e) => setChosenMedia(e.target.value === LOADED ? null : e.target.value)}
-      >
-        {(asking || loaded) && (
-          <option value={LOADED}>
-            {loaded ? t("printing.quickPrint.tapeLoaded", { size: tapeName(loaded) }) : t("printing.quickPrint.tapeAsking")}
-          </option>
-        )}
-        {groups.map((group) => (
-          <optgroup key={group} label={t(`editor.mediaGroup.${group}`)}>
-            {MEDIA_PRESETS.filter((preset) => preset.group === group).map((preset) => (
-              <option key={preset.id} value={preset.id}>
-                {tapeName(preset)}
-              </option>
-            ))}
-          </optgroup>
-        ))}
-      </select>
-    </label>
+    <div className="tape-field">
+      <label className="properties-field">
+        {t("printing.quickPrint.tape")}
+        <select
+          value={byHand?.id ?? (asking || loaded ? LOADED : fallback.id)}
+          onChange={(e) => setChosenMedia(e.target.value === LOADED ? null : e.target.value)}
+        >
+          {(asking || loaded) && (
+            <option value={LOADED}>
+              {loaded ? t("printing.quickPrint.tapeLoaded", { size: tapeName(loaded) }) : t("printing.quickPrint.tapeAsking")}
+            </option>
+          )}
+          {groups.map((group) => (
+            <optgroup key={group} label={t(`editor.mediaGroup.${group}`)}>
+              {MEDIA_PRESETS.filter((preset) => preset.group === group).map((preset) => (
+                <option key={preset.id} value={preset.id}>
+                  {tapeName(preset)}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      {printer !== undefined && (
+        <RefreshTapeButton printer={printer} asking={options.refresh === "asking"} onClick={options.refreshTape} />
+      )}
+      <span className="print-form__hint tape-field__message" role="status">
+        {message}
+      </span>
+    </div>
   );
 }
 

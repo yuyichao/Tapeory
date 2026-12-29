@@ -446,6 +446,33 @@ tbody tr:hover {
 /* ==========================================================================
    Motion
    ========================================================================== */
+/* The round button beside a field with the tape in a printer. */
+.btn.tape-refresh {
+  flex: none;
+  width: 2.4rem;
+  min-width: 0;
+  height: 2.4rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tape-refresh svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.tape-refresh[aria-busy="true"] svg {
+  animation: turn 1s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @keyframes pulse-dot {
   0%,
   100% {

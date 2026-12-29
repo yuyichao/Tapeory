@@ -79,6 +79,17 @@ export function usePrintOptions(labelHeightMm: number | null) {
     return () => window.removeEventListener("focus", askAgain);
   }, []);
 
+  // Asked again by hand: then the answer is worth a message, also if nothing changed.
+  const [refresh, setRefresh] = useState<"asking" | "answered" | null>(null);
+
+  function refreshTape() {
+    setRefresh("asking");
+    setAsked((count) => count + 1);
+  }
+
+  const selectedPrinterId = selectedPrinter?.id;
+  useEffect(() => setRefresh(null), [selectedPrinterId]);
+
   useEffect(() => {
     if (!selectedPrinter) return;
 
@@ -92,6 +103,9 @@ export function usePrintOptions(labelHeightMm: number | null) {
       .catch(() => {
         // The warning is a convenience; without the status, printing still checks the tape.
         if (!cancelled) setLoadedTape({ printerId, mm: null });
+      })
+      .finally(() => {
+        if (!cancelled) setRefresh((state) => (state === "asking" ? "answered" : state));
       });
 
     return () => {
@@ -121,8 +135,8 @@ export function usePrintOptions(labelHeightMm: number | null) {
     setWanted(null);
   }, [wanted, printers]);
 
-  // What a label of this height needs. Not for QL printers: a die-cut label may lie either way round on its roll. The server compares
-  // those before it prints.
+  // What a label of this height needs. Not for QL printers: a die-cut label may lie either way
+  // round on its roll. The server compares those before it prints.
   const loadedTapeMm = loadedTape?.printerId === selectedPrinter?.id ? loadedTape?.mm ?? null : null;
   const loadedTube = loadedTapeMm === null ? null : loadedTape?.tube ?? null;
   // Tube comes in other sizes than tape, and the printer gives them in whole millimetres.
@@ -181,6 +195,9 @@ export function usePrintOptions(labelHeightMm: number | null) {
     ...checkTape(labelHeightMm),
     loadedTapeMm,
     loadedTube,
+    refreshTape,
+    /** How far asking again by hand is; null before that, and after a change of printer. */
+    refresh,
     /** The printers aren't known yet. */
     loading,
     /** The selected printer hasn't answered yet which tape is loaded. */
@@ -226,9 +243,12 @@ export function TapeWarning({ options, labelHeightMm }: { options: PrintOptions;
   const { neededTapeMm, tapeMismatch } = labelHeightMm === undefined ? options : options.checkTape(labelHeightMm);
 
   return tapeMismatch ? (
-    <p className="print-form__warning" role="alert">
-      {t("printing.printTemplate.tapeMismatch", { loaded: options.loadedTapeMm, needed: neededTapeMm })}
-    </p>
+    <div className="print-form__warning">
+      <p role="alert">{t("printing.printTemplate.tapeMismatch", { loaded: options.loadedTapeMm, needed: neededTapeMm })}</p>
+      <button type="button" className="btn btn-sm" disabled={options.refresh === "asking"} onClick={options.refreshTape}>
+        {t(options.refresh === "asking" ? "tapeRefresh.checking" : "tapeRefresh.check")}
+      </button>
+    </div>
   ) : null;
 }
 

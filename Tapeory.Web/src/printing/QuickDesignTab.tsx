@@ -107,6 +107,7 @@ export function QuickDesignTab({ label, heading }: { label: QuickLabel; heading:
         unsaved={{
           document,
           onChange: setDocument,
+          tapePrinterId: options.selectedPrinter?.id,
           onSaveAsTemplate: (current) => navigate("/templates/new", { state: { document: current } satisfies NewTemplateState }),
           actions: (
             <>
