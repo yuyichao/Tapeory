@@ -269,11 +269,11 @@ describe("EditorPage", () => {
     renderPage("/templates/new");
     await screen.findByTestId("label-canvas-stub");
 
-    expect(screen.getByText("Select an object to edit its properties.")).toBeInTheDocument();
+    expect(screen.getByText(/^Select an object to edit its properties\./)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Add Text" }));
 
-    expect(screen.queryByText("Select an object to edit its properties.")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Select an object to edit its properties\./)).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Text" })).toBeInTheDocument();
   });
 

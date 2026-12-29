@@ -186,7 +186,7 @@
       "addBarcode": "Barcode hinzufügen"
     },
     "properties": {
-      "selectPrompt": "Wähle ein Objekt aus, um dessen Eigenschaften zu bearbeiten.",
+      "selectPrompt": "Wähle ein Objekt aus, um dessen Eigenschaften zu bearbeiten. Ein Doppelklick auf einen Text bearbeitet ihn direkt auf dem Etikett.",
       "sectionContent": "Inhalt",
       "sectionFont": "Schrift",
       "sectionLayout": "Größe und Position",
@@ -295,6 +295,9 @@
       "line": "Linie",
       "hidden": "ausgeblendet",
       "delete": "„{{name}}“ löschen"
+    },
+    "inlineText": {
+      "default": "Standardwert von {{field}}"
     }
   },
   "printing": {

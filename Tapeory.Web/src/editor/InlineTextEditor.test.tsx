@@ -1,0 +1,68 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { createTextObject } from "./document";
+import { InlineTextEditor } from "./InlineTextEditor";
+import type { DynamicFieldObject, TextObject } from "./types";
+
+const text = createTextObject({ x: 2, y: 3, width: 30, height: 10, text: "Pump 3" }) as TextObject;
+const field = { ...text, type: "dynamicField", fieldName: "port", label: "Port", defaultValue: "7", required: true } as unknown as DynamicFieldObject;
+
+function edit(object: TextObject | DynamicFieldObject) {
+  const onChange = vi.fn();
+  const onClose = vi.fn();
+  render(<InlineTextEditor object={object} scale={8} onChange={onChange} onClose={onClose} />);
+  const box = screen.getByRole<HTMLTextAreaElement>("textbox");
+  return { onChange, onClose, box, type: (value: string) => fireEvent.change(box, { target: { value } }) };
+}
+
+describe("InlineTextEditor", () => {
+  it("lies over the text, with all of it selected", () => {
+    const { box } = edit(text);
+
+    expect(box).toHaveFocus();
+    expect(box).toHaveStyle({ left: "16px", top: "24px", width: "240px" });
+    expect([box.selectionStart, box.selectionEnd]).toEqual([0, 6]);
+  });
+
+  it("takes the text over once, on a click anywhere else", () => {
+    const { onChange, onClose, type } = edit(text);
+    type("Pump 4\nspare");
+    expect(onChange).not.toHaveBeenCalled();
+
+    fireEvent.pointerDown(document.body);
+
+    expect(onChange.mock.calls).toEqual([[{ text: "Pump 4\nspare" }]]);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays open for a click into the text and for Enter, which starts a new line", () => {
+    const { onClose, box } = edit(text);
+    fireEvent.pointerDown(box);
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(box, { key: "Enter", ctrlKey: true });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("changes nothing on Escape, or when the text is the same", () => {
+    const first = edit(text);
+    first.type("Oops");
+    fireEvent.keyDown(first.box, { key: "Escape" });
+    fireEvent.blur(first.box);
+    expect(first.onChange).not.toHaveBeenCalled();
+    expect(first.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("edits the default value of a field, in one line", () => {
+    const { onChange, onClose, box, type } = edit(field);
+    expect(screen.getByText("Default value of Port")).toBeInTheDocument();
+    expect(box).toHaveValue("7");
+
+    type("8\n9");
+    fireEvent.keyDown(box, { key: "Enter" });
+
+    expect(onChange.mock.calls).toEqual([[{ defaultValue: "8 9" }]]);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});

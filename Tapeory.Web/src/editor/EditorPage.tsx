@@ -543,6 +543,7 @@ export function EditorPage() {
             previewMode={previewMode}
             zoom={zoom}
             unprintable={printArea}
+            readOnly={readOnly}
             onSelect={readOnly ? () => {} : setSelectedId}
             onChange={readOnly ? () => {} : handleObjectChange}
           />

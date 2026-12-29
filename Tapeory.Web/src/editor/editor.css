@@ -128,6 +128,43 @@
   border-radius: var(--r-lg);
 }
 
+/* Texts are edited in a box over the drawing. */
+.label-canvas {
+  position: relative;
+  /* A double tap edits a text; without this, some phones zoom the page instead. */
+  touch-action: manipulation;
+}
+
+.editor-canvas-scroll .inline-text-editor {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  resize: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: 1.5px solid var(--color-primary);
+  transform-origin: 0 0;
+}
+
+.inline-text-editor__caption {
+  position: absolute;
+  z-index: 2;
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--r-sm);
+  background: var(--color-primary);
+  color: #fff;
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  transform: translateY(calc(-100% - 3px));
+  pointer-events: none;
+}
+
 .editor-canvas-scroll canvas {
   border-radius: 4px;
   box-shadow: var(--shadow-lg);

@@ -187,7 +187,7 @@
       "addBarcode": "Añadir código de barras"
     },
     "properties": {
-      "selectPrompt": "Selecciona un objeto para editar sus propiedades.",
+      "selectPrompt": "Selecciona un objeto para editar sus propiedades. Haz doble clic en un texto para editarlo en la etiqueta.",
       "sectionContent": "Contenido",
       "sectionFont": "Fuente",
       "sectionLayout": "Tamaño y posición",
@@ -297,6 +297,9 @@
       "line": "Línea",
       "hidden": "oculto",
       "delete": "Eliminar «{{name}}»"
+    },
+    "inlineText": {
+      "default": "Valor predeterminado de {{field}}"
     }
   },
   "printing": {

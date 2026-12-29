@@ -8,6 +8,11 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Added
+- Web app: double-click a text in the editor (on a touch screen, tap it twice) to edit it right on the
+  label, in its own font and size. For a field, that edits the default value. A click anywhere else
+  finishes, Escape gives the change up.
+
 ## [0.7.2] - 2026-12-28
 
 ### Changed

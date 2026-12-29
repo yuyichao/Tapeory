@@ -17,6 +17,10 @@ interface ObjectShapeProps {
   /** Whether a drag that starts on the object moves it. If not, a finger scrolls the page. */
   movable: boolean;
   onSelect: () => void;
+  /** A double click on a text: edit it where it is. */
+  onEditText?: () => void;
+  /** Its text is being edited in a box over it, so it isn't drawn. */
+  editing?: boolean;
   onChange: (changes: LabelObjectPatch) => void;
   registerNode: (node: Konva.Node | null) => void;
   /** Bumped when a font finishes loading, so text is re-measured with the real font. */
@@ -107,6 +111,9 @@ type CommonShapeProps = {
   preventDefault: boolean;
   onClick: () => void;
   onTap: () => void;
+  onDblClick?: () => void;
+  onDblTap?: () => void;
+  opacity?: number;
   ref: (node: Konva.Node | null) => void;
   onDragEnd: (e: KonvaEventObject<DragEvent>) => void;
 };
@@ -172,6 +179,8 @@ export function ObjectShape({
   previewMode,
   movable,
   onSelect,
+  onEditText,
+  editing = false,
   onChange,
   registerNode,
   fontsVersion = 0,
@@ -198,16 +207,18 @@ export function ObjectShape({
     onDragEnd: (e: KonvaEventObject<DragEvent>) => handleDragEnd(e, onChange),
   };
 
+  const textCommon: CommonShapeProps = { ...common, onDblClick: onEditText, onDblTap: onEditText, opacity: editing ? 0 : 1 };
+
   switch (object.type) {
     case "text":
-      return <TextShape object={object} text={object.text} common={common} onChange={onChange} fontsVersion={fontsVersion} />;
+      return <TextShape object={object} text={object.text} common={textCommon} onChange={onChange} fontsVersion={fontsVersion} />;
 
     case "dynamicField": {
       const displayText = previewMode
         ? object.defaultValue || `[${object.fieldName}]`
         : `{{${object.fieldName}}}`;
 
-      return <TextShape object={object} text={displayText} common={common} onChange={onChange} fontsVersion={fontsVersion} />;
+      return <TextShape object={object} text={displayText} common={textCommon} onChange={onChange} fontsVersion={fontsVersion} />;
     }
 
     case "rect":
