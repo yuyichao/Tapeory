@@ -359,6 +359,57 @@ public sealed class BrotherRasterEncoderTests
         Assert.Equal([(byte)flags, (byte)type, (byte)width], job[information..(information + 3)]);
     }
 
+    [Theory]
+    [InlineData("PT-P750W", 1, new byte[] { 0 })]
+    [InlineData("PT-P750W", 3, new byte[] { 0, 1, 1 })]
+    [InlineData("PT-P950NW", 1, new byte[] { 2 })]
+    [InlineData("PT-P950NW", 3, new byte[] { 0, 1, 2 })]
+    public void Pt_SaysWhichLabelIsTheLast_OnThePtP900Series(string modelName, int labels, byte[] expected)
+    {
+        var model = BrotherCatalog.Find(modelName);
+        using var label = WhiteLabel(1, 64);
+
+        var job = BrotherRasterEncoder.Encode(
+            Enumerable.Repeat(label, labels).ToList(), model, Media(model, "tze-12"), cutMode: CutMode.HalfCut);
+
+        var positions = Enumerable.Range(0, job.Length - 12)
+            .Where(at => job.AsSpan(at, 3).SequenceEqual(new byte[] { 0x1B, 0x69, 0x7A }))
+            .Select(at => job[at + 11]);
+        Assert.Equal(expected, positions);
+    }
+
+    [Theory]
+    [InlineData("PT-P750W", CutMode.HalfCut, 0x40, 0x0C)]
+    [InlineData("PT-P750W", CutMode.CutAtEnd, 0x40, 0x08)]
+    [InlineData("PT-P950NW", CutMode.HalfCut, 0x00, 0x0C)]
+    [InlineData("PT-P950NW", CutMode.CutAtEnd, 0x00, 0x08)]
+    [InlineData("PT-P950NW", CutMode.AutoCut, 0x40, 0x08)]
+    [InlineData("PT-P950NW", CutMode.ChainPrinting, 0x40, 0x00)]
+    public void Pt_TurnsAutoCutOff_WhereItWouldCutJoinedLabelsApart(string modelName, CutMode cutMode, int autoCut, int advanced)
+    {
+        var model = BrotherCatalog.Find(modelName);
+        using var label = WhiteLabel(1, 64);
+
+        var job = BrotherRasterEncoder.Encode([label, label], model, Media(model, "tze-12"), cutMode: cutMode);
+
+        Assert.Equal(autoCut, job[IndexOf(job, [0x1B, 0x69, 0x4D]) + 3]);
+        Assert.Equal(advanced, job[IndexOf(job, [0x1B, 0x69, 0x4B]) + 3]);
+    }
+
+    [Theory]
+    [InlineData("PT-P750W", 99)]
+    [InlineData("PT-P950NW", 120)]
+    public void Pt_JoinsNoMoreLabelsThanTheCommandTakes(string modelName, int joined)
+    {
+        var model = BrotherCatalog.Find(modelName);
+        using var label = WhiteLabel(1, 64);
+
+        var job = BrotherRasterEncoder.Encode(
+            Enumerable.Repeat(label, 120).ToList(), model, Media(model, "tze-12"), cutMode: CutMode.CutAtEnd);
+
+        Assert.Equal(joined, job[IndexOf(job, [0x1B, 0x69, 0x41]) + 3]);
+    }
+
     /// <summary>Brother's table has 16 more pins in the right margin than in the left one, for every
     /// tape and tube, and the raster line starts at the right margin.</summary>
     [Fact]

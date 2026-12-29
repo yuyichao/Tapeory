@@ -19,6 +19,9 @@ versions may include breaking changes.
 - PT-P750W: about one status in a hundred came without the tape size.
 - High quality on P-touch printers: QR codes and other 2D codes could come out with uneven rows, too
   damaged to scan.
+- PT-P950NW: with half cut, every label was cut off by itself. The labels now stay together on one
+  strip, which is cut off after the last one.
+- More than 99 labels in one strip (half cut, cut at end) on 180 dpi P-touch printers.
 - A label of more than about half a metre could be reported as failed while it was still printing.
 
 ## [0.7.2] - 2026-12-28

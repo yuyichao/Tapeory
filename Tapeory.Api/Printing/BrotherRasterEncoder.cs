@@ -55,8 +55,14 @@ public static class BrotherRasterEncoder
             : labelLines;
 
         // ESC i A: full cut after every n labels. Half cut and cut-at-end leave the labels
-        // joined and cut once after the last (the command takes at most 255).
-        var cutEvery = cutMode is CutMode.HalfCut or CutMode.CutAtEnd ? (byte)Math.Min(labels.Count, 255) : (byte)1;
+        // joined and cut once after the last (the command takes at most 99, or 255 at 360 dpi).
+        var mostJoined = model.Family == BrotherFamily.Pt360 ? 255 : 99;
+        var cutEvery = cutMode is CutMode.HalfCut or CutMode.CutAtEnd ? (byte)Math.Min(labels.Count, mostJoined) : (byte)1;
+
+        // ESC i M: a PT-P950NW with auto cut on cuts every label off, whatever ESC i A and half cut
+        // say. Off, it still cuts once after the last label, as that one is fed out (ESC i K).
+        var autoCut = cutMode != CutMode.CutMarks
+                      && !(model.Family == BrotherFamily.Pt360 && cutMode is (CutMode.HalfCut or CutMode.CutAtEnd));
 
         // ESC i K: 0x08 feeds and cuts the last label (chain printing leaves it in the printer),
         // 0x04 half-cuts between labels, 0x40 doubles the resolution along the tape.
@@ -81,9 +87,9 @@ public static class BrotherRasterEncoder
 
             output.Write([0x1B, 0x69, 0x7A, validFlags, typeCode, media.WidthCode, 0x00]); // ESC i z: print information
             output.Write(BitConverter.GetBytes(lines.Count)); // raster line count, little-endian
-            output.Write([page == 0 ? (byte)0 : (byte)1, 0x00]);
+            output.Write([PtPagePosition(model, page, pages.Count), 0x00]);
 
-            output.Write([0x1B, 0x69, 0x4D, cutMode == CutMode.CutMarks ? (byte)0x00 : (byte)0x40]); // ESC i M: auto cut
+            output.Write([0x1B, 0x69, 0x4D, autoCut ? (byte)0x40 : (byte)0x00]); // ESC i M: auto cut
             output.Write([0x1B, 0x69, 0x41, cutEvery]);
             output.Write([0x1B, 0x69, 0x4B, advancedMode]);
             output.Write([0x1B, 0x69, 0x64, (byte)(marginLines & 0xFF), (byte)(marginLines >> 8)]); // ESC i d: margin
@@ -108,6 +114,11 @@ public static class BrotherRasterEncoder
 
         return output.ToArray();
     }
+
+    /// <summary>Where a label is in its job: 0 for the first, 1 for others. The PT-P900 series also
+    /// wants to know the last one (2), also when it's the only one.</summary>
+    private static byte PtPagePosition(BrotherModel model, int page, int pages) =>
+        model.Family == BrotherFamily.Pt360 && page == pages - 1 ? (byte)2 : page == 0 ? (byte)0 : (byte)1;
 
     private static byte[] EncodeQl(
         IReadOnlyList<SKBitmap> labels, BrotherModel model, BrotherMedia media, bool highResolution, CutMode cutMode)
