@@ -444,6 +444,7 @@
     "cutSettings": {
       "cutOff": "Cut labels off",
       "cutEvery": "After every … labels",
+      "stripLead": "On this printer, each strip starts with about {{mm}} mm of blank tape.",
       "halfCut": "Half cut between labels",
       "cutMarks": "Dashed cut marks instead of cuts",
       "afterLast": "After the last label",

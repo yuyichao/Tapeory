@@ -452,6 +452,7 @@
     "cutSettings": {
       "cutOff": "Couper les étiquettes",
       "cutEvery": "Toutes les … étiquettes",
+      "stripLead": "Sur cette imprimante, chaque bande commence par environ {{mm}} mm de ruban vierge.",
       "halfCut": "Mi-coupe entre les étiquettes",
       "cutMarks": "Repères de coupe en pointillés au lieu de coupes",
       "afterLast": "Après la dernière étiquette",

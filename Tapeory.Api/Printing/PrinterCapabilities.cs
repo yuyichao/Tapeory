@@ -74,9 +74,10 @@ public static class PrinterCapabilities
             return new CutCapabilities(byte.MaxValue, HalfCut: false, [AfterLastLabel.Cut, AfterLastLabel.Feed]);
         }
 
-        // A PT-P950NW cuts off what it feeds out, also with auto cut off.
+        // A PT-P950NW cuts off what it feeds out, also with auto cut off, and each strip is a job
+        // of its own (see BrotherRasterEncoder), which starts with the tape between head and cutter.
         return brother.Family == BrotherFamily.Pt360
-            ? new CutCapabilities(byte.MaxValue, brother.HalfCut, [AfterLastLabel.Cut, AfterLastLabel.Keep])
+            ? new CutCapabilities(byte.MaxValue, brother.HalfCut, [AfterLastLabel.Cut, AfterLastLabel.Keep], StripLeadMm: 22)
             : new CutCapabilities(99, brother.HalfCut, [AfterLastLabel.Cut, AfterLastLabel.Feed, AfterLastLabel.Keep]);
     }
 }

@@ -77,7 +77,7 @@ describe("PrintTemplatePage", () => {
       id: 3, name: "Lab", model: "PT-P750W", isDefault: true, enabled: true, onThisComputer: true,
       resolutions: [{ quality: "Standard", horizontalDpi: 180, verticalDpi: 180 }],
       cutModes: ["AutoCut", "HalfCut"],
-      customCut: { maxCutEvery: 99, halfCut: true, afterLast: ["Cut", "Feed", "Keep"] },
+      customCut: { maxCutEvery: 99, halfCut: true, afterLast: ["Cut", "Feed", "Keep"], stripLeadMm: 22 },
     };
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = String(input);
@@ -100,7 +100,9 @@ describe("PrintTemplatePage", () => {
     fireEvent.change(screen.getByLabelText("After the last label"), { target: { value: "Feed" } });
     fireEvent.click(screen.getByLabelText("Cut labels off"));
     expect(screen.getByLabelText("After the last label")).toHaveValue("Cut");
+    expect(screen.queryByText(/blank tape/)).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("After every … labels"), { target: { value: "10" } });
+    expect(screen.getByText("On this printer, each strip starts with about 22 mm of blank tape.")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Submit Print Job" }));
     await waitFor(() => expect(mockNavigate).toHaveBeenCalled());

@@ -43,6 +43,23 @@ public static class BrotherRasterEncoder
     private static byte[] EncodePt(
         IReadOnlyList<SKBitmap> labels, BrotherModel model, BrotherMedia media, bool highResolution, CutSettings cut, byte typeCode)
     {
+        // A PT-P950NW doesn't cut after every n labels: with auto cut on it cuts every label off,
+        // whatever ESC i A and half cut say, and it takes auto cut only from a job's first label.
+        // Off, it still cuts once after the last label, as that one is fed out (ESC i K). So each
+        // strip becomes a job of its own there. Not tried on the other PT-P900 models.
+        var isPt360 = model.Family == BrotherFamily.Pt360;
+
+        if (isPt360 && cut.CutEvery > 1)
+        {
+            var strips = labels.Chunk(cut.CutEvery).ToList();
+
+            return [.. strips.SelectMany((strip, index) => EncodePt(strip, model, media, highResolution, cut with
+            {
+                CutEvery = 0,
+                AfterLast = index == strips.Count - 1 ? cut.AfterLast : AfterLastLabel.Cut
+            }, typeCode))];
+        }
+
         var bytesPerLine = model.HeadPins / 8;
         // Margin and gaps are counted in raster lines, which are twice as dense in high resolution.
         var marginLines = PtMarginDots(model) * (highResolution ? 2 : 1);
@@ -56,17 +73,11 @@ public static class BrotherRasterEncoder
 
         // ESC i A: full cut after every n labels. Without cuts between them, labels stay joined and
         // are cut once after the last (the command takes at most 99, or 255 at 360 dpi).
-        var isPt360 = model.Family == BrotherFamily.Pt360;
         var joined = cut.CutEvery > 0 ? cut.CutEvery : cut.AfterLast == AfterLastLabel.Cut ? pages.Count : 1;
-        // A PT-P950NW doesn't count labels itself (see AutoCutAfter).
-        var cutEvery = isPt360 && cut.CutEvery > 0 ? (byte)1 : (byte)Math.Min(joined, isPt360 ? 255 : 99);
+        var cutEvery = (byte)Math.Min(joined, isPt360 ? 255 : 99);
 
-        // ESC i M: a PT-P950NW with auto cut on cuts every label off, whatever ESC i A and half cut
-        // say. So it goes on only for the labels to cut after. Off, the printer still cuts once
-        // after the last label, as that one is fed out (ESC i K).
-        bool AutoCutAfter(int page) => isPt360
-            ? cut.CutEvery > 0 && (page + 1) % cut.CutEvery == 0
-            : cut.CutEvery > 0 || cut.AfterLast == AfterLastLabel.Cut;
+        // ESC i M: on the PT-P900 series only to cut every label off (see above).
+        var autoCut = cut.CutEvery > 0 || (!isPt360 && cut.AfterLast == AfterLastLabel.Cut);
 
         // ESC i K: 0x08 feeds and cuts the last label (chain printing leaves it in the printer),
         // 0x04 half-cuts, 0x40 doubles the resolution along the tape.
@@ -93,7 +104,7 @@ public static class BrotherRasterEncoder
             output.Write(BitConverter.GetBytes(lines.Count)); // raster line count, little-endian
             output.Write([PtPagePosition(model, page, pages.Count), 0x00]);
 
-            output.Write([0x1B, 0x69, 0x4D, AutoCutAfter(page) ? (byte)0x40 : (byte)0x00]); // ESC i M: auto cut
+            output.Write([0x1B, 0x69, 0x4D, autoCut ? (byte)0x40 : (byte)0x00]); // ESC i M: auto cut
             output.Write([0x1B, 0x69, 0x41, cutEvery]);
             output.Write([0x1B, 0x69, 0x4B, advancedMode]);
             output.Write([0x1B, 0x69, 0x64, (byte)(marginLines & 0xFF), (byte)(marginLines >> 8)]); // ESC i d: margin
