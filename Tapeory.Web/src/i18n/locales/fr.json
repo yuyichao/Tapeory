@@ -187,7 +187,7 @@
       "addBarcode": "Ajouter un code-barres"
     },
     "properties": {
-      "selectPrompt": "Sélectionnez un objet pour modifier ses propriétés.",
+      "selectPrompt": "Sélectionnez un objet pour modifier ses propriétés. Double-cliquez sur un texte pour le modifier sur l’étiquette.",
       "sectionContent": "Contenu",
       "sectionFont": "Police",
       "sectionLayout": "Taille et position",
@@ -306,6 +306,9 @@
       "line": "Ligne",
       "hidden": "masqué",
       "delete": "Supprimer « {{name}} »"
+    },
+    "inlineText": {
+      "default": "Valeur par défaut de {{field}}"
     }
   },
   "printing": {

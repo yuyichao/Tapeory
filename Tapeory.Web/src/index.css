@@ -539,10 +539,10 @@ tbody tr:hover {
    ========================================================================== */
 @media (pointer: coarse) {
   /* iPhones zoom into a field with smaller text on every tap; this has to win over the font sizes
-     the pages set. */
+     the pages set. Except over a label, where the text keeps the size it has there. */
   input,
   select,
-  textarea {
+  textarea:not(.inline-text-editor) {
     font-size: 1rem !important;
   }
 

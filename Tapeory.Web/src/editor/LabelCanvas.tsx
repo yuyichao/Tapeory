@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { Layer, Rect, Stage, Transformer } from "react-konva";
 import { PIXELS_PER_MM } from "./constants";
+import { InlineTextEditor } from "./InlineTextEditor";
 import { ObjectShape } from "./ObjectShape";
 import { useDocumentFonts } from "./useDocumentFonts";
 import { useTouchScreen } from "./useTouchScreen";
@@ -15,6 +16,8 @@ interface LabelCanvasProps {
   zoom: number;
   /** Margins in mm the printer can't print on; drawn as a dashed line around what it can. */
   unprintable?: { topMm: number; rightMm: number; bottomMm: number; leftMm: number } | null;
+  /** Nothing can be changed, so a double click doesn't open a text either. */
+  readOnly?: boolean;
   onSelect: (id: string | null) => void;
   onChange: (id: string, changes: LabelObjectPatch) => void;
 }
@@ -25,6 +28,7 @@ export function LabelCanvas({
   previewMode,
   zoom,
   unprintable,
+  readOnly = false,
   onSelect,
   onChange,
 }: LabelCanvasProps) {
@@ -32,6 +36,9 @@ export function LabelCanvas({
   const transformerRef = useRef<Konva.Transformer>(null);
   const touchScreen = useTouchScreen();
   const fontsVersion = useDocumentFonts(labelDocument);
+
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const edited = previewMode ? undefined : labelDocument.objects.find((object) => object.id === editingId);
 
   useEffect(() => {
     const transformer = transformerRef.current;
@@ -43,11 +50,11 @@ export function LabelCanvas({
     const node = selectedId ? shapeRefs.current.get(selectedId) : undefined;
     transformer.nodes(node ? [node] : []);
     transformer.getLayer()?.batchDraw();
-  }, [selectedId, labelDocument.objects, fontsVersion]);
+  }, [selectedId, labelDocument.objects, fontsVersion, editingId]);
 
   const scale = PIXELS_PER_MM * zoom;
   const selectedObject = labelDocument.objects.find((object) => object.id === selectedId);
-  const showTransformer = !previewMode && !!selectedObject && !selectedObject.locked;
+  const showTransformer = !previewMode && !!selectedObject && !selectedObject.locked && !edited;
 
   const handleStagePointerDown = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
     if (e.target === e.target.getStage()) {
@@ -56,71 +63,84 @@ export function LabelCanvas({
   };
 
   return (
-    <Stage
-      width={labelDocument.widthMm * scale}
-      height={labelDocument.heightMm * scale}
-      onMouseDown={handleStagePointerDown}
-      onTouchStart={handleStagePointerDown}
-    >
-      <Layer scaleX={scale} scaleY={scale}>
-        <Rect
-          x={0}
-          y={0}
-          width={labelDocument.widthMm}
-          height={labelDocument.heightMm}
-          fill="#ffffff"
-          stroke="#d0d0d0"
-          strokeWidth={0.25}
-          listening={false}
-        />
-        {labelDocument.objects.map((object) => (
-          <ObjectShape
-            key={object.id}
-            object={object}
-            previewMode={previewMode}
-            // With a finger, only the selected object moves; anywhere else a swipe scrolls the page.
-            movable={!touchScreen || (object.id === selectedId && !previewMode)}
-            fontsVersion={fontsVersion}
-            onSelect={() => onSelect(object.id)}
-            onChange={(changes) => onChange(object.id, changes)}
-            registerNode={(node) => {
-              if (node) {
-                shapeRefs.current.set(object.id, node);
-              } else {
-                shapeRefs.current.delete(object.id);
-              }
-            }}
+    <div className="label-canvas" style={{ width: labelDocument.widthMm * scale }}>
+      <Stage
+        width={labelDocument.widthMm * scale}
+        height={labelDocument.heightMm * scale}
+        onMouseDown={handleStagePointerDown}
+        onTouchStart={handleStagePointerDown}
+      >
+        <Layer scaleX={scale} scaleY={scale}>
+          <Rect
+            x={0}
+            y={0}
+            width={labelDocument.widthMm}
+            height={labelDocument.heightMm}
+            fill="#ffffff"
+            stroke="#d0d0d0"
+            strokeWidth={0.25}
+            listening={false}
           />
-        ))}
-        {/* The printable area: content outside the dashed line is cut off. Over the objects, and
-            never in the way of the pointer. */}
-        {!previewMode &&
-          unprintable &&
-          unprintable.topMm + unprintable.rightMm + unprintable.bottomMm + unprintable.leftMm > 0 && (
-            <Rect
-              name="printable-area"
-              x={unprintable.leftMm}
-              y={unprintable.topMm}
-              width={Math.max(0, labelDocument.widthMm - unprintable.leftMm - unprintable.rightMm)}
-              height={Math.max(0, labelDocument.heightMm - unprintable.topMm - unprintable.bottomMm)}
-              stroke="#dc2626"
-              opacity={0.45}
-              strokeWidth={0.18}
-              dash={[1.2, 0.8]}
-              listening={false}
+          {labelDocument.objects.map((object) => (
+            <ObjectShape
+              key={object.id}
+              object={object}
+              previewMode={previewMode}
+              // With a finger, only the selected object moves; anywhere else a swipe scrolls the page.
+              movable={!touchScreen || (object.id === selectedId && !previewMode)}
+              fontsVersion={fontsVersion}
+              onSelect={() => onSelect(object.id)}
+              onEditText={previewMode || readOnly || object.locked ? undefined : () => setEditingId(object.id)}
+              editing={object === edited}
+              onChange={(changes) => onChange(object.id, changes)}
+              registerNode={(node) => {
+                if (node) {
+                  shapeRefs.current.set(object.id, node);
+                } else {
+                  shapeRefs.current.delete(object.id);
+                }
+              }}
+            />
+          ))}
+          {/* The printable area: content outside the dashed line is cut off. Over the objects, and
+              never in the way of the pointer. */}
+          {!previewMode &&
+            unprintable &&
+            unprintable.topMm + unprintable.rightMm + unprintable.bottomMm + unprintable.leftMm > 0 && (
+              <Rect
+                name="printable-area"
+                x={unprintable.leftMm}
+                y={unprintable.topMm}
+                width={Math.max(0, labelDocument.widthMm - unprintable.leftMm - unprintable.rightMm)}
+                height={Math.max(0, labelDocument.heightMm - unprintable.topMm - unprintable.bottomMm)}
+                stroke="#dc2626"
+                opacity={0.45}
+                strokeWidth={0.18}
+                dash={[1.2, 0.8]}
+                listening={false}
+              />
+            )}
+          {showTransformer && (
+            <Transformer
+              ref={transformerRef}
+              rotateEnabled
+              flipEnabled={false}
+              boundBoxFunc={(oldBox, newBox) =>
+                newBox.width < 2 || newBox.height < 2 ? oldBox : newBox
+              }
             />
           )}
-        {showTransformer && (
-          <Transformer
-            ref={transformerRef}
-            rotateEnabled
-            flipEnabled={false}
-            boundBoxFunc={(oldBox, newBox) =>
-              newBox.width < 2 || newBox.height < 2 ? oldBox : newBox
-            }
-          />
-        )}
-      </Layer>
-    </Stage>
+        </Layer>
+      </Stage>
+      {edited && (edited.type === "text" || edited.type === "dynamicField") && (
+        <InlineTextEditor
+          key={edited.id}
+          object={edited}
+          scale={scale}
+          onChange={(changes) => onChange(edited.id, changes)}
+          onClose={() => setEditingId(null)}
+        />
+      )}
+    </div>
   );
 }

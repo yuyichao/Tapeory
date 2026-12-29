@@ -36,6 +36,9 @@ versions may include breaking changes.
 - Web app: after changing the tape in a printer, a button asks it again: beside the tape of the quick
   print, beside **Tape in a printer** in the editor, and in the warning of the print pages that
   another tape is loaded.
+- Web app: double-click a text in the editor (on a touch screen, tap it twice) to edit it right on the
+  label, in its own font and size. For a field, that edits the default value. A click anywhere else
+  finishes, Escape gives the change up.
 - Web app: **Quick print** on the Templates page prints a text without making a template. The label
   takes the height of the tape in the printer, the text is as large as fits, and the label is as
   long as the text; font size, length, font and tape can also be set. Such a job shows up in the
