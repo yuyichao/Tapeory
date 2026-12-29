@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { PrinterIcon } from "../components/icons";
 import { EditorPage, type NewTemplateState } from "../editor/EditorPage";
 import type { LabelDocument } from "../editor/types";
 import { BulkPrint } from "./BulkPrintPage";
@@ -120,8 +119,7 @@ export function QuickDesignTab({ label, heading }: { label: QuickLabel; heading:
                 disabled={empty}
                 onClick={() => navigate(`${PATH}&view=single`)}
               >
-                <PrinterIcon />
-                {t("editor.print")}
+                {t("printing.bulk.check.continue")}
               </button>
             </>
           ),
