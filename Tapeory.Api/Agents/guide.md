@@ -152,7 +152,8 @@ labels, with half cuts between them:
 {"cutEvery": 10, "halfCut": true, "cutMarks": false, "afterLast": "Cut"}
 ```
 
-- `cutEvery`: cut off after every so many labels; 0 doesn't cut between labels.
+- `cutEvery`: cut off after every so many labels; 0 doesn't cut between labels. On printers with a
+  `stripLeadMm` in `customCut`, every strip of several labels starts with that much blank tape.
 - `halfCut`: cut the labels, but not the backing, between them.
 - `cutMarks`: dashed lines instead of cuts. Only with `cutEvery` 0 and without `halfCut`.
 - `afterLast`: `Cut` (feed out and cut off), `Feed` (feed out only, with `cutEvery` 0) or `Keep`
