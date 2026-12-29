@@ -54,6 +54,8 @@ versions may include breaking changes.
   strip, which is cut off after the last one.
 - More than 99 labels in one strip (half cut, cut at end) on 180 dpi P-touch printers.
 - A label of more than about half a metre could be reported as failed while it was still printing.
+- With SQLite from the system (`UseSystemLibraries`), deleting an account left its bulk print
+  profiles in the database.
 
 ## [0.7.2] - 2026-12-28
 
