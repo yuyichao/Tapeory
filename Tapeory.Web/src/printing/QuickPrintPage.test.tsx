@@ -28,6 +28,7 @@ const office = printer(1, "Office", "PT-P950NW", true);
 function stubServer({
   printers = [office] as object[],
   tapes = { 1: 24 } as Record<number, number | null | Promise<number>>,
+  tube = null as string | null,
   preview = {} as object,
   refuse = null as string | null,
 } = {}) {
@@ -43,7 +44,7 @@ function stubServer({
       const status = /printers\/(\d+)\/status/.exec(url);
       if (status) {
         const loadedTapeMm = await tapes[Number(status[1])];
-        return answer({ available: loadedTapeMm !== null, loadedTapeMm, display: "READY", problem: null });
+        return answer({ available: loadedTapeMm !== null, loadedTapeMm, loadedTube: tube, display: "READY", problem: null });
       }
       if (url.endsWith("/quick/preview")) {
         sent.preview.push(JSON.parse(String(init?.body)));
@@ -101,6 +102,21 @@ describe("QuickPrintPage", () => {
     expect(sent.print).toEqual([
       { label, quantity: 3, printerId: 1, printerName: null, quality: "Standard", cutMode: "AutoCut" },
     ]);
+  });
+
+  it("prints on the heat-shrink tube in the printer, and compares its size as the printer rounds it", async () => {
+    const sent = stubServer({ tapes: { 1: 31 }, tube: "3:1" });
+    renderPage();
+    await waitFor(() => expect(screen.getByLabelText("Tape")).toHaveDisplayValue("In the printer: 31 mm · HSe-261E"));
+
+    type("Text", "Pump");
+    await waitFor(() => expect(sent.preview.at(-1)).toMatchObject({ label: { heightMm: 31, media: "HSe-261E" } }));
+
+    // The same tube chosen by hand is no other tape, though 36 mm tape would be the closest.
+    type("Tape", "HSe-261E");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    type("Tape", "HSe-251E");
+    expect(await screen.findByRole("alert")).toHaveTextContent("31 mm tape loaded");
   });
 
   it("sends what is set by hand, and warns about another tape in the printer", async () => {

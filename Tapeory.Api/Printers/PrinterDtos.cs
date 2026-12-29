@@ -67,6 +67,9 @@ public sealed record TestConnectionResponse(bool IsSuccess, string? ErrorMessage
 
 /// <summary>What a directly connected printer reports right now. Everything is null when it
 /// can't be asked (USB, print servers) or doesn't answer SNMP.</summary>
-public sealed record PrinterStatusResponse(bool Available, decimal? LoadedTapeMm, string? Display, string? Problem);
+/// <param name="LoadedTube">"2:1" or "3:1" when it holds heat-shrink tube. LoadedTapeMm is then its
+/// size in whole millimetres, e.g. 24 for 23.6 mm.</param>
+public sealed record PrinterStatusResponse(
+    bool Available, decimal? LoadedTapeMm, string? Display, string? Problem, string? LoadedTube = null);
 
 public sealed record TestPrintResponse(bool IsSuccess, string? ErrorMessage);

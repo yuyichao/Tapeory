@@ -55,7 +55,7 @@ export function QuickPrintPage() {
   const printer = options.selectedPrinter;
   const rolls = usesRolls(printer?.model);
   const groups: MediaGroup[] = !printer ? ["tze", "hse", "dkContinuous"] : rolls ? ["dkContinuous"] : ["tze", "hse"];
-  const loaded = options.loadedTapeMm === null ? undefined : presetForLoadedTape(options.loadedTapeMm, rolls);
+  const loaded = options.loadedTapeMm === null ? undefined : presetForLoadedTape(options.loadedTapeMm, rolls, options.loadedTube);
   const fallback = getMediaPreset(rolls ? "DK-22205" : "tze-12")!;
   // A roll doesn't go into a P-touch: after a change of printer, such a choice no longer counts.
   const byHand = chosen && groups.includes(chosen.group) ? chosen : undefined;

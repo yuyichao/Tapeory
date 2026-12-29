@@ -28,6 +28,15 @@ public sealed partial record PrinterStatusSnapshot(
             ? mm
             : null;
 
+    /// <summary>The kind of heat-shrink tube that is loaded, by how much it shrinks: "2:1" or "3:1".
+    /// Null for tape, also when a cassette with tube says that it holds tape.</summary>
+    public string? LoadedTube => MediaType switch
+    {
+        BrotherMedia.Tube2To1 => "2:1",
+        BrotherMedia.Tube3To1 => "3:1",
+        _ => null
+    };
+
     [GeneratedRegex(@"^\s*(\d+(?:\.\d+)?)\s*mm", RegexOptions.IgnoreCase)]
     private static partial Regex TapeWidthPattern();
 

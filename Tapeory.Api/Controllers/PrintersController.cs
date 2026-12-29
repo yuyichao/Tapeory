@@ -178,7 +178,8 @@ public sealed class PrintersController(
 
         return Ok(status is null
             ? new PrinterStatusResponse(false, null, null, null)
-            : new PrinterStatusResponse(true, status.LoadedTapeMm, status.Display.Trim(), status.BlockingError));
+            : new PrinterStatusResponse(
+                true, status.LoadedTapeMm, status.Display.Trim(), status.BlockingError, status.LoadedTube));
     }
 
     /// <summary>The printer's own status over SNMP: directly for a printer reached by address, or,

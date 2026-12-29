@@ -81,10 +81,15 @@ export interface TestConnectionResponse {
   loadedTapeMm?: number | null;
 }
 
+/** Heat-shrink tube, by how much it shrinks. */
+export type TubeType = "2:1" | "3:1";
+
 /** What a directly connected printer reports right now; `available` is false when it can't be asked. */
 export interface PrinterStatusResponse {
   available: boolean;
   loadedTapeMm: number | null;
+  /** Set when it holds heat-shrink tube; `loadedTapeMm` is then the tube's size in whole mm. */
+  loadedTube?: TubeType | null;
   display: string | null;
   problem: string | null;
 }

@@ -37,6 +37,25 @@ describe("LoadedTapeSelect", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Office: 36 mm");
   });
 
+  it("takes heat-shrink tube for what it is", async () => {
+    const onChange = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const body = String(input).endsWith("/api/printers")
+          ? [printer(1, "Cables")]
+          : { available: true, loadedTapeMm: 24, loadedTube: "2:1" };
+        return { ok: true, json: async () => body } as Response;
+      }),
+    );
+    render(<LoadedTapeSelect onChange={onChange} />);
+
+    await choose("Cables");
+
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith({ heightMm: 23.6, media: "HSe-251" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Cables: 23.6 mm · HSe-251");
+  });
+
   it("asks again when the same printer is chosen after a tape change", async () => {
     const onChange = vi.fn();
     const tapes: Record<number, number> = { 1: 12 };

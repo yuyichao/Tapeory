@@ -32,7 +32,7 @@ versions may include breaking changes.
   printers already added are marked. In a Docker container it needs the host's network. The API has
   it as `GET /api/printers/network`.
 - Web app: **Tape in a printer** next to the label's height in the editor asks a printer which tape
-  is loaded and sets the height to it.
+  is loaded and sets the height to it, also to heat-shrink tube when the cassette says it holds some.
 - Web app: **Quick print** on the Templates page prints a text without making a template. The label
   takes the height of the tape in the printer, the text is as large as fits, and the label is as
   long as the text; font size, length, font and tape can also be set. Such a job shows up in the
@@ -46,7 +46,8 @@ versions may include breaking changes.
 
 ### Fixed
 - Web app: the print page no longer asks for 24 mm tape when a 36 mm label goes to a printer with
-  36 mm tape, and no longer compares rolls in QL printers with tape widths.
+  36 mm tape, and no longer compares rolls in QL printers with tape widths. Heat-shrink tube is
+  compared by its own sizes.
 - PT-P900, PT-P900W, PT-P950NW and PT-P910BT: labels printed 1.1 mm too high on every tape, so that
   the top edge could run off it.
 - PT-P950NW: a label that came out was reported as failed after 23 seconds, because this printer
