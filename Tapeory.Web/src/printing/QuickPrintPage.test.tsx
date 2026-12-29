@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { resetFontCache } from "../api/fonts";
@@ -310,7 +310,7 @@ describe("QuickPrintPage", () => {
   });
 
   describe("a design", () => {
-    const printIt = () => within(document.querySelector<HTMLElement>(".editor-metadata")!).getByRole("button", { name: /Print/ });
+    const printIt = () => screen.getByRole("button", { name: "Continue to printing" });
 
     it("starts empty on the printer's tape, and is kept in this tab only", async () => {
       stubServer({ tapes: { 1: 9 } });
