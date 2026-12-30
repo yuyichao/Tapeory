@@ -236,6 +236,10 @@
   text-overflow: ellipsis;
 }
 
+.bulk-sample .bulk-sample__omitted td {
+  color: var(--color-text-muted);
+}
+
 .bulk-sample th,
 .bulk-rows th {
   font-family: var(--font-heading);

@@ -633,7 +633,7 @@
         "nested": "Toutes les combinaisons (la dernière change le plus vite)",
         "parallel": "En parallèle",
         "fields": "Ce qui est imprimé dans chaque champ",
-        "fieldsHint": "Du texte avec des variables entre accolades, par exemple Port {n:02}. Un champ vide imprime sa valeur par défaut.",
+        "fieldsHint": "Du texte avec des variables entre doubles accolades, par exemple {{example}}. Un champ vide imprime sa valeur par défaut.",
         "help": "Ce qu’on peut écrire entre accolades",
         "examples": {
           "0": "le nombre tel quel",
@@ -643,6 +643,7 @@
           "4": "24 par groupe : le groupe (baie 1, 2, …)",
           "5": "24 par groupe : la place dans le groupe (1 à 24)"
         },
+        "omitted": "… {{count}} autres …",
         "count_one": "{{count}} étiquette",
         "count_many": "{{count}} étiquettes",
         "count_other": "{{count}} étiquettes",
@@ -655,12 +656,12 @@
           "variableEmpty": "La liste {{name}} est vide.",
           "lengthsDiffer": "En parallèle, chaque variable doit avoir le même nombre de valeurs ({{counts}}).",
           "tooMany": "Cela fait {{total}} étiquettes ; on peut en imprimer au plus {{max}} à la fois.",
-          "unclosed": "Il manque une accolade fermante } : {{text}}",
+          "unclosed": "Il manque la fin }} : {{text}}",
           "syntax": "Calcul impossible : {{text}}",
           "unknown": "Il n’y a pas de variable nommée {{name}}.",
           "notANumber": "« {{text}} » n’est pas un nombre, on ne peut pas calculer avec.",
           "divisionByZero": "Division par zéro : {{text}}",
-          "format": "Format « {{format}} » inconnu. Utilisez par exemple 02, .1, A ou X.",
+          "format": "Format « {{format}} » inconnu. Utilisez par exemple 02, .1f, A ou X.",
           "letters": "Seuls les nombres entiers à partir de 1 peuvent devenir des lettres, pas {{value}}."
         }
       }
