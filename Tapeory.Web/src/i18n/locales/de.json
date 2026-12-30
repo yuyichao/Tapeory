@@ -30,6 +30,15 @@
     "sortDescending": "Absteigend",
     "actions": "Aktionen"
   },
+  "expressions": {
+    "unclosed": "Das schließende }} fehlt: {{text}}",
+    "syntax": "Das lässt sich nicht berechnen: {{text}}",
+    "default": "Ein Standardwert geht nur bei einem Feld allein, nicht hier: {{text}}",
+    "format": "Unbekanntes Format „{{format}}“. Verwende zum Beispiel 02, .1f, A oder X.",
+    "notANumber": "„{{text}}“ ist keine Zahl mit bis zu 15 Stellen, damit lässt sich nicht rechnen, und ein Format geht auch nicht.",
+    "divisionByZero": "Division durch null: {{text}}",
+    "letters": "Nur ganze Zahlen ab 1 können Buchstaben sein, nicht {{value}}."
+  },
   "dashboard": {
     "title": "Systemstatus",
     "checking": "Prüfe, ob alles läuft…",
@@ -668,13 +677,7 @@
           "variableEmpty": "Die Liste {{name}} ist leer.",
           "lengthsDiffer": "Nebeneinander braucht jede Variable gleich viele Werte ({{counts}}).",
           "tooMany": "Das ergibt {{total}} Etiketten; höchstens {{max}} können auf einmal gedruckt werden.",
-          "unclosed": "Das schließende }} fehlt: {{text}}",
-          "syntax": "Das lässt sich nicht berechnen: {{text}}",
-          "unknown": "Es gibt keine Variable namens {{name}}.",
-          "notANumber": "„{{text}}“ ist keine Zahl, damit lässt sich nicht rechnen.",
-          "divisionByZero": "Division durch null: {{text}}",
-          "format": "Unbekanntes Format „{{format}}“. Verwende zum Beispiel 02, .1f, A oder X.",
-          "letters": "Nur ganze Zahlen ab 1 können Buchstaben sein, nicht {{value}}."
+          "unknown": "Es gibt keine Variable namens {{name}}."
         }
       }
     },

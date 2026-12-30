@@ -23,6 +23,7 @@ import { NumberInput } from "../components/NumberInput";
 import { PrinterIcon, TrashIcon } from "../components/icons";
 import { Pager } from "../components/Pager";
 import { ProgressBar } from "../components/ProgressBar";
+import { ExpressionError } from "../expression";
 import { PrintModeSwitch } from "./PrintModeSwitch";
 import { PrintOptionsFields, usePrintOptions, type PrintOptions, type PrintTarget } from "./PrintOptions";
 import { canKeepFiles, droppedFile, keepFile, pickDataFile, reopenFile, type KeptFile } from "./fileHandles";
@@ -394,7 +395,7 @@ export function BulkPrint({ fields, label, options, memory, profilesOf, startNum
         printNumbers(numberLabels(profile.settings.numbering, fields), profile);
       } catch (err) {
         // The template's fields may have changed since: the form shows what is wrong.
-        if (!(err instanceof NumberingError)) throw err;
+        if (!(err instanceof NumberingError || err instanceof ExpressionError)) throw err;
       }
       return;
     }
