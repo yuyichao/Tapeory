@@ -8,6 +8,7 @@ export interface HistoryState<T> {
 
 export type HistoryAction<T> =
   | { type: "set"; value: T }
+  | { type: "replace"; value: T }
   | { type: "reset"; value: T }
   | { type: "undo" }
   | { type: "redo" };
@@ -24,6 +25,8 @@ export function historyReducer<T>(state: HistoryState<T>, action: HistoryAction<
       const past = [...state.past, state.present].slice(-MAX_HISTORY);
       return { past, present: action.value, future: [] };
     }
+    case "replace":
+      return { ...state, present: action.value };
     case "reset":
       return { past: [], present: action.value, future: [] };
     case "undo": {
@@ -58,6 +61,8 @@ export function historyReducer<T>(state: HistoryState<T>, action: HistoryAction<
 export interface UseHistoryResult<T> {
   value: T;
   set: (value: T) => void;
+  /** Corrects the present value, as a part of the last step. */
+  replace: (value: T) => void;
   reset: (value: T) => void;
   undo: () => void;
   redo: () => void;
@@ -73,6 +78,7 @@ export function useHistory<T>(initial: T): UseHistoryResult<T> {
   });
 
   const set = useCallback((value: T) => dispatch({ type: "set", value }), []);
+  const replace = useCallback((value: T) => dispatch({ type: "replace", value }), []);
   const reset = useCallback((value: T) => dispatch({ type: "reset", value }), []);
   const undo = useCallback(() => dispatch({ type: "undo" }), []);
   const redo = useCallback(() => dispatch({ type: "redo" }), []);
@@ -81,12 +87,13 @@ export function useHistory<T>(initial: T): UseHistoryResult<T> {
     () => ({
       value: state.present,
       set,
+      replace,
       reset,
       undo,
       redo,
       canUndo: state.past.length > 0,
       canRedo: state.future.length > 0,
     }),
-    [state, set, reset, undo, redo],
+    [state, set, replace, reset, undo, redo],
   );
 }

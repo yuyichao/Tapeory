@@ -4,12 +4,15 @@ import { cssFontFamily, textAsPrinted } from "../api/fonts";
 import { PT_TO_MM } from "./constants";
 import { createCanvasMeasure, fitText, LINE_HEIGHT } from "./fitText";
 import { useBarcodeEncoding } from "./BarcodeShape";
+import { fitBox, followText, type TextLikeObject } from "./textBox";
 import type { BarcodeObject, DynamicFieldObject, LabelObjectPatch, TextObject } from "./types";
 
 interface InlineTextEditorProps {
   object: TextObject | DynamicFieldObject;
   /** Screen pixels for a millimetre of the label. */
   scale: number;
+  /** A field's box grows with its text up to this. */
+  labelWidthMm?: number;
   onChange: (changes: LabelObjectPatch) => void;
   /** After the change, or without one when it was given up. */
   onClose: () => void;
@@ -68,35 +71,42 @@ function useInlineEdit<T extends HTMLInputElement | HTMLTextAreaElement>(
  * A text box right over a text on the label, in the same font and size. A field has its default
  * value edited; its name stays in the properties, as data and other objects may refer to it.
  */
-export function InlineTextEditor({ object, scale, onChange, onClose }: InlineTextEditorProps) {
+export function InlineTextEditor({ object, scale, labelWidthMm, onChange, onClose }: InlineTextEditorProps) {
   const { t } = useTranslation();
   const isField = object.type === "dynamicField";
+  const changes = (changed: string) => (isField ? { defaultValue: changed } : { text: changed });
   const { text, setText, input, handleKeyDown, handleBlur } = useInlineEdit<HTMLTextAreaElement>(
     isField ? object.defaultValue : object.text,
-    (changed) => onChange(isField ? { defaultValue: changed } : { text: changed }),
+    (changed) => onChange(changes(changed)),
     onClose,
     isField,
   );
 
   const bold = object.fontWeight === "bold";
   const fit = object.fit ?? "none";
+  // The box as it will be, and as wide as a text that runs past it.
+  const followed = followText(object, { ...object, ...changes(text) }, labelWidthMm) as TextLikeObject;
+  const fitted = fit === "none" ? fitBox(followed, "width") : followed;
+  const box = fitted.width > followed.width ? fitted : followed;
   // As on the label, the text gets smaller while it grows out of its box.
   const { fontSize, lines } = fitText(
     textAsPrinted(text, object.fontFamily, bold),
-    object.width,
-    object.height,
+    box.width,
+    box.height,
     object.fontSize * PT_TO_MM,
     fit,
     createCanvasMeasure(object.fontFamily, bold),
   );
-  const free = Math.max(0, object.height - lines.length * fontSize * LINE_HEIGHT);
+  const textHeight = lines.length * fontSize * LINE_HEIGHT;
+  const free = Math.max(0, box.height - textHeight);
   const above = object.verticalAlign === "middle" ? free / 2 : object.verticalAlign === "bottom" ? free : 0;
 
   const style: CSSProperties = {
-    left: object.x * scale,
-    top: object.y * scale,
-    width: object.width * scale,
-    height: Math.max(object.height, lines.length * fontSize * LINE_HEIGHT) * scale,
+    left: box.x * scale,
+    top: box.y * scale,
+    // With room for the cursor at the end.
+    width: box.width * scale + (object.align === "left" ? 2 : 0),
+    height: Math.max(box.height, textHeight) * scale,
     paddingTop: above * scale,
     transform: object.rotation ? `rotate(${object.rotation}deg)` : undefined,
     fontFamily: cssFontFamily(object.fontFamily, bold),
@@ -111,7 +121,7 @@ export function InlineTextEditor({ object, scale, onChange, onClose }: InlineTex
   return (
     <>
       {isField && (
-        <span className="inline-text-editor__caption" style={{ left: object.x * scale, top: object.y * scale }}>
+        <span className="inline-text-editor__caption" style={{ left: box.x * scale, top: box.y * scale }}>
           {t("editor.inlineText.default", { field: object.label || object.fieldName })}
         </span>
       )}

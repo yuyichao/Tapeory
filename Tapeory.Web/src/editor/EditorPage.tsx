@@ -27,9 +27,12 @@ import {
   normalizeDocument,
   removeObject,
   reorderObject,
+  resizeLabel,
+  replaceObject,
   updateObject,
   type ReorderDirection,
 } from "./document";
+import { followText, isTextLike, loadFontsOf, placeNewText } from "./textBox";
 import { listFonts } from "../api/fonts";
 import { PrinterIcon } from "../components/icons";
 import { getPrintArea, type PrintArea } from "../api/printers";
@@ -38,7 +41,7 @@ import { LabelCanvas } from "./LabelCanvas";
 import { ObjectList } from "./ObjectList";
 import { PropertiesPanel } from "./PropertiesPanel";
 import { Toolbar } from "./Toolbar";
-import { createEmptyDocument, type LabelDocument, type LabelObjectPatch, type LabelObjectType } from "./types";
+import { createEmptyDocument, type LabelDocument, type LabelObject, type LabelObjectPatch, type LabelObjectType } from "./types";
 import { useKeyboardShortcuts } from "./useKeyboardShortcuts";
 import { useCanvasView } from "./useCanvasView";
 import { collectGroups } from "./groups";
@@ -199,6 +202,23 @@ export function EditorPage() {
     if (id === selectedId) setSelectedId(null);
   }
 
+  const latest = useRef(history.value);
+  useEffect(() => {
+    latest.current = history.value;
+  }, [history.value]);
+
+  /** A box that was made for a text is made again once the text's fonts are there to measure it with. */
+  function remeasure(measured: LabelObject, make: () => LabelObject) {
+    if (!isTextLike(measured)) return;
+    void loadFontsOf(measured).then(() => {
+      const document = latest.current;
+      if (!document.objects.includes(measured)) return;
+      const { x, y, width, height } = make() as typeof measured;
+      if (x === measured.x && y === measured.y && width === measured.width && height === measured.height) return;
+      history.replace(updateObject(document, measured.id, { x, y, width, height }));
+    });
+  }
+
   function handleAddObject(type: Exclude<LabelObjectType, "image">) {
     const factory = {
       text: createTextObject,
@@ -211,11 +231,15 @@ export function EditorPage() {
 
     let created = factory();
     if (created.type === "text" || created.type === "dynamicField") {
-      created = { ...created, fontFamily: defaultFontFamily(fontFamilies) };
+      // In the middle of the label, it stays there while it gets longer.
+      created = { ...created, fontFamily: defaultFontFamily(fontFamilies), align: "center", verticalAlign: "middle" };
     }
-    const object = fitIntoLabel(created, history.value.widthMm, history.value.heightMm);
+    const { widthMm, heightMm } = history.value;
+    const place = () => (isTextLike(created) ? placeNewText(created, widthMm, heightMm) : fitIntoLabel(created, widthMm, heightMm));
+    const object = place();
     history.set(addObject(history.value, object));
     setSelectedId(object.id);
+    remeasure(object, place);
   }
 
   async function handleAddImage(file: File) {
@@ -236,7 +260,17 @@ export function EditorPage() {
   }
 
   function handleObjectChange(id: string, changes: LabelObjectPatch) {
-    history.set(updateObject(history.value, id, changes));
+    const before = history.value.objects.find((object) => object.id === id);
+    if (!before) return;
+    const changed = { ...before, ...changes } as LabelObject;
+    const follow = () => followText(before, changed, history.value.widthMm);
+    const object = follow();
+    history.set(replaceObject(history.value, object));
+    remeasure(object, () => {
+      const again = follow();
+      // Not again if the text before had not been measured with its fonts either.
+      return again === changed ? object : again;
+    });
   }
 
   function handleDeleteSelected() {
@@ -418,7 +452,7 @@ export function EditorPage() {
             widthMm={history.value.widthMm}
             heightMm={history.value.heightMm}
             media={history.value.media}
-            onChange={(patch) => history.set({ ...history.value, ...patch })}
+            onChange={(patch) => history.set(resizeLabel(history.value, patch))}
           />
         )}
         {hasUsers && templateId !== null && !readOnly && (

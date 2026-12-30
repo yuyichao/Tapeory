@@ -14,11 +14,20 @@ versions may include breaking changes.
   code its value. A click anywhere else finishes, Escape gives the change up.
 - Web app: the label in the editor can be moved, by dragging where there is nothing to drag, with the
   middle mouse button anywhere, or with two fingers. **Fit** shows all of it.
+- Web app: **Size the box to the text** in the properties of a text or field makes its box as wide or
+  as high as what is in it.
 
 ### Changed
 - Web app: the mouse wheel and a pinch, also on a touchpad, zoom the label in the editor smoothly and
   around the pointer instead of its corner. The handles of an object at the edge of the label can be
   reached now, too.
+- Web app: a new text or field in the editor is in the middle of the label, in a box of its own size.
+  Such a box stays as large as its text when the text or its font changes, until it is given another
+  size; that of a field only grows, as its values can be longer than its name.
+- Web app: what is in the middle of the label in the editor stays in the middle when the label gets
+  another size.
+- Web app: on a touch screen, a small element in the editor shows only the handles that leave its
+  middle free, so that a finger can move it.
 
 ## [0.7.2] - 2026-12-28
 

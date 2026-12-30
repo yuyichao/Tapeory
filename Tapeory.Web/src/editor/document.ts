@@ -260,6 +260,27 @@ export function centerOnLabel(
   return { y: round(labelHeight / 2 - (Math.min(...ys) + Math.max(...ys)) / 2) };
 }
 
+/** Gives the label another size. What is in its middle, across or up and down, stays there. */
+export function resizeLabel(
+  document: LabelDocument,
+  size: Partial<Pick<LabelDocument, "widthMm" | "heightMm" | "media">>,
+): LabelDocument {
+  const resized = { ...document, ...size };
+  const objects = document.objects.map((object) => {
+    const centered = ({ widthMm, heightMm }: LabelDocument) => ({
+      ...object,
+      ...centerOnLabel(object, widthMm, heightMm, "horizontal"),
+      ...centerOnLabel(object, widthMm, heightMm, "vertical"),
+    });
+    const from = centered(document);
+    const to = centered(resized);
+    // Both are rounded, so a little off is still the middle.
+    const follow = (axis: "x" | "y") => (Math.abs(object[axis] - from[axis]) < 0.02 ? to[axis] : object[axis]);
+    return { ...object, x: follow("x"), y: follow("y") };
+  });
+  return { ...resized, objects };
+}
+
 /**
  * The font new text starts in: Arial where the server has it, otherwise the bundled Inter (or
  * the first font there is), so a new text isn't flagged "not installed" straight away.
@@ -286,6 +307,11 @@ export function updateObject(
       object.id === id ? ({ ...object, ...changes } as LabelObject) : object,
     ),
   };
+}
+
+/** Puts an object in the place of the one with its id. */
+export function replaceObject(document: LabelDocument, object: LabelObject): LabelDocument {
+  return { ...document, objects: document.objects.map((other) => (other.id === object.id ? object : other)) };
 }
 
 export function removeObject(document: LabelDocument, id: string): LabelDocument {

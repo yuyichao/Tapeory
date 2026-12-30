@@ -17,9 +17,10 @@ import {
   normalizeDocument,
   removeObject,
   reorderObject,
+  resizeLabel,
   updateObject,
 } from "./document";
-import { createEmptyDocument } from "./types";
+import { createEmptyDocument, type LabelDocument } from "./types";
 
 describe("generateId", () => {
   it("produces unique ids across calls", () => {
@@ -322,5 +323,27 @@ describe("centerOnLabel", () => {
 
     expect(centerOnLabel(line, 30, 9, "horizontal")).toEqual({ x: 8 });
     expect(centerOnLabel(line, 30, 9, "vertical")).toEqual({ y: 3.5 });
+  });
+});
+
+describe("resizeLabel", () => {
+  it("keeps what is in the middle there, on each axis for itself", () => {
+    const middle = createTextObject({ x: 21, y: 12.5, width: 20, height: 4 });
+    const across = createRectObject({ x: 21, y: 2, width: 20, height: 4, rotation: 0 });
+    const corner = createRectObject({ x: 1, y: 2, width: 20, height: 4, rotation: 0 });
+    const label = { ...createEmptyDocument(62, 29), objects: [middle, across, corner] };
+
+    const resized = resizeLabel(label, { widthMm: 40, heightMm: 12, media: "tze-12" });
+
+    expect(resized).toMatchObject({ widthMm: 40, heightMm: 12, media: "tze-12" });
+    expect(resized.objects.map(({ x, y }) => [x, y])).toEqual([[10, 4], [10, 2], [1, 2]]);
+  });
+
+  it("brings everything back while a width is typed", () => {
+    const label: LabelDocument = { ...createEmptyDocument(62, 29), objects: [createTextObject({ x: 7.74, y: 11.96, width: 46.52, height: 5.08 })] };
+
+    const typed = [6, 60, 6, 62].reduce((document, widthMm) => resizeLabel(document, { widthMm }), label);
+
+    expect(typed).toEqual(label);
   });
 });

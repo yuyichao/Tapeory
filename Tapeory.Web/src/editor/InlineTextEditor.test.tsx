@@ -24,8 +24,15 @@ describe("InlineTextEditor", () => {
     const { box } = edit(text);
 
     expect(box).toHaveFocus();
-    expect(box).toHaveStyle({ left: "16px", top: "24px", width: "240px" });
+    expect(box).toHaveStyle({ left: "16px", top: "24px", width: "242px" });
     expect([box.selectionStart, box.selectionEnd]).toEqual([0, 6]);
+  });
+
+  it("gets wider with a text that runs past the box", () => {
+    const { box, type } = edit({ ...text, width: 8, align: "right" });
+    type("Pump 3 in the cellar");
+    expect(parseFloat(box.style.width)).toBeGreaterThan(200);
+    expect(parseFloat(box.style.left) + parseFloat(box.style.width)).toBeCloseTo((2 + 8) * 8, 0);
   });
 
   it("takes the text over once, on a click anywhere else", () => {
