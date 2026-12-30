@@ -141,11 +141,20 @@
   inset: 0;
   /* A double tap edits a text; without this, some phones zoom the page instead. */
   touch-action: manipulation;
+  /* A long press opens the menu, and doesn't select the text around. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .label-canvas__boxes {
   position: absolute;
   cursor: auto;
+}
+
+.label-canvas__boxes :is(input, textarea) {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .editor-canvas-area .inline-text-editor {
@@ -202,6 +211,11 @@
   box-shadow: var(--shadow-lg);
   color: var(--color-danger-text);
   font-size: var(--fs-xs);
+}
+
+/* Clear of the bars that stay at the top. */
+.editor-properties {
+  scroll-margin-top: 200px;
 }
 
 .properties-panel {
@@ -395,6 +409,10 @@
 @media (max-width: 720px) {
   .editor-toolbar {
     position: static;
+  }
+
+  .editor-properties {
+    scroll-margin-top: 90px;
   }
 
   .editor-toolbar__group {
