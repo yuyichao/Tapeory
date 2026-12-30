@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createDynamicFieldObject, createTextObject, extractFields } from "./document";
-import { fieldsOf, fieldText, insertField, namesIn, sampleText, withField, withFieldText } from "./fieldText";
+import { fieldsOf, fieldText, insertField, isFieldName, namesIn, sampleText, textError, withField, withFieldText } from "./fieldText";
 import { createEmptyDocument, type DynamicFieldObject, type LabelObjectPatch } from "./types";
 
 const port = createDynamicFieldObject({ fieldName: "port", label: "Port", defaultValue: "7" });
@@ -54,7 +54,7 @@ describe("withFieldText", () => {
 describe("withField and insertField", () => {
   it("renames a field everywhere in the text", () => {
     const twice = change(port, withFieldText(port, "{{port}}-{{room}}-{{ port }}"));
-    expect(withField(twice, "port", { name: "socket" })).toMatchObject({ template: "{{socket}}-{{room}}-{{socket}}", fieldName: "socket", label: "Port" });
+    expect(withField(twice, "port", { name: "socket" })).toMatchObject({ template: "{{socket}}-{{room}}-{{ socket }}", fieldName: "socket", label: "Port" });
   });
 
   it("puts in a field with a free name", () => {
@@ -118,19 +118,42 @@ describe("a number format in the text", () => {
     expect(sampleText({ ...port, template: "{{port}} {{port:03}} {{port:.1f}} {{port:}}" })).toBe("7 007 7.0 7");
   });
 
-  it("leaves what isn't a number as it is", () => {
-    const sample = (defaultValue: string) => sampleText({ ...port, defaultValue, template: "{{port:03}}" });
-    expect(["B", "2a", "", "0x1f", "1234567890123456789"].map(sample)).toEqual(["B", "2a", "[port]", "0x1f", "1234567890123456789"]);
+  it("needs a number", () => {
+    const sample = (defaultValue: string) => {
+      const object = { ...port, defaultValue, template: "{{port:03}}" };
+      return [sampleText(object), textError(object)?.code];
+    };
+    expect(["5", "", "B"].map(sample)).toEqual([["005", undefined], ["[port]", undefined], ["{{port:03}}", "notANumber"]]);
   });
 
   it("stays when the rest changes", () => {
-    expect(withField(typed, "room", { defaultValue: "5" }).template).toBe("Port {{port:02}} / {{room:03=5}}");
+    expect(withField(typed, "room", { defaultValue: "5" }).template).toBe("Port {{port:02}} / {{ room : 03 =5}}");
     expect(withField(typed, "port", { name: "socket" }).template).toBe("Port {{socket:02}} / {{ room : 03 = 4 }}");
   });
 
-  it("doesn't make a field if it is unknown", () => {
+  it("is refused if it is unknown", () => {
     expect(namesIn("{{port:B 204}} {{port:.1}}")).toEqual([]);
     expect(sampleText({ ...port, template: "{{port:B 204}}" })).toBe("{{port:B 204}}");
+    expect(textError({ ...port, template: "{{port:B 204}}" })).toMatchObject({ code: "format", params: { format: "B 204" } });
+  });
+});
+
+describe("a calculation in the text", () => {
+  const typed = change(port, withFieldText(port, "{{port}}–{{port+23:03}} {{port*room}}"));
+
+  it("prints what comes out, with the names of its fields", () => {
+    expect(fieldsOf(typed).map(({ name }) => name)).toEqual(["port", "room"]);
+    expect(sampleText(typed)).toBe("7–030 [port*room]");
+    expect(textError(typed)).toBeNull();
+    expect(textError(change(typed, withFieldText(typed, "{{port+}}")))).toMatchObject({ code: "syntax" });
+  });
+
+  it("is renamed with its fields, in backticks if need be", () => {
+    expect(withField(typed, "port", { name: "socket" }).template).toBe("{{socket}}–{{socket+23:03}} {{socket*room}}");
+    expect(withField(typed, "port", { name: "port-no" }).template).toBe("{{`port-no`}}–{{`port-no`+23:03}} {{`port-no`*room}}");
+    expect(["port-no", "the room", "1"].map(isFieldName)).toEqual([true, true, true]);
+    expect(["", " a", "a`b", "a}b"].map(isFieldName)).toEqual([false, false, false, false]);
+    expect(fieldText({ ...port, fieldName: "port-no" })).toBe("{{`port-no`}}");
   });
 });
 

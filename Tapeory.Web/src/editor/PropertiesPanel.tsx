@@ -4,7 +4,7 @@ import { useUnits } from "../settings/AppSettingsContext";
 import { NumberInput } from "../components/NumberInput";
 import { centerOnLabel, type ReorderDirection } from "./document";
 import { FontFamilySelect } from "./FontFamilySelect";
-import { fieldsOf, fieldText, isFieldName, withField, withFieldText } from "./fieldText";
+import { fieldsOf, fieldText, isFieldName, textError, withField, withFieldText } from "./fieldText";
 import { fitBox, type BoxAxis } from "./textBox";
 import { useBarcodeEncoding } from "./BarcodeShape";
 import type {
@@ -234,6 +234,7 @@ function FieldContent({
 }) {
   const { t } = useTranslation();
   const fields = fieldsOf(object);
+  const error = textError(object);
 
   return (
     <>
@@ -242,9 +243,15 @@ function FieldContent({
         <textarea value={fieldText(object)} onChange={(e) => onChange(withFieldText(object, e.target.value))} />
       </label>
       <div className="properties-field--full properties-fields-hint">
-        <p className="properties-hint">
-          {t(fields.length > 0 ? "editor.properties.fieldTextHint" : "editor.properties.fieldTextNone", { example: "{{name}}", withDefault: "{{name=12}}", withFormat: "{{name:03}}" })}
-        </p>
+        {error ? (
+          <p className="properties-hint properties-hint--error" role="alert">
+            {t(`expressions.${error.code}`, error.params)}
+          </p>
+        ) : (
+          <p className="properties-hint">
+            {t(fields.length > 0 ? "editor.properties.fieldTextHint" : "editor.properties.fieldTextNone", { example: "{{name}}", withDefault: "{{name=12}}", withFormat: "{{name:03}}" })}
+          </p>
+        )}
         <button type="button" className="btn btn-sm" onClick={onInsertField}>
           {t("editor.properties.insertField")}
         </button>

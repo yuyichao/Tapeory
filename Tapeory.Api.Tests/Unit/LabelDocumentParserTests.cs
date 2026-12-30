@@ -88,36 +88,6 @@ public sealed class LabelDocumentParserTests
         Assert.Equal("Port  / ", field.TextFor(new Dictionary<string, string>()));
     }
 
-    [Theory]
-    [InlineData("3", "Port 3 / B: 204")]
-    [InlineData("", "Port 12 / B: 204")]
-    [InlineData(null, "Port 12 / B: 204")]
-    public void FieldText_PrintsTheDefaultOfAFieldWithoutAValue(string? port, string expected)
-    {
-        const string text = "Port {{port=12}} / {{ room = B: 204 }}{{empty=}}";
-        var values = port is null ? new Dictionary<string, string>() : new Dictionary<string, string> { ["port"] = port };
-
-        Assert.Equal(["port", "room", "empty"], FieldText.NamesIn(text));
-        Assert.Equal(expected, FieldText.Fill(text, values));
-    }
-
-    [Theory]
-    [InlineData("3", "3 03 3.0 03")]
-    [InlineData("", " 12  04")]
-    [InlineData("B", "B B B B")]
-    [InlineData("1234567890123456789", "1234567890123456789 1234567890123456789 1234567890123456789 1234567890123456789")]
-    public void FieldText_FormatsNumbers(string port, string expected) =>
-        Assert.Equal(expected, FieldText.Fill("{{port}} {{port:02=12}} {{port:.1f}} {{ port : 02 = 4 }}", new Dictionary<string, string> { ["port"] = port }));
-
-    [Theory]
-    [InlineData("Port 3")]
-    [InlineData("{{}} {{ }} {port} {{po{rt}} {{=12}} {{:02}} {{port:B 204}} {{port:.1}}")]
-    public void FieldText_LeavesOtherBracesAlone(string text)
-    {
-        Assert.Empty(FieldText.NamesIn(text));
-        Assert.Equal(text, FieldText.Fill(text, new Dictionary<string, string> { ["port"] = "3" }));
-    }
-
     [Fact]
     public void Parse_ParsesARectObject()
     {

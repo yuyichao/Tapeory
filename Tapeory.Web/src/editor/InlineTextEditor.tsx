@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import { useTranslation } from "react-i18next";
 import { cssFontFamily, textAsPrinted } from "../api/fonts";
 import { PT_TO_MM } from "./constants";
-import { fieldText, withFieldText } from "./fieldText";
+import { fieldText, textError, withFieldText } from "./fieldText";
 import { createCanvasMeasure, fitText, LINE_HEIGHT } from "./fitText";
 import { useBarcodeEncoding } from "./BarcodeShape";
 import { followText, resizeBox, textSize, type TextLikeObject } from "./textBox";
@@ -108,6 +108,8 @@ export function InlineTextEditor({ object, scale, labelWidthMm, onChange, onClos
   const free = Math.max(0, box.height - textHeight);
   const above = object.verticalAlign === "middle" ? free / 2 : object.verticalAlign === "bottom" ? free : 0;
 
+  const error = isField ? textError({ ...object, ...changes(text) } as DynamicFieldObject) : null;
+
   const style: CSSProperties = {
     left: box.x * scale,
     top: box.y * scale,
@@ -128,8 +130,8 @@ export function InlineTextEditor({ object, scale, labelWidthMm, onChange, onClos
   return (
     <>
       {isField && (
-        <span className="inline-text-editor__caption" style={{ left: box.x * scale, top: box.y * scale }}>
-          {t("editor.inlineText.fields", { example: "{{…}}" })}
+        <span className={`inline-text-editor__caption${error ? " inline-text-editor__caption--error" : ""}`} style={{ left: box.x * scale, top: box.y * scale }}>
+          {error ? t(`expressions.${error.code}`, error.params) : t("editor.inlineText.fields", { example: "{{…}}" })}
         </span>
       )}
       <textarea

@@ -197,14 +197,14 @@ It answers with the new template's `id`. `editorJson` is the design, itself JSON
 - `media` is the tape by its width: `tze-3.5`, `tze-6`, `tze-9`, `tze-12`, `tze-18`, `tze-24` or
   `tze-36`; for heat-shrink tube the printer's `loadedTube`; for QL rolls `dk-62`, `dk-29` and so on.
 - `text` has a fixed `text`; `dynamicField` prints the field `fieldName`, or with a `template` that
-  text with the values of the fields in it: `"template": "Port {{port}} / {{room}}"`. Then `fieldName`
-  is the first of them, and `moreFields` has the others: `[{"name": "room", "label": "",
-  "defaultValue": "", "required": true}]`. `{{port:02}}` prints a number with two digits (formats as
-  in Python: `03`, `.1f`, `X`; and `A` for letters), and `{{port=12}}` or `{{port:02=12}}` gives a
-  default; put the same one into `defaultValue`. All of them have to be in the template's `fields`.
-  Both take `align` (`left`, `center`, `right`), `verticalAlign` (`top`, `middle`, `bottom`),
-  `fontWeight` (`normal`, `bold`) and `fit`: `shrink` keeps the text inside its box, `wrap` breaks
-  lines first.
+  text with the values of the fields in it: `"template": "Port {{port}} / {{room}}"`. Then
+  `fieldName` is the first of them, and `moreFields` has the others: `[{"name": "room", "label": "",
+  "defaultValue": "", "required": true}]`. `{{port+23:02}}` calculates (`+ - * / // %` as in Python)
+  and prints a number with two digits (`03`, `.1f`, `X`; and `A` for letters), and `{{port=12}}` or
+  `{{port:02=12}}` gives a default; put the same one into `defaultValue`. All of them have to be in
+  the template's `fields`. Both take `align` (`left`, `center`, `right`), `verticalAlign` (`top`,
+  `middle`, `bottom`), `fontWeight` (`normal`, `bold`) and `fit`: `shrink` keeps the text inside its
+  box, `wrap` breaks lines first.
 - `barcode` takes its value from `fieldName` if that is set, else from `data`. `symbology`: `qr`,
   `datamatrix`, `aztec`, `pdf417`, `code128`, `code39`, `ean13`, `ean8`, `upca`, `upce`, `itf` or
   `codabar`. `showText` prints the value below a one-dimensional code.

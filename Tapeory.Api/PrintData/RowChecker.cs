@@ -1,4 +1,3 @@
-using Tapeory.Api.Barcodes;
 using Tapeory.Api.Data.Entities;
 using Tapeory.Api.Rendering;
 
@@ -41,7 +40,7 @@ public static class RowChecker
         }
 
         var resolved = FieldValueValidator.ResolveValues(fields, values);
-        errors.AddRange(BarcodeValidation.Validate(document, resolved));
+        errors.AddRange(LabelValidation.Validate(document, resolved));
 
         if (errors.Count == 0)
         {

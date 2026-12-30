@@ -1,7 +1,6 @@
 using Tapeory.Api.Auth;
 using Tapeory.Api.Templates;
 using System.Text.Json;
-using Tapeory.Api.Barcodes;
 using Tapeory.Api.Data;
 using Tapeory.Api.Data.Entities;
 using Tapeory.Api.Instances;
@@ -180,9 +179,9 @@ public sealed class PrintJobService(
             }
             else if (document is not null)
             {
-                // Every barcode must be able to encode the value it would print.
+                // Every text and barcode must be able to print its value.
                 var resolved = FieldValueValidator.ResolveValues(fields, values);
-                errors.AddRange(BarcodeValidation.Validate(document, resolved).Select(error => $"Item {i + 1}: {error}"));
+                errors.AddRange(LabelValidation.Validate(document, resolved).Select(error => $"Item {i + 1}: {error}"));
             }
 
             if (item.Quantity <= 0)

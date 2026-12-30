@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Tapeory.Api.Barcodes;
 using Tapeory.Api.Data;
 using Tapeory.Api.Data.Entities;
 using Tapeory.Api.Instances;
@@ -171,11 +170,11 @@ public sealed class PrintJobProcessor(
                             var resolvedValues = strip is null ? FieldValueValidator.ResolveValues(version.Fields, submitted) : [];
                             var label = strip?.Compose(document, version.Fields) ?? document;
 
-                            if ((strip?.ValueErrors(version.Fields, document) ?? BarcodeValidation.Validate(document, resolvedValues)) is [_, ..] barcodeErrors)
+                            if ((strip?.ValueErrors(version.Fields, document) ?? LabelValidation.Validate(document, resolvedValues)) is [_, ..] valueErrors)
                             {
                                 anyItemFailed = true;
                                 item.Status = PrintJobStatus.Failed;
-                                item.ErrorMessage = string.Join(" ", barcodeErrors);
+                                item.ErrorMessage = string.Join(" ", valueErrors);
                                 continue;
                             }
                             var pngBytes = renderer.RenderPng(label, resolvedValues, imageResolver.AsDelegate());

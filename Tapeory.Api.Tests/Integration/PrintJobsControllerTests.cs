@@ -283,6 +283,36 @@ public sealed class PrintJobsControllerTests(TapeoryWebApplicationFactory factor
         Assert.NotNull(result.ErrorMessage);
     }
 
+    [Theory]
+    [InlineData("{{port+1:02}}", "3", null)]
+    [InlineData("{{port+1:02}}", "B", "\"B\" is not a number")]
+    [InlineData("{{port:B 1}}", "3", "Unknown format \"B 1\"")]
+    public async Task Create_RefusesATextThatCantBeWorkedOut(string text, string port, string? message)
+    {
+        var editorJson = JsonSerializer.Serialize(new
+        {
+            formatVersion = 1, widthMm = 40, heightMm = 12,
+            objects = new[] { new { id = "a", type = "dynamicField", x = 1, y = 1, width = 38, height = 10, fieldName = "port", template = text, fontSize = 10 } }
+        });
+        var createTemplateResponse = await _client.PostAsJsonAsync(
+            "/api/templates",
+            new CreateTemplateRequest(UniqueName("Text"), null, null, null, 40m, 12m, editorJson, [new TemplateFieldDto("port", null, null, false)]),
+            JsonOptions);
+        var template = await createTemplateResponse.Content.ReadFromJsonAsync<TemplateDetailResponse>(JsonOptions);
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/print-jobs",
+            new CreatePrintJobRequest(template!.Id, null, null, [new PrintJobItemRequest(new Dictionary<string, string> { ["port"] = port }, 1)]),
+            JsonOptions);
+
+        Assert.Equal(message is null ? HttpStatusCode.Created : HttpStatusCode.BadRequest, response.StatusCode);
+        if (message is not null)
+        {
+            var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Contains(message, Assert.Single(problem.GetProperty("errors").EnumerateObject().SelectMany(error => error.Value.EnumerateArray())).GetString());
+        }
+    }
+
     [Fact]
     public async Task EndToEnd_AJobWithAConfiguredPrinter_SendsABrotherRasterJobOverTheSocket()
     {

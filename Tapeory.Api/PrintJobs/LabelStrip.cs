@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Tapeory.Api.Barcodes;
 using Tapeory.Api.Data.Entities;
 using Tapeory.Api.Printing;
 using Tapeory.Api.Rendering;
@@ -77,7 +76,7 @@ public sealed record LabelStrip(decimal PitchMm, decimal StartMm, decimal EndMm,
             var validation = FieldValueValidator.Validate(fields, Rows[i]);
             var found = !validation.IsValid ? validation.Errors
                 : label is null ? []
-                : BarcodeValidation.Validate(label, FieldValueValidator.ResolveValues(fields, Rows[i]));
+                : LabelValidation.Validate(label, FieldValueValidator.ResolveValues(fields, Rows[i]));
             errors.AddRange(found.Select(error => $"Label {i + 1}: {error}"));
         }
 

@@ -212,6 +212,14 @@
   pointer-events: none;
 }
 
+.inline-text-editor__caption--error {
+  width: max-content;
+  max-width: 22rem;
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+  white-space: normal;
+}
+
 .inline-barcode-editor {
   position: absolute;
   z-index: 1;
