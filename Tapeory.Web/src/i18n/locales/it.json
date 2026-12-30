@@ -180,6 +180,8 @@
       "zoomIn": "Aumenta zoom",
       "zoomToFit": "Adatta",
       "zoomToFitHint": "Mostra tutta l’etichetta",
+      "snap": "Aggancia",
+      "snapHint": "Allinea ciò che sposti, ridimensioni o ruoti all’etichetta e agli altri elementi. Tieni premuto Ctrl o ⌘ per posizionarlo liberamente.",
       "preview": "Anteprima",
       "backToEditing": "Torna alla modifica",
       "save": "Salva",

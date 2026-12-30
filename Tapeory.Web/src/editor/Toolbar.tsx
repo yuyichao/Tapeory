@@ -14,6 +14,9 @@ interface ToolbarProps {
   onZoomChange: (zoom: number) => void;
   /** Shows the whole label. */
   onZoomToFit: () => void;
+  /** Whether what is moved is brought in line with other things. */
+  snap: boolean;
+  onSnapChange: (snap: boolean) => void;
   previewMode: boolean;
   onTogglePreview: () => void;
   onSave: () => void;
@@ -36,6 +39,8 @@ export function Toolbar({
   zoom,
   onZoomChange,
   onZoomToFit,
+  snap,
+  onSnapChange,
   previewMode,
   onTogglePreview,
   onSave,
@@ -123,6 +128,11 @@ export function Toolbar({
         <button type="button" onClick={onZoomToFit} title={t("editor.toolbar.zoomToFitHint")}>
           {t("editor.toolbar.zoomToFit")}
         </button>
+        {!readOnly && (
+          <button type="button" className="editor-toolbar__toggle" onClick={() => onSnapChange(!snap)} aria-pressed={snap} title={t("editor.toolbar.snapHint")}>
+            {t("editor.toolbar.snap")}
+          </button>
+        )}
       </div>
 
       <div className="editor-toolbar__group">

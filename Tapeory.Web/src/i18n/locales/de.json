@@ -179,6 +179,8 @@
       "zoomIn": "Vergrößern",
       "zoomToFit": "Einpassen",
       "zoomToFitHint": "Das ganze Etikett zeigen",
+      "snap": "Einrasten",
+      "snapHint": "Was verschoben, vergrößert oder gedreht wird, an Etikett und anderen Elementen ausrichten. Mit gedrückter Strg- oder ⌘-Taste geht es frei.",
       "preview": "Vorschau",
       "backToEditing": "Zurück zur Bearbeitung",
       "save": "Speichern",

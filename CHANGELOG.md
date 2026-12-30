@@ -22,6 +22,10 @@ versions may include breaking changes.
 - Web app: a right click on the label in the editor, or a long press on a touch screen, opens a menu:
   for an element with what is done most, from editing its text to centering, locking and deleting it,
   and elsewhere to add something right there.
+- Web app: what is moved, resized or turned in the editor snaps to the edges and the middle of the
+  label, to where the printer still prints, and to other elements, first of all the one selected
+  before and the nearest ones. A line shows what it is in line with. Ctrl or ⌘ held down places it
+  freely, and **Snap** turns it off.
 - Web app: **Size the box to the text** in the properties of a text or field makes its box as wide or
   as high as what is in it.
 

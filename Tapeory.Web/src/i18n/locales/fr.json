@@ -180,6 +180,8 @@
       "zoomIn": "Zoom avant",
       "zoomToFit": "Ajuster",
       "zoomToFitHint": "Afficher toute l’étiquette",
+      "snap": "Aimanter",
+      "snapHint": "Aligne ce que vous déplacez, redimensionnez ou tournez sur l’étiquette et les autres éléments. Maintenez Ctrl ou ⌘ pour placer librement.",
       "preview": "Aperçu",
       "backToEditing": "Retour à l’édition",
       "save": "Enregistrer",
