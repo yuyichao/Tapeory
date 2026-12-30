@@ -65,15 +65,29 @@ describe("InlineTextEditor", () => {
     expect(first.onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("edits the default value of a field, in one line", () => {
+  it("edits the text of a field as it shows, with the names in it", () => {
     const { onChange, onClose, box, type } = edit(field);
-    expect(screen.getByText("Default value of Port")).toBeInTheDocument();
-    expect(box).toHaveValue("7");
+    expect(screen.getByText("Names in {{…}} are filled in when printing")).toBeInTheDocument();
+    expect(box).toHaveValue("{{port}}");
 
-    type("8\n9");
-    fireEvent.keyDown(box, { key: "Enter" });
+    type("Port {{port}} / {{room}}");
+    fireEvent.keyDown(box, { key: "Enter", ctrlKey: true });
 
-    expect(onChange.mock.calls).toEqual([[{ defaultValue: "8 9" }]]);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0][0]).toMatchObject({
+      template: "Port {{port}} / {{room}}",
+      fieldName: "port",
+      defaultValue: "7",
+      moreFields: [{ name: "room", label: "", defaultValue: "", required: true }],
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't leave a field without any text", () => {
+    const { onChange, onClose, type } = edit(field);
+    type("");
+    fireEvent.pointerDown(document.body);
+    expect(onChange).not.toHaveBeenCalled();
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

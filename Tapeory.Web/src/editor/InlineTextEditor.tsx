@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import { useTranslation } from "react-i18next";
 import { cssFontFamily, textAsPrinted } from "../api/fonts";
 import { PT_TO_MM } from "./constants";
+import { fieldText, withFieldText } from "./fieldText";
 import { createCanvasMeasure, fitText, LINE_HEIGHT } from "./fitText";
 import { useBarcodeEncoding } from "./BarcodeShape";
 import { fitBox, followText, type TextLikeObject } from "./textBox";
@@ -68,18 +69,21 @@ function useInlineEdit<T extends HTMLInputElement | HTMLTextAreaElement>(
 }
 
 /**
- * A text box right over a text on the label, in the same font and size. A field has its default
- * value edited; its name stays in the properties, as data and other objects may refer to it.
+ * A text box right over a text on the label, in the same font and size. A field shows its text with
+ * the names of its fields, and that is what is edited; their defaults are in the properties.
  */
 export function InlineTextEditor({ object, scale, labelWidthMm, onChange, onClose }: InlineTextEditorProps) {
   const { t } = useTranslation();
   const isField = object.type === "dynamicField";
-  const changes = (changed: string) => (isField ? { defaultValue: changed } : { text: changed });
+  const changes = (changed: string) => (isField ? withFieldText(object, changed) : { text: changed });
   const { text, setText, input, handleKeyDown, handleBlur } = useInlineEdit<HTMLTextAreaElement>(
-    isField ? object.defaultValue : object.text,
-    (changed) => onChange(changes(changed)),
+    isField ? fieldText(object) : object.text,
+    (changed) => {
+      // A field without any text would be nowhere to be seen.
+      if (!isField || changed.trim() !== "") onChange(changes(changed));
+    },
     onClose,
-    isField,
+    false,
   );
 
   const bold = object.fontWeight === "bold";
@@ -122,7 +126,7 @@ export function InlineTextEditor({ object, scale, labelWidthMm, onChange, onClos
     <>
       {isField && (
         <span className="inline-text-editor__caption" style={{ left: box.x * scale, top: box.y * scale }}>
-          {t("editor.inlineText.default", { field: object.label || object.fieldName })}
+          {t("editor.inlineText.fields", { example: "{{…}}" })}
         </span>
       )}
       <textarea
@@ -132,8 +136,8 @@ export function InlineTextEditor({ object, scale, labelWidthMm, onChange, onClos
         value={text}
         rows={1}
         spellCheck={false}
-        aria-label={isField ? t("editor.inlineText.default", { field: object.label || object.fieldName }) : t("editor.properties.text")}
-        onChange={(event) => setText(isField ? event.target.value.replace(/\s*\n\s*/g, " ") : event.target.value)}
+        aria-label={t("editor.properties.text")}
+        onChange={(event) => setText(event.target.value)}
         onKeyDown={handleKeyDown}
         onBlur={handleBlur}
       />

@@ -293,6 +293,18 @@ describe("EditorPage", () => {
     expect(number("Width (mm)")).toBe(width);
   });
 
+  it("makes a field of a text by inserting one", async () => {
+    renderPage("/templates/new");
+    await screen.findByTestId("label-canvas-stub");
+    fireEvent.click(screen.getByRole("button", { name: "Add Text" }));
+    fireEvent.click(screen.getByRole("button", { name: "Insert a field" }));
+
+    expect(screen.getByRole("heading", { name: "Dynamic Field" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Text")).toHaveValue("Text {{field}}");
+    fireEvent.click(screen.getByRole("button", { name: "Insert a field" }));
+    expect(screen.getByLabelText("Text")).toHaveValue("Text {{field}} {{field2}}");
+  });
+
   it("shows an error message when an image upload fails", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ detail: "Unsupported content type." }, false, 400)));
 
