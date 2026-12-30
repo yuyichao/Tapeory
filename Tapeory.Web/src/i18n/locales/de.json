@@ -564,6 +564,7 @@
           "4": "24 pro Gruppe: die Gruppe (Rack 1, 2, …)",
           "5": "24 pro Gruppe: der Platz in der Gruppe (1 bis 24)"
         },
+        "omitted": "… {{count}} weitere …",
         "count_one": "{{count}} Etikett",
         "count_other": "{{count}} Etiketten",
         "missing": "Fehlt noch: ein Text für {{fields}}.",

@@ -1,11 +1,12 @@
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { NumberInput } from "../components/NumberInput";
 import { TrashIcon } from "../components/icons";
 import { fieldNeedsColumn, type BulkRow, type FieldInfo } from "./bulkPrint";
 import { newVariable, numberLabels, NumberingError, type Numbering, type NumberingVariable } from "./numbering";
 
-/** How many of the first labels the sample shows; the last one always follows. */
+/** How many of the first labels the sample shows; the last one always follows, after a row that says
+ * how many are left out. */
 const SAMPLE_LABELS = 4;
 
 const EXAMPLES = ["{n}", "{n:02}", "{n:A}", "{n+100}", "{(n-1)//24+1}", "{(n-1)%24+1}"] as const;
@@ -33,6 +34,8 @@ export function NumberingForm({ fields, value, onChange, onSubmit }: NumberingFo
   const missing = fields.filter((field) => fieldNeedsColumn(field) && !value.patterns[field.name]?.trim());
   const labels = result.labels ?? [];
   const sample = labels.length <= SAMPLE_LABELS + 1 ? labels : [...labels.slice(0, SAMPLE_LABELS), labels[labels.length - 1]];
+
+  const omitted = labels.length - sample.length;
 
   function setVariable(index: number, patch: Partial<NumberingVariable>) {
     onChange({ ...value, variables: value.variables.map((variable, i) => (i === index ? { ...variable, ...patch } : variable)) });
@@ -173,13 +176,20 @@ export function NumberingForm({ fields, value, onChange, onSubmit }: NumberingFo
               </tr>
             </thead>
             <tbody>
-              {sample.map((label) => (
-                <tr key={label.fileRow}>
-                  <td>{label.fileRow}</td>
-                  {fields.map((field) => (
-                    <td key={field.name}>{label.values[field.name] ?? field.defaultValue ?? ""}</td>
-                  ))}
-                </tr>
+              {sample.map((label, index) => (
+                <Fragment key={label.fileRow}>
+                  {omitted > 0 && index === SAMPLE_LABELS && (
+                    <tr className="bulk-sample__omitted">
+                      <td colSpan={fields.length + 1}>{t("printing.bulk.numbering.omitted", { count: omitted })}</td>
+                    </tr>
+                  )}
+                  <tr>
+                    <td>{label.fileRow}</td>
+                    {fields.map((field) => (
+                      <td key={field.name}>{label.values[field.name] ?? field.defaultValue ?? ""}</td>
+                    ))}
+                  </tr>
+                </Fragment>
               ))}
             </tbody>
           </table>

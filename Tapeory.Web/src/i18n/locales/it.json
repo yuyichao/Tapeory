@@ -578,6 +578,7 @@
           "4": "24 per gruppo: il gruppo (rack 1, 2, …)",
           "5": "24 per gruppo: il posto nel gruppo (da 1 a 24)"
         },
+        "omitted": "… altre {{count}} …",
         "count_one": "{{count}} etichetta",
         "count_many": "{{count}} etichette",
         "count_other": "{{count}} etichette",

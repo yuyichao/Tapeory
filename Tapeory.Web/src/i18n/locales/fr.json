@@ -578,6 +578,7 @@
           "4": "24 par groupe : le groupe (baie 1, 2, …)",
           "5": "24 par groupe : la place dans le groupe (1 à 24)"
         },
+        "omitted": "… {{count}} autres …",
         "count_one": "{{count}} étiquette",
         "count_many": "{{count}} étiquettes",
         "count_other": "{{count}} étiquettes",
