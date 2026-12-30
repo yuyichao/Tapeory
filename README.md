@@ -411,6 +411,8 @@ field then gets a text with variables in double braces, so any number of fields 
 
 With several variables, Tapeory prints every combination (the last variable changes fastest) or
 advances them side by side. A numbering makes up to 5,000 labels and can be saved as a profile.
+Fields that the label uses as numbers, such as `port` in `Ports {{port}}–{{port+23}}` or
+`{{port:02}}`, count by themselves to begin with.
 
 **From a web address (REST).** Instead of a file, enter an address such as
 `https://erp.example/api/items`. Tapeory's server (in the desktop app: the app itself) sends a

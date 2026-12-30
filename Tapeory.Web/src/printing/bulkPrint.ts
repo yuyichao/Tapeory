@@ -11,6 +11,8 @@ export interface FieldInfo {
   label: string | null;
   defaultValue: string | null;
   required: boolean;
+  /** The label calculates with it or gives it a number format, so it is a number. */
+  isNumber?: boolean;
   /** Its text may have several lines. */
   multiline?: boolean;
 }

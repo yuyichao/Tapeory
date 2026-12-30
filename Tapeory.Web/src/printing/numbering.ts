@@ -1,4 +1,5 @@
-import { ExpressionError, printExpression, replacePlaceholders, tidy, type Value } from "../expression";
+import { ExpressionError, placeholdersIn, printExpression, replacePlaceholders, tidy, type Value } from "../expression";
+import type { DynamicFieldObject, LabelDocument } from "../editor/types";
 import type { BulkRow, FieldInfo, LabelKey } from "./bulkPrint";
 
 /** The most labels one numbering makes, like the rows of a file. */
@@ -115,8 +116,47 @@ export function newVariable(taken: string[]): NumberingVariable {
   return { name, kind: "number", from: 1, to: 10, step: 1, values: "" };
 }
 
-/** Something to start with: the first field counts from 1 to 10, in the style of its default ("Port 01"). */
+/** Marks the fields that the texts of a label use as numbers. */
+export function withNumbers(fields: FieldInfo[], editorJson: string): FieldInfo[] {
+  let texts: string[];
+  try {
+    const { objects } = JSON.parse(editorJson) as LabelDocument;
+    texts = objects.filter((object): object is DynamicFieldObject => object.type === "dynamicField" && !object.hidden).map(({ template }) => template ?? "");
+  } catch {
+    return fields;
+  }
+
+  const numbers = new Set(
+    texts
+      .flatMap(placeholdersIn)
+      .flatMap(({ expression }) => (expression && (!expression.single || expression.format) ? expression.names.map(({ name }) => name) : [])),
+  );
+  return fields.map((field) => (numbers.has(field.name) ? { ...field, isNumber: true } : field));
+}
+
+/** Something to start with for fields that are numbers: each counts by itself, in a variable of its own
+ * name if that can be one. The last one makes ten labels, the others wait for how far they go. */
+function countFields(fields: FieldInfo[], numbers: FieldInfo[]): Numbering {
+  const patterns = Object.fromEntries(fields.map((field) => [field.name, field.defaultValue ?? ""]));
+  const taken = fields.map(({ name }) => name);
+
+  const variables = numbers.map((field, index) => {
+    const free = newVariable(taken);
+    const name = NAME.test(field.name) ? field.name : free.name;
+    taken.push(name);
+    patterns[field.name] = `{{${name}}}`;
+    const from = /^\d{1,9}$/.test(field.defaultValue ?? "") ? Number(field.defaultValue) : 1;
+    return { ...free, name, from, to: index === numbers.length - 1 ? from + 9 : from };
+  });
+  return { variables, combine: "nested", patterns };
+}
+
+/** Something to start with: the first field counts from 1 to 10, in the style of its default ("Port 01"), or
+ * those do that are numbers on the label. */
 export function defaultNumbering(fields: FieldInfo[]): Numbering {
+  const numbers = fields.filter((field) => field.isNumber);
+  if (numbers.length > 0) return countFields(fields, numbers);
+
   const patterns = Object.fromEntries(fields.map((field) => [field.name, field.defaultValue ?? ""]));
   const first = fields[0];
 

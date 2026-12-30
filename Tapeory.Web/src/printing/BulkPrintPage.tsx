@@ -44,7 +44,7 @@ import {
   type LabelKey,
 } from "./bulkPrint";
 import { NumberingForm } from "./NumberingForm";
-import { initialNumbering, numberLabels, NumberingError, rememberNumbering, type Numbering } from "./numbering";
+import { initialNumbering, numberLabels, NumberingError, rememberNumbering, withNumbers, type Numbering } from "./numbering";
 import { StripFields, StripPreview } from "./StripFields";
 import { stripLengthMm, stripProblem, toLabelStrip, type StripLayout } from "./strip";
 import "./printing.css";
@@ -118,6 +118,8 @@ export function BulkPrintPage() {
     [template],
   );
 
+  const fields = useMemo(() => (template ? withNumbers(template.currentVersion.fields, template.currentVersion.editorJson) : []), [template]);
+
   if (loadError) {
     return <p role="alert">{loadError}</p>;
   }
@@ -129,7 +131,7 @@ export function BulkPrintPage() {
   return (
     <BulkPrint
       key={template.id}
-      fields={template.currentVersion.fields}
+      fields={fields}
       label={label}
       options={options}
       memory={template.id}
