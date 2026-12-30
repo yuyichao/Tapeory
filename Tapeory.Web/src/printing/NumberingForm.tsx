@@ -2,6 +2,7 @@ import { Fragment, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { NumberInput } from "../components/NumberInput";
 import { TrashIcon } from "../components/icons";
+import { ExpressionError } from "../expression";
 import { fieldNeedsColumn, type BulkRow, type FieldInfo } from "./bulkPrint";
 import { newVariable, numberLabels, NumberingError, type Numbering, type NumberingVariable } from "./numbering";
 
@@ -26,7 +27,7 @@ export function NumberingForm({ fields, value, onChange, onSubmit }: NumberingFo
     try {
       return { labels: numberLabels(value, fields), error: null };
     } catch (error) {
-      if (error instanceof NumberingError) return { labels: null, error };
+      if (error instanceof NumberingError || error instanceof ExpressionError) return { labels: null, error };
       throw error;
     }
   }, [value, fields]);
@@ -157,7 +158,10 @@ export function NumberingForm({ fields, value, onChange, onSubmit }: NumberingFo
 
       {result.error ? (
         <p className="print-form__warning" role="alert">
-          {t(`printing.bulk.numbering.errors.${result.error.code}`, result.error.params)}
+          {t(
+            result.error instanceof ExpressionError ? `expressions.${result.error.code}` : `printing.bulk.numbering.errors.${result.error.code}`,
+            result.error.params,
+          )}
         </p>
       ) : missing.length > 0 ? (
         <p className="print-form__hint">

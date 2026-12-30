@@ -1,4 +1,4 @@
-import { formatNumber, parseFormat } from "../numberFormat";
+import { ExpressionError, printExpression, replacePlaceholders, tidy, type Value } from "../expression";
 import type { BulkRow, FieldInfo } from "./bulkPrint";
 
 /** The most labels one numbering makes, like the rows of a file. */
@@ -33,13 +33,7 @@ export type NumberingErrorCode =
   | "variableEmpty"
   | "lengthsDiffer"
   | "tooMany"
-  | "unclosed"
-  | "syntax"
-  | "unknown"
-  | "notANumber"
-  | "divisionByZero"
-  | "format"
-  | "letters";
+  | "unknown";
 
 /** Why no labels can be made; `code` is the message's key and `params` what it mentions. */
 export class NumberingError extends Error {
@@ -51,111 +45,18 @@ export class NumberingError extends Error {
   }
 }
 
-type Value = number | string;
-type Values = ReadonlyMap<string, Value>;
-
 const NAME = /^[\p{L}_][\p{L}\p{N}_]*$/u;
-const TOKEN = /\s*(?:(\d+(?:\.\d+)?|\.\d+)|([\p{L}_][\p{L}\p{N}_]*)|(\/\/|[-+*/%()]))/uy;
 
-/** Hides binary rounding: 0.1 + 0.2 is 0.3 on a label. */
-const tidy = (value: number) => Number(value.toPrecision(12));
-
-/** Works out an expression: + - * / // % and parentheses; // and % round down, as in Python. */
-function evaluate(source: string, values: Values): Value {
-  const tokens: { kind: "number" | "name" | "operator"; text: string }[] = [];
-  TOKEN.lastIndex = 0;
-
-  while (TOKEN.lastIndex < source.trimEnd().length) {
-    const match = TOKEN.exec(source);
-    if (!match) throw new NumberingError("syntax", { text: source.trim() });
-    tokens.push(
-      match[1] !== undefined
-        ? { kind: "number", text: match[1] }
-        : match[2] !== undefined
-          ? { kind: "name", text: match[2] }
-          : { kind: "operator", text: match[3] },
-    );
-  }
-
-  let position = 0;
-  const next = (...operators: string[]) => {
-    const token = tokens[position];
-    if (token?.kind !== "operator" || !operators.includes(token.text)) return null;
-    position++;
-    return token.text;
-  };
-
-  const number = (value: Value): number => {
-    const result = typeof value === "number" ? value : value.trim() === "" ? NaN : Number(value);
-    if (!Number.isFinite(result)) throw new NumberingError("notANumber", { text: String(value) });
-    return result;
-  };
-
-  function operand(): Value {
-    if (next("-")) return -number(operand());
-    if (next("+")) return number(operand());
-
-    if (next("(")) {
-      const inner = sum();
-      if (!next(")")) throw new NumberingError("syntax", { text: source.trim() });
-      return inner;
-    }
-
-    const token = tokens[position++];
-    if (token?.kind === "number") return Number(token.text);
-    if (token?.kind !== "name") throw new NumberingError("syntax", { text: source.trim() });
-    const value = values.get(token.text);
-    if (value === undefined) throw new NumberingError("unknown", { name: token.text });
-    return value;
-  }
-
-  function product(): Value {
-    let left = operand();
-    for (let operator = next("*", "/", "//", "%"); operator; operator = next("*", "/", "//", "%")) {
-      const a = number(left);
-      const b = number(operand());
-      if (operator !== "*" && b === 0) throw new NumberingError("divisionByZero", { text: source.trim() });
-      left = tidy(operator === "*" ? a * b : operator === "/" ? a / b : operator === "//" ? Math.floor(tidy(a / b)) : a - b * Math.floor(tidy(a / b)));
-    }
-    return left;
-  }
-
-  function sum(): Value {
-    let left = product();
-    for (let operator = next("+", "-"); operator; operator = next("+", "-")) {
-      const a = number(left);
-      const b = number(product());
-      left = tidy(operator === "+" ? a + b : a - b);
-    }
-    return left;
-  }
-
-  const result = sum();
-  if (position < tokens.length) throw new NumberingError("syntax", { text: source.trim() });
-  return result;
-}
-
-function format(value: Value, spec: string): string {
-  if (spec === "") return String(value);
-
-  const parsed = parseFormat(spec);
-  if (!parsed) throw new NumberingError("format", { format: spec });
-  const number = typeof value === "number" ? value : value.trim() === "" ? NaN : Number(value);
-  if (!Number.isFinite(number)) throw new NumberingError("notANumber", { text: String(value) });
-
-  const text = formatNumber(number, parsed);
-  if (text === null) throw new NumberingError("letters", { value: number });
-  return text;
-}
-
-/** Fills a pattern in: everything in double braces is worked out; single ones are printed as they are. */
-export function fillPattern(pattern: string, values: Values): string {
-  return pattern.replace(/\{\{(?!\{)([^{}]*)(\}\})?/g, (match, inside: string, end?: string) => {
-    if (!end) throw new NumberingError("unclosed", { text: match });
-    const colon = inside.indexOf(":");
-    const expression = colon < 0 ? inside : inside.slice(0, colon);
-    if (expression.trim() === "") throw new NumberingError("syntax", { text: match });
-    return format(evaluate(expression, values), colon < 0 ? "" : inside.slice(colon + 1).trim());
+/** Fills a pattern in: everything in double braces is worked out. */
+export function fillPattern(pattern: string, values: ReadonlyMap<string, Value>): string {
+  return replacePlaceholders(pattern, (placeholder) => {
+    // A variable always has a value.
+    if (placeholder.expression?.defaultValue !== undefined) throw new ExpressionError("default", { text: placeholder.source });
+    return printExpression(placeholder, (name) => {
+      const value = values.get(name);
+      if (value === undefined) throw new NumberingError("unknown", { name });
+      return value;
+    });
   });
 }
 

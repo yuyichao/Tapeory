@@ -30,6 +30,15 @@
     "sortDescending": "Décroissant",
     "actions": "Actions"
   },
+  "expressions": {
+    "unclosed": "Il manque la fin }} : {{text}}",
+    "syntax": "Calcul impossible : {{text}}",
+    "default": "Une valeur par défaut n’est possible que pour un champ seul, pas ici : {{text}}",
+    "format": "Format « {{format}} » inconnu. Utilisez par exemple 02, .1f, A ou X.",
+    "notANumber": "« {{text}} » n’est pas un nombre de 15 chiffres au plus, on ne peut ni le mettre en forme ni calculer avec.",
+    "divisionByZero": "Division par zéro : {{text}}",
+    "letters": "Seuls les nombres entiers à partir de 1 peuvent devenir des lettres, pas {{value}}."
+  },
   "dashboard": {
     "title": "État du système",
     "checking": "Vérification du fonctionnement…",
@@ -591,13 +600,7 @@
           "variableEmpty": "La liste {{name}} est vide.",
           "lengthsDiffer": "En parallèle, chaque variable doit avoir le même nombre de valeurs ({{counts}}).",
           "tooMany": "Cela fait {{total}} étiquettes ; on peut en imprimer au plus {{max}} à la fois.",
-          "unclosed": "Il manque la fin }} : {{text}}",
-          "syntax": "Calcul impossible : {{text}}",
-          "unknown": "Il n’y a pas de variable nommée {{name}}.",
-          "notANumber": "« {{text}} » n’est pas un nombre, on ne peut pas calculer avec.",
-          "divisionByZero": "Division par zéro : {{text}}",
-          "format": "Format « {{format}} » inconnu. Utilisez par exemple 02, .1f, A ou X.",
-          "letters": "Seuls les nombres entiers à partir de 1 peuvent devenir des lettres, pas {{value}}."
+          "unknown": "Il n’y a pas de variable nommée {{name}}."
         }
       }
     },

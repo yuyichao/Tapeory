@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { ExpressionError } from "../expression";
 import {
   defaultNumbering,
   fillPattern,
@@ -22,51 +23,27 @@ function errorOf(action: () => unknown) {
   try {
     action();
   } catch (error) {
-    if (error instanceof NumberingError) return { code: error.code, ...error.params };
+    if (error instanceof NumberingError || error instanceof ExpressionError) return { code: error.code, ...error.params };
     throw error;
   }
   return null;
 }
 
 describe("fillPattern", () => {
-  const fill = (pattern: string) => fillPattern(pattern, new Map<string, number | string>([["n", 7], ["side", "L"], ["big", 28], ["low", -3]]));
+  const fill = (pattern: string) => fillPattern(pattern, new Map<string, number | string>([["n", 7], ["side", "L"]]));
 
-  it.each([
-    ["Port {{n}}", "Port 7"],
-    ["{{n:02}}/{{big:03}}", "07/028"],
-    ["{{n:000}}", "007"],
-    ["{{n:3}}|", "  7|"],
-    ["{{low:03}}", "-03"],
-    ["{{n/2:.2f}}", "3.50"],
-    ["{{n:05.1f}}", "007.0"],
-    ["{{n:03d}}", "007"],
-    ["{{n:A}}{{big:a}}", "Gab"],
-    ["{{big:04X}}", "001C"],
-    ["{{side}}{{n}}", "L7"],
-    ["{{(n-1)//4+1}}.{{(n-1)%4+1}}", "2.3"],
-    ["{{2*n-1}}", "13"],
-    ["{{-n+2*(big-n)}}", "35"],
-    ["{{low//2}} {{low%2}}", "-2 1"],
-    ["{{0.1+0.2}}", "0.3"],
-    ["{n} {{{n}}} {{{{n}}}}", "{n} {7} {{7}}"],
-    ["no variables", "no variables"],
-  ])("%s → %s", (pattern, expected) => expect(fill(pattern)).toBe(expected));
+  it("works out what is in double braces", () => {
+    expect(fill("{{side}}{{n:02}} rack {{(n-1)//4+1}} {n}")).toBe("L07 rack 2 {n}");
+    expect(fill("no variables")).toBe("no variables");
+  });
 
   it.each([
     ["{{n", "unclosed"],
-    ["{{n}", "unclosed"],
-    ["{{}}", "syntax"],
     ["{{n+}}", "syntax"],
-    ["{{n 2}}", "syntax"],
-    ["{{(n}}", "syntax"],
-    ["{{n!}}", "syntax"],
-    ["{{m}}", "unknown"],
     ["{{side+1}}", "notANumber"],
-    ["{{n/0}}", "divisionByZero"],
-    ["{{n:q}}", "format"],
-    ["{{n:.1}}", "format"],
-    ["{{n:099}}", "format"],
-    ["{{n-7:A}}", "letters"],
+    ["{{m}}", "unknown"],
+    ["{{n 2}}", "unknown"],
+    ["{{n=5}}", "default"],
   ])("%s is refused", (pattern, code) => expect(errorOf(() => fill(pattern))?.code).toBe(code));
 });
 
