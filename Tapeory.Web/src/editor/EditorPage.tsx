@@ -24,6 +24,7 @@ import {
   duplicateObject,
   extractFields,
   fitIntoLabel,
+  moveOnto,
   normalizeDocument,
   removeObject,
   reorderObject,
@@ -38,8 +39,10 @@ import { listFonts } from "../api/fonts";
 import { PrinterIcon } from "../components/icons";
 import { getPrintArea, type PrintArea } from "../api/printers";
 import { useHistory } from "./history";
-import { LabelCanvas } from "./LabelCanvas";
+import { ContextMenu } from "../components/ContextMenu";
+import { LabelCanvas, type CanvasMenuRequest } from "./LabelCanvas";
 import { ObjectList } from "./ObjectList";
+import { menuGroups } from "./menuGroups";
 import { PropertiesPanel } from "./PropertiesPanel";
 import { Toolbar } from "./Toolbar";
 import { createEmptyDocument, type LabelDocument, type LabelObject, type LabelObjectPatch, type LabelObjectType } from "./types";
@@ -60,6 +63,8 @@ export function EditorPage() {
   const history = useHistory<LabelDocument>({ ...createEmptyDocument(62, 29), media: "DK-22210" });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [previewMode, setPreviewMode] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [menu, setMenu] = useState<CanvasMenuRequest | null>(null);
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -72,6 +77,7 @@ export function EditorPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const canvasAreaRef = useRef<HTMLDivElement>(null);
+  const propertiesRef = useRef<HTMLDivElement>(null);
 
   const canvas = useCanvasView(canvasAreaRef, !loading && !loadError, history.value.widthMm, history.value.heightMm);
   const [saving, setSaving] = useState(false);
@@ -220,7 +226,8 @@ export function EditorPage() {
     });
   }
 
-  function handleAddObject(type: Exclude<LabelObjectType, "image">) {
+  /** `at`: where on the label, in mm. */
+  function handleAddObject(type: Exclude<LabelObjectType, "image">, at?: { x: number; y: number }) {
     const factory = {
       text: createTextObject,
       dynamicField: createDynamicFieldObject,
@@ -236,7 +243,10 @@ export function EditorPage() {
       created = { ...created, fontFamily: defaultFontFamily(fontFamilies), align: "center", verticalAlign: "middle" };
     }
     const { widthMm, heightMm } = history.value;
-    const place = () => (isTextLike(created) ? placeNewText(created, widthMm, heightMm) : fitIntoLabel(created, widthMm, heightMm));
+    const place = () => {
+      const placed = isTextLike(created) ? placeNewText(created, widthMm, heightMm) : fitIntoLabel(created, widthMm, heightMm);
+      return at ? moveOnto(placed, at, widthMm, heightMm) : placed;
+    };
     const object = place();
     history.set(addObject(history.value, object));
     setSelectedId(object.id);
@@ -415,6 +425,12 @@ export function EditorPage() {
     }
   }
 
+  function showProperties() {
+    const panel = propertiesRef.current;
+    panel?.scrollIntoView({ behavior: "smooth", block: "start" });
+    panel?.querySelector<HTMLElement>("select, input, textarea")?.focus({ preventScroll: true });
+  }
+
   // Read-only: every object locked, so nothing can be dragged or resized.
   const shownDocument = readOnly
     ? { ...history.value, objects: history.value.objects.map((object) => ({ ...object, locked: true })) }
@@ -518,7 +534,7 @@ export function EditorPage() {
       )}
 
       <Toolbar
-        onAddObject={handleAddObject}
+        onAddObject={(type) => handleAddObject(type)}
         onAddImage={handleAddImage}
         onUndo={history.undo}
         onRedo={history.redo}
@@ -531,6 +547,7 @@ export function EditorPage() {
         onTogglePreview={() => {
           setPreviewMode((value) => !value);
           setSelectedId(null);
+          setEditingId(null);
         }}
         onSave={handleSave}
         saving={saving}
@@ -540,6 +557,31 @@ export function EditorPage() {
       />
 
       {imageError && <p role="alert">{imageError}</p>}
+
+      {menu && (menu.id === null || selectedObject) && (
+        <ContextMenu
+          label={t(menu.id === null ? "editor.menu.label" : "editor.menu.object")}
+          x={menu.x}
+          y={menu.y}
+          groups={menuGroups({
+            t,
+            object: menu.id === null ? null : selectedObject,
+            labelSize: { widthMm: history.value.widthMm, heightMm: history.value.heightMm },
+            onChange: (changes) => menu.id && handleObjectChange(menu.id, changes),
+            onEdit: () => setEditingId(menu.id),
+            onInsertField: () => menu.id && handleInsertField(menu.id),
+            onDuplicate: handleDuplicateSelected,
+            onReorder: handleReorder,
+            onDelete: handleDeleteSelected,
+            onShowProperties: showProperties,
+            onAdd: (type) => handleAddObject(type, menu.at),
+            onUndo: history.canUndo ? history.undo : undefined,
+            onRedo: history.canRedo ? history.redo : undefined,
+            onZoomToFit: canvas.fit,
+          })}
+          onClose={() => setMenu(null)}
+        />
+      )}
 
       <div className="editor-body">
         <div
@@ -554,6 +596,10 @@ export function EditorPage() {
             view={canvas.view}
             area={canvas.area}
             onStartPan={canvas.startPan}
+            onCancelPan={canvas.cancelPan}
+            onMenu={setMenu}
+            editingId={editingId}
+            onEdit={setEditingId}
             onReveal={canvas.reveal}
             unprintable={printArea}
             readOnly={readOnly}
@@ -576,16 +622,18 @@ export function EditorPage() {
         )}
 
         {!previewMode && !readOnly && (
-          <PropertiesPanel
-            object={selectedObject}
-            onChange={(changes) => selectedId && handleObjectChange(selectedId, changes)}
-            onDelete={handleDeleteSelected}
-            onDuplicate={handleDuplicateSelected}
-            onReorder={handleReorder}
-            onInsertField={() => selectedId && handleInsertField(selectedId)}
-            fieldNames={extractFields(history.value).map((field) => field.name)}
-            labelSize={{ widthMm: history.value.widthMm, heightMm: history.value.heightMm }}
-          />
+          <div ref={propertiesRef} className="editor-properties">
+            <PropertiesPanel
+              object={selectedObject}
+              onChange={(changes) => selectedId && handleObjectChange(selectedId, changes)}
+              onDelete={handleDeleteSelected}
+              onDuplicate={handleDuplicateSelected}
+              onReorder={handleReorder}
+              onInsertField={() => selectedId && handleInsertField(selectedId)}
+              fieldNames={extractFields(history.value).map((field) => field.name)}
+              labelSize={{ widthMm: history.value.widthMm, heightMm: history.value.heightMm }}
+            />
+          </div>
         )}
 
         {!previewMode && !readOnly && (

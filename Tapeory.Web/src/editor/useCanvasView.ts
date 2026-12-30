@@ -41,6 +41,8 @@ export interface CanvasViewControls {
   reveal: (box: Point & Size) => void;
   /** Starts moving the label with a pressed mouse button or a finger. `onClick` is called if it didn't move. */
   startPan: (event: MouseEvent | TouchEvent, onClick?: () => void) => void;
+  /** Ends it, and it won't be a click either. */
+  cancelPan: () => void;
 }
 
 /**
@@ -255,6 +257,11 @@ export function useCanvasView(
     [areaRef, show],
   );
 
+  const cancelPan = useCallback(() => {
+    gesture.current = null;
+    stopMouse.current?.();
+  }, []);
+
   const setZoom = useCallback(
     (zoom: number) => {
       const { view: now, area: size } = current.current;
@@ -279,5 +286,5 @@ export function useCanvasView(
     [show],
   );
 
-  return { view, area, setZoom, fit, reveal, startPan };
+  return { view, area, setZoom, fit, reveal, startPan, cancelPan };
 }

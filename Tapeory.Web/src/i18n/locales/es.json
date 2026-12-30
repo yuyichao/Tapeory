@@ -316,6 +316,18 @@
       "hidden": "oculto",
       "delete": "Eliminar «{{name}}»"
     },
+    "menu": {
+      "label": "Etiqueta",
+      "object": "Elemento",
+      "editText": "Editar el texto",
+      "editValue": "Editar el valor",
+      "centerHorizontally": "Centrar horizontalmente",
+      "centerVertically": "Centrar verticalmente",
+      "lock": "Bloquear",
+      "unlock": "Desbloquear",
+      "hide": "Ocultar",
+      "properties": "Todos los ajustes…"
+    },
     "inlineText": {
       "fields": "Los nombres en {{example}} se rellenan al imprimir",
       "default": "Valor predeterminado de {{field}}"

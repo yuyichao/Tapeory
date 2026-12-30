@@ -314,6 +314,18 @@
       "hidden": "ausgeblendet",
       "delete": "„{{name}}“ löschen"
     },
+    "menu": {
+      "label": "Etikett",
+      "object": "Element",
+      "editText": "Text bearbeiten",
+      "editValue": "Wert bearbeiten",
+      "centerHorizontally": "Horizontal zentrieren",
+      "centerVertically": "Vertikal zentrieren",
+      "lock": "Sperren",
+      "unlock": "Entsperren",
+      "hide": "Ausblenden",
+      "properties": "Alle Einstellungen…"
+    },
     "inlineText": {
       "fields": "Namen in {{example}} werden beim Drucken ausgefüllt",
       "default": "Standardwert von {{field}}"

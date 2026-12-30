@@ -314,6 +314,18 @@
       "hidden": "hidden",
       "delete": "Delete “{{name}}”"
     },
+    "menu": {
+      "label": "Label",
+      "object": "Element",
+      "editText": "Edit the text",
+      "editValue": "Edit the value",
+      "centerHorizontally": "Center horizontally",
+      "centerVertically": "Center vertically",
+      "lock": "Lock",
+      "unlock": "Unlock",
+      "hide": "Hide",
+      "properties": "All settings…"
+    },
     "inlineText": {
       "fields": "Names in {{example}} are filled in when printing",
       "default": "Default value of {{field}}"
