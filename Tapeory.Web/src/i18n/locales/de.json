@@ -177,6 +177,8 @@
       "redo": "Wiederholen",
       "zoomOut": "Verkleinern",
       "zoomIn": "Vergrößern",
+      "zoomToFit": "Einpassen",
+      "zoomToFitHint": "Das ganze Etikett zeigen",
       "preview": "Vorschau",
       "backToEditing": "Zurück zur Bearbeitung",
       "save": "Speichern",
@@ -186,7 +188,7 @@
       "addBarcode": "Barcode hinzufügen"
     },
     "properties": {
-      "selectPrompt": "Wähle ein Objekt aus, um dessen Eigenschaften zu bearbeiten. Ein Doppelklick auf einen Text bearbeitet ihn direkt auf dem Etikett.",
+      "selectPrompt": "Wähle ein Objekt aus, um dessen Eigenschaften zu bearbeiten. Ein Doppelklick auf einen Text oder Barcode bearbeitet ihn direkt auf dem Etikett.",
       "sectionContent": "Inhalt",
       "sectionFont": "Schrift",
       "sectionLayout": "Größe und Position",
@@ -197,8 +199,15 @@
       "centerOnLabel": "Auf dem Etikett zentrieren",
       "centerHorizontally": "Horizontal",
       "centerVertically": "Vertikal",
+      "sizeToText": "Rahmen an den Text anpassen",
+      "sizeToTextWidth": "Breite",
+      "sizeToTextHeight": "Höhe",
       "text": "Text",
       "fieldName": "Feldname",
+      "fieldTextHint": "{{example}} wird beim Drucken ausgefüllt; {{withDefault}} druckt 12, wenn nichts anderes angegeben wird.",
+      "fieldTextNone": "Ohne einen Namen wie {{example}} darin wird immer dasselbe gedruckt.",
+      "insertField": "Feld einfügen",
+      "insertFieldHint": "Für etwas, das von Etikett zu Etikett anders ist.",
       "label": "Beschriftung",
       "defaultValue": "Standardwert",
       "required": "Erforderlich",
@@ -306,7 +315,20 @@
       "hidden": "ausgeblendet",
       "delete": "„{{name}}“ löschen"
     },
+    "menu": {
+      "label": "Etikett",
+      "object": "Element",
+      "editText": "Text bearbeiten",
+      "editValue": "Wert bearbeiten",
+      "centerHorizontally": "Horizontal zentrieren",
+      "centerVertically": "Vertikal zentrieren",
+      "lock": "Sperren",
+      "unlock": "Entsperren",
+      "hide": "Ausblenden",
+      "properties": "Alle Einstellungen…"
+    },
     "inlineText": {
+      "fields": "Namen in {{example}} werden beim Drucken ausgefüllt",
       "default": "Standardwert von {{field}}"
     }
   },

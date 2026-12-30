@@ -40,13 +40,15 @@ interface BarcodeShapeProps {
   /** False lets a finger on the barcode scroll the page. */
   preventDefault: boolean;
   onSelect: () => void;
+  /** A double click: edit the value where it is. */
+  onEdit?: () => void;
   onChange: (changes: LabelObjectPatch) => void;
   registerNode: (node: Konva.Node | null) => void;
 }
 
 /** A barcode drawn from the server's module grid, laid out like the print renderer: 1D bars
  * span the height above the optional text line, 2D modules stay square and are centred. */
-export function BarcodeShape({ object, draggable, preventDefault, onSelect, onChange, registerNode }: BarcodeShapeProps) {
+export function BarcodeShape({ object, draggable, preventDefault, onSelect, onEdit, onChange, registerNode }: BarcodeShapeProps) {
   const encoding = useBarcodeEncoding(object.symbology, object.data);
   const { width, height } = object;
   const barcode = encoding?.barcode ?? null;
@@ -85,6 +87,8 @@ export function BarcodeShape({ object, draggable, preventDefault, onSelect, onCh
       draggable={draggable}
       onClick={onSelect}
       onTap={onSelect}
+      onDblClick={onEdit}
+      onDblTap={onEdit}
       ref={registerNode}
       onDragEnd={(e) => onChange({ x: e.target.x(), y: e.target.y() })}
       onTransformEnd={handleTransformEnd}

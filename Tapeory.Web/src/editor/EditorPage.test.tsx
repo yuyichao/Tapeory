@@ -1,7 +1,9 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { ComponentProps } from "react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { EditorPage } from "./EditorPage";
+import type { LabelCanvas } from "./LabelCanvas";
 import { AuthContext, type AuthContextValue } from "../auth/AuthContext";
 
 const signedIn: AuthContextValue = {
@@ -38,8 +40,13 @@ vi.mock("react-router-dom", async () => {
 // jsdom has no 2D canvas context, so Konva's <Stage> (inside LabelCanvas) can't mount here — see
 // LabelCanvas.smoke.test.tsx. EditorPage's own logic (load/save/publish, image upload, toolbar
 // wiring) doesn't depend on what LabelCanvas renders, so it's stubbed out.
+const canvasProps = vi.hoisted(() => ({ current: null as unknown }));
+const canvas = () => canvasProps.current as ComponentProps<typeof LabelCanvas>;
 vi.mock("./LabelCanvas", () => ({
-  LabelCanvas: () => <div data-testid="label-canvas-stub" />,
+  LabelCanvas: (props: ComponentProps<typeof LabelCanvas>) => {
+    canvasProps.current = props;
+    return <div data-testid="label-canvas-stub" />;
+  },
 }));
 
 function renderPage(path: string) {
@@ -120,15 +127,13 @@ describe("EditorPage", () => {
   it("zooms with the mouse wheel over the canvas, within the same limits as the buttons", async () => {
     renderPage("/templates/new");
     const canvas = await screen.findByTestId("label-canvas-stub");
-    const area = canvas.closest(".editor-canvas-scroll")!;
+    const area = canvas.closest(".editor-canvas-area")!;
 
     expect(screen.getByText("200%")).toBeInTheDocument();
     fireEvent.wheel(area, { deltaY: -100 });
+    expect(screen.getByText("230%")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Zoom out" }));
     expect(screen.getByText("225%")).toBeInTheDocument();
-
-    fireEvent.wheel(area, { deltaY: 100 });
-    fireEvent.wheel(area, { deltaY: 100 });
-    expect(screen.getByText("175%")).toBeInTheDocument();
 
     for (let i = 0; i < 20; i++) fireEvent.wheel(area, { deltaY: 100 });
     expect(screen.getByText("50%")).toBeInTheDocument();
@@ -277,6 +282,69 @@ describe("EditorPage", () => {
 
     expect(screen.queryByText(/^Select an object to edit its properties\./)).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Text" })).toBeInTheDocument();
+  });
+
+  it("keeps the box of a new text around it, in the middle, as one step for undo", async () => {
+    renderPage("/templates/new");
+    await screen.findByTestId("label-canvas-stub");
+    fireEvent.click(screen.getByRole("button", { name: "Add Text" }));
+
+    // The label itself has a width, too.
+    const number = (label: string) => Number(screen.getAllByLabelText<HTMLInputElement>(label).at(-1)!.value);
+    const width = number("Width (mm)");
+    expect(number("X (mm)") + width / 2).toBeCloseTo(31, 1);
+
+    fireEvent.change(screen.getByLabelText("Text"), { target: { value: "Pump room 12" } });
+    expect(number("Width (mm)")).toBeGreaterThan(2 * width);
+    expect(number("X (mm)") + number("Width (mm)") / 2).toBeCloseTo(31, 1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(number("Width (mm)")).toBe(width);
+  });
+
+  it("makes a field of a text by inserting one", async () => {
+    renderPage("/templates/new");
+    await screen.findByTestId("label-canvas-stub");
+    fireEvent.click(screen.getByRole("button", { name: "Add Text" }));
+    fireEvent.click(screen.getByRole("button", { name: "Insert a field" }));
+
+    expect(screen.getByRole("heading", { name: "Dynamic Field" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Text")).toHaveValue("Text {{field}}");
+    fireEvent.click(screen.getByRole("button", { name: "Insert a field" }));
+    expect(screen.getByLabelText("Text")).toHaveValue("Text {{field}} {{field2}}");
+  });
+
+  it("adds things where the menu was opened, and changes what it was opened on", async () => {
+    renderPage("/templates/new");
+    await screen.findByTestId("label-canvas-stub");
+    const open = (id: string | null) =>
+      act(() => {
+        canvas().onSelect(id);
+        canvas().onMenu({ id, x: 10, y: 10, at: { x: 20, y: 28 } });
+      });
+    const choose = (name: string) => fireEvent.click(screen.getByRole("menuitem", { name }));
+
+    open(null);
+    choose("Add Rectangle");
+    const [rect] = canvas().document.objects;
+    // As far down as it still is on the label.
+    expect(rect).toMatchObject({ type: "rect", x: 10, y: 17 });
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+
+    open(rect.id);
+    choose("Lock");
+    expect(canvas().document.objects[0].locked).toBe(true);
+    open(rect.id);
+    expect(screen.getByRole("menuitem", { name: "Center horizontally" })).toBeDisabled();
+    choose("Delete");
+    expect(canvas().document.objects).toHaveLength(0);
+
+    open(null);
+    choose("Add Text");
+    const [text] = canvas().document.objects;
+    open(text.id);
+    choose("Edit the text");
+    expect(canvas().editingId).toBe(text.id);
   });
 
   it("shows an error message when an image upload fails", async () => {

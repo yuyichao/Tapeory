@@ -142,10 +142,13 @@
   gap: 1rem;
 }
 
-.editor-canvas-scroll {
-  overflow: auto;
+.editor-canvas-area {
+  position: relative;
+  /* Clipped, as a browser would scroll a hidden part into sight while typing there. */
+  overflow: hidden;
+  overflow: clip;
   height: clamp(240px, 42vh, 460px);
-  padding: 2rem;
+  cursor: grab;
   background:
     radial-gradient(circle, var(--color-input-border) 1px, transparent 1.2px) 0 0 / 18px 18px,
     var(--color-bg-subtle);
@@ -153,14 +156,33 @@
   border-radius: var(--r-lg);
 }
 
-/* Texts are edited in a box over the drawing. */
-.label-canvas {
-  position: relative;
-  /* A double tap edits a text; without this, some phones zoom the page instead. */
-  touch-action: manipulation;
+.editor-canvas-area--moving {
+  cursor: grabbing;
 }
 
-.editor-canvas-scroll .inline-text-editor {
+/* Texts are edited in a box over the drawing. */
+.label-canvas {
+  position: absolute;
+  inset: 0;
+  /* A double tap edits a text; without this, some phones zoom the page instead. */
+  touch-action: manipulation;
+  /* A long press opens the menu, and doesn't select the text around. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.label-canvas__boxes {
+  position: absolute;
+  cursor: auto;
+}
+
+.label-canvas__boxes :is(input, textarea) {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.editor-canvas-area .inline-text-editor {
   position: absolute;
   z-index: 1;
   box-sizing: border-box;
@@ -190,9 +212,35 @@
   pointer-events: none;
 }
 
-.editor-canvas-scroll canvas {
-  border-radius: 4px;
+.inline-barcode-editor {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transform-origin: 0 0;
+}
+
+.inline-barcode-editor input {
+  padding: 0.25rem 0.5rem;
+  font-size: var(--fs-sm);
   box-shadow: var(--shadow-lg);
+}
+
+.inline-barcode-editor__error {
+  position: absolute;
+  top: calc(50% + 1.4rem);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--r-sm);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-danger-text);
+  font-size: var(--fs-xs);
+}
+
+/* Clear of the bars that stay at the top. */
+.editor-properties {
+  scroll-margin-top: 200px;
 }
 
 .properties-panel {
@@ -295,6 +343,30 @@
   resize: vertical;
 }
 
+/* Each field of a text with its own settings. */
+.properties-field-definition {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem 0.8rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.properties-fields-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.properties-fields-hint .properties-hint {
+  margin: 0;
+}
+
+.properties-fields-hint .btn {
+  flex: none;
+}
+
 .properties-hint {
   margin: 0.4rem 0 0;
   font-size: var(--fs-xs);
@@ -359,19 +431,13 @@
   gap: 0.4rem;
 }
 
-@media (max-width: 900px) {
-  .editor-body {
-    flex-direction: column;
-  }
-
-  .editor-canvas-scroll {
-    padding: 1rem;
-  }
-}
-
 @media (max-width: 720px) {
   .editor-toolbar {
     position: static;
+  }
+
+  .editor-properties {
+    scroll-margin-top: 90px;
   }
 
   .editor-toolbar__group {

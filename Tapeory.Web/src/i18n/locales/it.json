@@ -178,6 +178,8 @@
       "redo": "Ripristina",
       "zoomOut": "Riduci zoom",
       "zoomIn": "Aumenta zoom",
+      "zoomToFit": "Adatta",
+      "zoomToFitHint": "Mostra tutta l’etichetta",
       "preview": "Anteprima",
       "backToEditing": "Torna alla modifica",
       "save": "Salva",
@@ -187,7 +189,7 @@
       "addBarcode": "Aggiungi codice a barre"
     },
     "properties": {
-      "selectPrompt": "Seleziona un oggetto per modificarne le proprietà. Fai doppio clic su un testo per modificarlo sull’etichetta.",
+      "selectPrompt": "Seleziona un oggetto per modificarne le proprietà. Fai doppio clic su un testo o un codice a barre per modificarlo sull’etichetta.",
       "sectionContent": "Contenuto",
       "sectionFont": "Carattere",
       "sectionLayout": "Dimensioni e posizione",
@@ -198,8 +200,15 @@
       "centerOnLabel": "Centra sull’etichetta",
       "centerHorizontally": "In orizzontale",
       "centerVertically": "In verticale",
+      "sizeToText": "Adatta il riquadro al testo",
+      "sizeToTextWidth": "Larghezza",
+      "sizeToTextHeight": "Altezza",
       "text": "Testo",
       "fieldName": "Nome del campo",
+      "fieldTextHint": "{{example}} viene compilato durante la stampa; {{withDefault}} stampa 12 se non si indica altro.",
+      "fieldTextNone": "Senza un nome come {{example}}, viene stampato sempre lo stesso testo.",
+      "insertField": "Inserisci un campo",
+      "insertFieldHint": "Per ciò che cambia da un’etichetta all’altra.",
       "label": "Etichetta",
       "defaultValue": "Valore predefinito",
       "required": "Obbligatorio",
@@ -308,7 +317,20 @@
       "hidden": "nascosto",
       "delete": "Elimina «{{name}}»"
     },
+    "menu": {
+      "label": "Etichetta",
+      "object": "Elemento",
+      "editText": "Modifica il testo",
+      "editValue": "Modifica il valore",
+      "centerHorizontally": "Centra orizzontalmente",
+      "centerVertically": "Centra verticalmente",
+      "lock": "Blocca",
+      "unlock": "Sblocca",
+      "hide": "Nascondi",
+      "properties": "Tutte le impostazioni…"
+    },
     "inlineText": {
+      "fields": "I nomi in {{example}} vengono compilati durante la stampa",
       "default": "Valore predefinito di {{field}}"
     }
   },

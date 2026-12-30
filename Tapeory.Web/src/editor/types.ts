@@ -35,8 +35,21 @@ export interface TextObject extends BaseObject {
   fit?: TextFit;
 }
 
+/** A value that is filled in when printing. */
+export interface FieldDefinition {
+  name: string;
+  label: string;
+  defaultValue: string;
+  required: boolean;
+}
+
 export interface DynamicFieldObject extends BaseObject {
   type: "dynamicField";
+  /** What it prints, with the names of fields in double braces: "Port {{port}}". Absent if it is
+   * only the value of `fieldName`. */
+  template?: string;
+  /** The fields in the text after the first one, which is `fieldName`. */
+  moreFields?: FieldDefinition[];
   fieldName: string;
   label: string;
   defaultValue: string;
@@ -146,6 +159,8 @@ export interface LabelObjectPatch {
   verticalAlign?: VerticalAlign;
   fill?: string;
   fit?: TextFit;
+  template?: string;
+  moreFields?: FieldDefinition[];
   fieldName?: string;
   label?: string;
   defaultValue?: string;

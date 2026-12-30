@@ -196,8 +196,11 @@ It answers with the new template's `id`. `editorJson` is the design, itself JSON
 - `x` and `y` are the top left corner of an object, from the label's top left corner.
 - `media` is the tape by its width: `tze-3.5`, `tze-6`, `tze-9`, `tze-12`, `tze-18`, `tze-24` or
   `tze-36`; for heat-shrink tube the printer's `loadedTube`; for QL rolls `dk-62`, `dk-29` and so on.
-- `text` has a fixed `text`; `dynamicField` prints the field `fieldName`, which has to be in the
-  template's `fields`. Both take `align` (`left`, `center`, `right`), `verticalAlign` (`top`,
+- `text` has a fixed `text`; `dynamicField` prints the field `fieldName`, or with a `template` that
+  text with the values of the fields in it: `"template": "Port {{port}} / {{room}}"`. Then `fieldName`
+  is the first of them, and `moreFields` has the others: `[{"name": "room", "label": "",
+  "defaultValue": "", "required": true}]`. `{{port:12}}` in the text gives a default; put the same
+  one into `defaultValue`. All of them have to be in the template's `fields`. Both take `align` (`left`, `center`, `right`), `verticalAlign` (`top`,
   `middle`, `bottom`), `fontWeight` (`normal`, `bold`) and `fit`: `shrink` keeps the text inside its
   box, `wrap` breaks lines first.
 - `barcode` takes its value from `fieldName` if that is set, else from `data`. `symbology`: `qr`,

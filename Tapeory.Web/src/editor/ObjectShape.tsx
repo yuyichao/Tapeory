@@ -5,6 +5,7 @@ import { Ellipse as KonvaEllipse, Image as KonvaImage, Line as KonvaLine, Rect a
 import { cssFontFamily, textAsPrinted } from "../api/fonts";
 import { BarcodeShape } from "./BarcodeShape";
 import { PT_TO_MM } from "./constants";
+import { fieldText, sampleText } from "./fieldText";
 import { createCanvasMeasure, fitText, LINE_HEIGHT } from "./fitText";
 import type { DynamicFieldObject, LabelObject, LabelObjectPatch, TextObject } from "./types";
 import { useHtmlImage } from "./useHtmlImage";
@@ -17,7 +18,7 @@ interface ObjectShapeProps {
   /** Whether a drag that starts on the object moves it. If not, a finger scrolls the page. */
   movable: boolean;
   onSelect: () => void;
-  /** A double click on a text: edit it where it is. */
+  /** A double click on a text or a code: edit it where it is. */
   onEditText?: () => void;
   /** Its text is being edited in a box over it, so it isn't drawn. */
   editing?: boolean;
@@ -214,9 +215,7 @@ export function ObjectShape({
       return <TextShape object={object} text={object.text} common={textCommon} onChange={onChange} fontsVersion={fontsVersion} />;
 
     case "dynamicField": {
-      const displayText = previewMode
-        ? object.defaultValue || `[${object.fieldName}]`
-        : `{{${object.fieldName}}}`;
+      const displayText = previewMode ? sampleText(object) : fieldText(object);
 
       return <TextShape object={object} text={displayText} common={textCommon} onChange={onChange} fontsVersion={fontsVersion} />;
     }
@@ -259,6 +258,7 @@ export function ObjectShape({
           draggable={movable && !object.locked}
           preventDefault={movable}
           onSelect={onSelect}
+          onEdit={onEditText}
           onChange={onChange}
           registerNode={registerNode}
         />

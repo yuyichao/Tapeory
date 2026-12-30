@@ -80,7 +80,8 @@ public static class LabelDocumentParser
             "dynamicField" => new RenderableDynamicField(
                 x, y, rotation, locked, hidden,
                 GetString(element, "fieldName") ?? string.Empty,
-                width, height, fontSize, fontFamily, fontWeight, align, fill, fit, verticalAlign),
+                width, height, fontSize, fontFamily, fontWeight, align, fill, fit, verticalAlign,
+                GetString(element, "template")),
 
             "rect" => new RenderableRect(
                 x, y, rotation, locked, hidden,

@@ -99,7 +99,7 @@ public sealed class LabelRenderer
 
         foreach (var field in document.Objects.OfType<RenderableDynamicField>().Where(field => !field.Hidden))
         {
-            var text = fieldValues.TryGetValue(field.FieldName, out var value) ? value : string.Empty;
+            var text = field.TextFor(fieldValues);
             var fontSizeMm = (float)field.FontSize * FontPtToMm;
 
             if (text.Length == 0 || fontSizeMm <= 0 || field.Width <= 0)
@@ -143,9 +143,9 @@ public sealed class LabelRenderer
                 warning = $"is shrunk to {fitted.FontSize / FontPtToMm:0.#} pt to fit and may be hard to read";
             }
 
-            if (warning is not null && !warnings.Any(existing => existing.StartsWith($"Field \"{field.FieldName}\"", StringComparison.Ordinal)))
+            if (warning is not null && !warnings.Any(existing => existing.StartsWith($"Field \"{field.FieldNames}\"", StringComparison.Ordinal)))
             {
-                warnings.Add($"Field \"{field.FieldName}\" {warning}.");
+                warnings.Add($"Field \"{field.FieldNames}\" {warning}.");
             }
         }
 
@@ -181,8 +181,7 @@ public sealed class LabelRenderer
                     break;
 
                 case RenderableDynamicField field:
-                    var value = fieldValues.TryGetValue(field.FieldName, out var v) ? v : string.Empty;
-                    DrawText(canvas, value, field.FontSize, field.FontFamily, field.FontWeight, field.Align, field.Fill, field.Width, field.Height, field.Fit, field.VerticalAlign);
+                    DrawText(canvas, field.TextFor(fieldValues), field.FontSize, field.FontFamily, field.FontWeight, field.Align, field.Fill, field.Width, field.Height, field.Fit, field.VerticalAlign);
                     break;
 
                 case RenderableRect rect:

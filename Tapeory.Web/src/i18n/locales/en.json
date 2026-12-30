@@ -177,6 +177,8 @@
       "redo": "Redo",
       "zoomOut": "Zoom out",
       "zoomIn": "Zoom in",
+      "zoomToFit": "Fit",
+      "zoomToFitHint": "Show the whole label",
       "preview": "Preview",
       "backToEditing": "Back to Editing",
       "save": "Save",
@@ -186,7 +188,7 @@
       "addBarcode": "Add Barcode"
     },
     "properties": {
-      "selectPrompt": "Select an object to edit its properties. Double-click a text to edit it on the label.",
+      "selectPrompt": "Select an object to edit its properties. Double-click a text or a barcode to edit it on the label.",
       "sectionContent": "Content",
       "sectionFont": "Font",
       "sectionLayout": "Size and position",
@@ -197,8 +199,15 @@
       "centerOnLabel": "Center on the label",
       "centerHorizontally": "Horizontally",
       "centerVertically": "Vertically",
+      "sizeToText": "Size the box to the text",
+      "sizeToTextWidth": "Width",
+      "sizeToTextHeight": "Height",
       "text": "Text",
       "fieldName": "Field name",
+      "fieldTextHint": "{{example}} is filled in when printing; {{withDefault}} prints 12 unless something else is given.",
+      "fieldTextNone": "Without a name like {{example}} in it, this always prints the same.",
+      "insertField": "Insert a field",
+      "insertFieldHint": "For something that differs from label to label.",
       "label": "Label",
       "defaultValue": "Default value",
       "required": "Required",
@@ -306,7 +315,20 @@
       "hidden": "hidden",
       "delete": "Delete “{{name}}”"
     },
+    "menu": {
+      "label": "Label",
+      "object": "Element",
+      "editText": "Edit the text",
+      "editValue": "Edit the value",
+      "centerHorizontally": "Center horizontally",
+      "centerVertically": "Center vertically",
+      "lock": "Lock",
+      "unlock": "Unlock",
+      "hide": "Hide",
+      "properties": "All settings…"
+    },
     "inlineText": {
+      "fields": "Names in {{example}} are filled in when printing",
       "default": "Default value of {{field}}"
     }
   },

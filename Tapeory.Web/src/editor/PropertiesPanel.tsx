@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useUnits } from "../settings/AppSettingsContext";
 import { NumberInput } from "../components/NumberInput";
 import { centerOnLabel, type ReorderDirection } from "./document";
 import { FontFamilySelect } from "./FontFamilySelect";
+import { fieldsOf, fieldText, isFieldName, withField, withFieldText } from "./fieldText";
+import { fitBox, type BoxAxis } from "./textBox";
 import { useBarcodeEncoding } from "./BarcodeShape";
 import type {
   BarcodeObject,
@@ -22,6 +24,8 @@ interface PropertiesPanelProps {
   onDelete: () => void;
   onDuplicate: () => void;
   onReorder: (direction: ReorderDirection) => void;
+  /** Puts a field into the text of the object. */
+  onInsertField?: () => void;
   /** The template's field names, offered when binding a barcode to a field. */
   fieldNames?: string[];
   /** The label's size in mm, for centring the object on it. */
@@ -138,6 +142,35 @@ function CenterButtons({
   );
 }
 
+/** Makes the box of a text as wide or as high as the text. */
+function SizeToTextButtons({
+  object,
+  onChange,
+}: {
+  object: TextObject | DynamicFieldObject;
+  onChange: (changes: LabelObjectPatch) => void;
+}) {
+  const { t } = useTranslation();
+  const fit = (axis: BoxAxis) => {
+    const { x, y, width, height } = fitBox(object, axis);
+    onChange({ x, y, width, height });
+  };
+
+  return (
+    <div className="properties-field--full properties-center">
+      <span className="properties-center__label">{t("editor.properties.sizeToText")}</span>
+      <div className="properties-center__buttons">
+        <button type="button" className="btn btn-sm" onClick={() => fit("width")}>
+          {t("editor.properties.sizeToTextWidth")}
+        </button>
+        <button type="button" className="btn btn-sm" onClick={() => fit("height")}>
+          {t("editor.properties.sizeToTextHeight")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function CenterIcon({ axis }: { axis: "horizontal" | "vertical" }) {
   // A box between two guides, centred across (|▭|) or up and down.
   return (
@@ -166,14 +199,105 @@ function Section({ title, className, children }: { title: string; className?: st
   );
 }
 
+/** The name of a field, taken over as soon as it is one that can stand in a text. */
+function FieldNameInput({ name, taken, onChange }: { name: string; taken: string[]; onChange: (name: string) => void }) {
+  const { t } = useTranslation();
+  const [typed, setTyped] = useState<string | null>(null);
+  const usable = (value: string) => isFieldName(value) && !taken.includes(value);
+
+  return (
+    <label className="properties-field">
+      {t("editor.properties.fieldName")}
+      <input
+        type="text"
+        value={typed ?? name}
+        aria-invalid={typed !== null && !usable(typed) ? true : undefined}
+        onChange={(e) => {
+          setTyped(e.target.value);
+          if (usable(e.target.value)) onChange(e.target.value);
+        }}
+        onBlur={() => setTyped(null)}
+      />
+    </label>
+  );
+}
+
+/** What a field prints: a text with the names of one or more fields, and the settings of each. */
+function FieldContent({
+  object,
+  onChange,
+  onInsertField,
+}: {
+  object: DynamicFieldObject;
+  onChange: (changes: LabelObjectPatch) => void;
+  onInsertField?: () => void;
+}) {
+  const { t } = useTranslation();
+  const fields = fieldsOf(object);
+
+  return (
+    <>
+      <label className="properties-field properties-field--full">
+        {t("editor.properties.text")}
+        <textarea value={fieldText(object)} onChange={(e) => onChange(withFieldText(object, e.target.value))} />
+      </label>
+      <div className="properties-field--full properties-fields-hint">
+        <p className="properties-hint">
+          {t(fields.length > 0 ? "editor.properties.fieldTextHint" : "editor.properties.fieldTextNone", { example: "{{name}}", withDefault: "{{name:12}}" })}
+        </p>
+        <button type="button" className="btn btn-sm" onClick={onInsertField}>
+          {t("editor.properties.insertField")}
+        </button>
+      </div>
+      {fields.map((field, index) => (
+        // By its place, as the name changes while it is typed.
+        <div key={index} className="properties-field--full properties-field-definition" role="group" aria-label={field.name}>
+          <FieldNameInput
+            name={field.name}
+            taken={fields.filter((other) => other !== field).map((other) => other.name)}
+            onChange={(name) => onChange(withField(object, field.name, { name }))}
+          />
+          <label className="properties-field">
+            {t("editor.properties.label")}
+            <input
+              type="text"
+              value={field.label}
+              placeholder={field.name}
+              onChange={(e) => onChange(withField(object, field.name, { label: e.target.value }))}
+            />
+          </label>
+          <label className="properties-field">
+            {t("editor.properties.defaultValue")}
+            <input
+              type="text"
+              value={field.defaultValue}
+              onChange={(e) => onChange(withField(object, field.name, { defaultValue: e.target.value }))}
+            />
+          </label>
+          <label className="properties-field properties-field--inline properties-field--end">
+            <input
+              type="checkbox"
+              checked={field.required}
+              onChange={(e) => onChange(withField(object, field.name, { required: e.target.checked }))}
+            />
+            {t("editor.properties.required")}
+          </label>
+        </div>
+      ))}
+    </>
+  );
+}
+
 /** Text and dynamic fields have the most settings, so they're grouped into labelled sections. */
 function TextObjectSections({
   object,
   onChange,
+  onInsertField,
   labelSize,
 }: {
   object: TextObject | DynamicFieldObject;
   onChange: (changes: LabelObjectPatch) => void;
+  onInsertField?: () => void;
   labelSize?: { widthMm: number; heightMm: number };
 }) {
   const { t } = useTranslation();
@@ -183,37 +307,20 @@ function TextObjectSections({
     <div className="properties-sections">
       <Section title={t("editor.properties.sectionContent")} className="properties-section--content">
         {object.type === "text" ? (
-          <label className="properties-field properties-field--full">
-            {t("editor.properties.text")}
-            <textarea value={object.text} onChange={(e) => onChange({ text: e.target.value })} />
-          </label>
-        ) : (
           <>
-            <label className="properties-field">
-              {t("editor.properties.fieldName")}
-              <input type="text" value={object.fieldName} onChange={(e) => onChange({ fieldName: e.target.value })} />
+            <label className="properties-field properties-field--full">
+              {t("editor.properties.text")}
+              <textarea value={object.text} onChange={(e) => onChange({ text: e.target.value })} />
             </label>
-            <label className="properties-field">
-              {t("editor.properties.label")}
-              <input type="text" value={object.label} onChange={(e) => onChange({ label: e.target.value })} />
-            </label>
-            <label className="properties-field">
-              {t("editor.properties.defaultValue")}
-              <input
-                type="text"
-                value={object.defaultValue}
-                onChange={(e) => onChange({ defaultValue: e.target.value })}
-              />
-            </label>
-            <label className="properties-field properties-field--inline properties-field--full">
-              <input
-                type="checkbox"
-                checked={object.required}
-                onChange={(e) => onChange({ required: e.target.checked })}
-              />
-              {t("editor.properties.required")}
-            </label>
+            <div className="properties-field--full properties-fields-hint">
+              <p className="properties-hint">{t("editor.properties.insertFieldHint")}</p>
+              <button type="button" className="btn btn-sm" onClick={onInsertField}>
+                {t("editor.properties.insertField")}
+              </button>
+            </div>
           </>
+        ) : (
+          <FieldContent object={object} onChange={onChange} onInsertField={onInsertField} />
         )}
       </Section>
 
@@ -278,6 +385,7 @@ function TextObjectSections({
           step={1}
           onChange={(rotation) => onChange({ rotation })}
         />
+        <SizeToTextButtons object={object} onChange={onChange} />
         <CenterButtons object={object} labelSize={labelSize} onChange={onChange} />
       </Section>
 
@@ -442,6 +550,7 @@ export function PropertiesPanel({
   onDelete,
   onDuplicate,
   onReorder,
+  onInsertField,
   fieldNames = [],
   labelSize,
 }: PropertiesPanelProps) {
@@ -492,7 +601,7 @@ export function PropertiesPanel({
       </div>
 
       {object.type === "text" || object.type === "dynamicField" ? (
-        <TextObjectSections object={object} onChange={onChange} labelSize={labelSize} />
+        <TextObjectSections key={object.id} object={object} onChange={onChange} onInsertField={onInsertField} labelSize={labelSize} />
       ) : object.type === "barcode" ? (
         <BarcodeSections object={object} onChange={onChange} fieldNames={fieldNames} labelSize={labelSize} />
       ) : (

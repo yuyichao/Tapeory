@@ -37,8 +37,19 @@ versions may include breaking changes.
   print, beside **Tape in a printer** in the editor, and in the warning of the print pages that
   another tape is loaded.
 - Web app: double-click a text in the editor (on a touch screen, tap it twice) to edit it right on the
-  label, in its own font and size. For a field, that edits the default value. A click anywhere else
-  finishes, Escape gives the change up.
+  label, in its own font and size. For a field, that edits its text with the names in it, and for a
+  barcode or QR code its value. A click anywhere else finishes, Escape gives the change up.
+- A field in the editor can be a text with several fields in it, by their names in double braces:
+  `Port {{port}} / {{room}}`. Each has its own label and default, which can also be given right in
+  the text, as in `{{port:12}}`. **Insert a field** also makes such a field of a plain text. Older
+  versions of Tapeory only print the first field of a text.
+- Web app: the label in the editor can be moved, by dragging where there is nothing to drag, with the
+  middle mouse button anywhere, or with two fingers. **Fit** shows all of it.
+- Web app: a right click on the label in the editor, or a long press on a touch screen, opens a menu:
+  for an element with what is done most, from editing its text to centering, locking and deleting it,
+  and elsewhere to add something right there.
+- Web app: **Size the box to the text** in the properties of a text or field makes its box as wide or
+  as high as what is in it.
 - Web app: **Quick print** on the Templates page prints a text without making a template. The label
   takes the height of the tape in the printer, the text is as large as fits, and the label is as
   long as the text; font size, length, font and tape can also be set. Such a job shows up in the
@@ -72,6 +83,16 @@ versions may include breaking changes.
   and Tapeory works it out; it then applies to everything printed on that printer.
 
 ### Changed
+- Web app: the mouse wheel and a pinch, also on a touchpad, zoom the label in the editor smoothly and
+  around the pointer instead of its corner. The handles of an object at the edge of the label can be
+  reached now, too.
+- Web app: a new text or field in the editor is in the middle of the label, in a box of its own size.
+  Such a box stays as large as its text when the text or its font changes, until it is given another
+  size; that of a field only grows, as its values can be longer than its name.
+- Web app: what is in the middle of the label in the editor stays in the middle when the label gets
+  another size.
+- Web app: on a touch screen, a small element in the editor shows only the handles that leave its
+  middle free, so that a finger can move it.
 - Once accounts exist, `/api/health` tells the server's storage folder only to signed-in accounts.
 
 ### Fixed

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
   createBarcodeObject,
@@ -11,7 +11,8 @@ import {
 import { PropertiesPanel } from "./PropertiesPanel";
 
 // The font picker lists the server's installed fonts.
-vi.mock("../api/fonts", () => ({
+vi.mock("../api/fonts", async (original) => ({
+  ...(await original<object>()),
   listFonts: vi.fn().mockResolvedValue(["Arial", "Helvetica"]),
   ensureFontLoaded: vi.fn().mockResolvedValue(true),
 }));
@@ -345,5 +346,51 @@ describe("PropertiesPanel", () => {
 
     expect(onChange).toHaveBeenCalledWith({ x: 16 });
     expect(onChange).toHaveBeenCalledWith({ y: 2 });
+  });
+
+  it("sizes the box of a text to it, in one direction", () => {
+    const onChange = vi.fn();
+    const object = createTextObject({ x: 5, y: 5, width: 30, height: 20, align: "right", text: "Pump" });
+    render(<PropertiesPanel object={object} onChange={onChange} onDelete={vi.fn()} onDuplicate={vi.fn()} onReorder={vi.fn()} />);
+
+    const group = screen.getByText("Size the box to the text").parentElement!;
+    fireEvent.click(within(group).getByRole("button", { name: "Width" }));
+
+    const { x, width, height } = onChange.mock.calls[0][0];
+    expect(height).toBe(20);
+    expect(width).toBeLessThan(15);
+    expect(x + width).toBeCloseTo(35);
+  });
+
+  it("shows the settings of every field in a text, and puts another one in", () => {
+    const onChange = vi.fn();
+    const onInsertField = vi.fn();
+    const object = createDynamicFieldObject({
+      template: "Port {{port}} / {{room}}",
+      fieldName: "port",
+      moreFields: [{ name: "room", label: "Room", defaultValue: "12", required: false }],
+    });
+    render(
+      <PropertiesPanel object={object} onInsertField={onInsertField} onChange={onChange} onDelete={vi.fn()} onDuplicate={vi.fn()} onReorder={vi.fn()} />,
+    );
+
+    expect(screen.getByLabelText("Text")).toHaveValue("Port {{port}} / {{room}}");
+    expect(screen.getByText("{{name}} is filled in when printing; {{name:12}} prints 12 unless something else is given.")).toBeInTheDocument();
+    const room = within(screen.getByRole("group", { name: "room" }));
+    expect(room.getByLabelText("Default value")).toHaveValue("12");
+
+    fireEvent.change(room.getByLabelText("Field name"), { target: { value: "hall" } });
+    expect(onChange.mock.lastCall![0]).toMatchObject({ template: "Port {{port}} / {{hall}}", moreFields: [{ name: "hall", label: "Room" }] });
+
+    // Not one that can't be told apart, or that would end the braces.
+    onChange.mockClear();
+    for (const value of ["port", "", "a}b"]) {
+      fireEvent.change(room.getByLabelText("Field name"), { target: { value } });
+      expect(room.getByLabelText("Field name")).toHaveValue(value);
+    }
+    expect(onChange).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Insert a field" }));
+    expect(onInsertField).toHaveBeenCalledTimes(1);
   });
 });

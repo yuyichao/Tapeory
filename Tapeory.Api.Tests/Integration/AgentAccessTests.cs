@@ -84,7 +84,7 @@ public sealed class AgentAccessTests(TapeoryWebApplicationFactory factory) : IAs
         var open = await response.Content.ReadAsStringAsync();
         Assert.StartsWith("# Tapeory", open);
         Assert.Contains("no sign-in is needed", open);
-        Assert.DoesNotContain("{{", open);
+        Assert.DoesNotContain("{{access}}", open);
         Assert.Equal(HttpStatusCode.OK, (await anyone.SendAsync(new HttpRequestMessage(HttpMethod.Head, "/llms.txt"))).StatusCode);
 
         var admin = await AdminAsync();

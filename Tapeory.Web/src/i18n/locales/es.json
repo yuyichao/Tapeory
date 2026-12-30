@@ -178,6 +178,8 @@
       "redo": "Rehacer",
       "zoomOut": "Alejar",
       "zoomIn": "Acercar",
+      "zoomToFit": "Ajustar",
+      "zoomToFitHint": "Mostrar toda la etiqueta",
       "preview": "Vista previa",
       "backToEditing": "Volver a editar",
       "save": "Guardar",
@@ -187,7 +189,7 @@
       "addBarcode": "Añadir código de barras"
     },
     "properties": {
-      "selectPrompt": "Selecciona un objeto para editar sus propiedades. Haz doble clic en un texto para editarlo en la etiqueta.",
+      "selectPrompt": "Selecciona un objeto para editar sus propiedades. Haz doble clic en un texto o un código de barras para editarlo en la etiqueta.",
       "sectionContent": "Contenido",
       "sectionFont": "Fuente",
       "sectionLayout": "Tamaño y posición",
@@ -198,8 +200,15 @@
       "centerOnLabel": "Centrar en la etiqueta",
       "centerHorizontally": "Horizontalmente",
       "centerVertically": "Verticalmente",
+      "sizeToText": "Ajustar el cuadro al texto",
+      "sizeToTextWidth": "Ancho",
+      "sizeToTextHeight": "Alto",
       "text": "Texto",
       "fieldName": "Nombre del campo",
+      "fieldTextHint": "{{example}} se rellena al imprimir; {{withDefault}} imprime 12 si no se indica otra cosa.",
+      "fieldTextNone": "Sin un nombre como {{example}}, siempre se imprime lo mismo.",
+      "insertField": "Insertar un campo",
+      "insertFieldHint": "Para algo que cambia de una etiqueta a otra.",
       "label": "Etiqueta",
       "defaultValue": "Valor predeterminado",
       "required": "Obligatorio",
@@ -308,7 +317,20 @@
       "hidden": "oculto",
       "delete": "Eliminar «{{name}}»"
     },
+    "menu": {
+      "label": "Etiqueta",
+      "object": "Elemento",
+      "editText": "Editar el texto",
+      "editValue": "Editar el valor",
+      "centerHorizontally": "Centrar horizontalmente",
+      "centerVertically": "Centrar verticalmente",
+      "lock": "Bloquear",
+      "unlock": "Desbloquear",
+      "hide": "Ocultar",
+      "properties": "Todos los ajustes…"
+    },
     "inlineText": {
+      "fields": "Los nombres en {{example}} se rellenan al imprimir",
       "default": "Valor predeterminado de {{field}}"
     }
   },

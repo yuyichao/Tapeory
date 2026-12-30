@@ -55,6 +55,12 @@ describe("historyReducer", () => {
     expect(result).toBe(state);
   });
 
+  it("replace corrects the present without a step of its own", () => {
+    const state = { past: ["a"], present: "b", future: ["c"] };
+
+    expect(historyReducer(state, { type: "replace", value: "b2" })).toEqual({ past: ["a"], present: "b2", future: ["c"] });
+  });
+
   it("reset replaces present and clears both past and future", () => {
     const state = { past: ["a"], present: "b", future: ["c"] };
 

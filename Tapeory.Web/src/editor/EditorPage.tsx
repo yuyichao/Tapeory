@@ -24,23 +24,29 @@ import {
   duplicateObject,
   extractFields,
   fitIntoLabel,
+  moveOnto,
   normalizeDocument,
   removeObject,
   reorderObject,
+  resizeLabel,
+  replaceObject,
   updateObject,
   type ReorderDirection,
 } from "./document";
+import { insertField } from "./fieldText";
+import { followText, isTextLike, loadFontsOf, placeNewText } from "./textBox";
 import { listFonts } from "../api/fonts";
 import { getPrintArea, type PrintArea } from "../api/printers";
 import { useHistory } from "./history";
-import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEP } from "./constants";
-import { LabelCanvas } from "./LabelCanvas";
+import { ContextMenu } from "../components/ContextMenu";
+import { LabelCanvas, type CanvasMenuRequest } from "./LabelCanvas";
 import { ObjectList } from "./ObjectList";
+import { menuGroups } from "./menuGroups";
 import { PropertiesPanel } from "./PropertiesPanel";
 import { Toolbar } from "./Toolbar";
-import { createEmptyDocument, type LabelDocument, type LabelObjectPatch, type LabelObjectType } from "./types";
+import { createEmptyDocument, type LabelDocument, type LabelObject, type LabelObjectPatch, type LabelObjectType } from "./types";
 import { useKeyboardShortcuts } from "./useKeyboardShortcuts";
-import { listenForPinch, openingZoom } from "./zoom";
+import { useCanvasView } from "./useCanvasView";
 import { collectGroups } from "./groups";
 import { LabelSizeFields } from "./LabelSizeFields";
 import { LoadedTapeSelect } from "./LoadedTapeSelect";
@@ -75,8 +81,9 @@ export function EditorPage({ unsaved }: { unsaved?: UnsavedDesign }) {
     unsaved?.document ?? (templateId === null ? started : null) ?? { ...createEmptyDocument(62, 29), media: "DK-22210" },
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [zoom, setZoom] = useState(2);
   const [previewMode, setPreviewMode] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [menu, setMenu] = useState<CanvasMenuRequest | null>(null);
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -89,43 +96,9 @@ export function EditorPage({ unsaved }: { unsaved?: UnsavedDesign }) {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const canvasAreaRef = useRef<HTMLDivElement>(null);
+  const propertiesRef = useRef<HTMLDivElement>(null);
 
-  // The mouse wheel over the canvas zooms, one step per notch, like the − and + buttons. The
-  // listener is added by hand because React's own wheel handler can't stop the page from scrolling.
-  // It is attached once the editor is shown (the area isn't there while the template loads).
-  const canvasShown = !loading && !loadError;
-  useEffect(() => {
-    const area = canvasAreaRef.current;
-    if (!area) return;
-
-    function onWheel(event: WheelEvent) {
-      if (event.deltaY === 0) return;
-      event.preventDefault();
-      setZoom((value) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value + (event.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP))));
-    }
-
-    area.addEventListener("wheel", onWheel, { passive: false });
-    return () => area.removeEventListener("wheel", onWheel);
-  }, [canvasShown]);
-
-  // On a phone the label starts at a size that fits, and two fingers zoom it.
-  const zoomRef = useRef(zoom);
-  useEffect(() => {
-    zoomRef.current = zoom;
-  }, [zoom]);
-  const widthRef = useRef(history.value.widthMm);
-  useEffect(() => {
-    widthRef.current = history.value.widthMm;
-  }, [history.value.widthMm]);
-  useEffect(() => {
-    const area = canvasAreaRef.current;
-    if (!area) return;
-
-    const style = getComputedStyle(area);
-    const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
-    setZoom(openingZoom(widthRef.current, area.clientWidth - padding));
-    return listenForPinch(area, () => zoomRef.current, setZoom);
-  }, [canvasShown]);
+  const canvas = useCanvasView(canvasAreaRef, !loading && !loadError, history.value.widthMm, history.value.heightMm);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
@@ -265,7 +238,25 @@ export function EditorPage({ unsaved }: { unsaved?: UnsavedDesign }) {
     if (id === selectedId) setSelectedId(null);
   }
 
-  function handleAddObject(type: Exclude<LabelObjectType, "image">) {
+  const latest = useRef(history.value);
+  useEffect(() => {
+    latest.current = history.value;
+  }, [history.value]);
+
+  /** A box that was made for a text is made again once the text's fonts are there to measure it with. */
+  function remeasure(measured: LabelObject, make: () => LabelObject) {
+    if (!isTextLike(measured)) return;
+    void loadFontsOf(measured).then(() => {
+      const document = latest.current;
+      if (!document.objects.includes(measured)) return;
+      const { x, y, width, height } = make() as typeof measured;
+      if (x === measured.x && y === measured.y && width === measured.width && height === measured.height) return;
+      history.replace(updateObject(document, measured.id, { x, y, width, height }));
+    });
+  }
+
+  /** `at`: where on the label, in mm. */
+  function handleAddObject(type: Exclude<LabelObjectType, "image">, at?: { x: number; y: number }) {
     const factory = {
       text: createTextObject,
       dynamicField: createDynamicFieldObject,
@@ -277,11 +268,18 @@ export function EditorPage({ unsaved }: { unsaved?: UnsavedDesign }) {
 
     let created = factory();
     if (created.type === "text" || created.type === "dynamicField") {
-      created = { ...created, fontFamily: defaultFontFamily(fontFamilies) };
+      // In the middle of the label, it stays there while it gets longer.
+      created = { ...created, fontFamily: defaultFontFamily(fontFamilies), align: "center", verticalAlign: "middle" };
     }
-    const object = fitIntoLabel(created, history.value.widthMm, history.value.heightMm);
+    const { widthMm, heightMm } = history.value;
+    const place = () => {
+      const placed = isTextLike(created) ? placeNewText(created, widthMm, heightMm) : fitIntoLabel(created, widthMm, heightMm);
+      return at ? moveOnto(placed, at, widthMm, heightMm) : placed;
+    };
+    const object = place();
     history.set(addObject(history.value, object));
     setSelectedId(object.id);
+    remeasure(object, place);
   }
 
   async function handleAddImage(file: File) {
@@ -302,7 +300,24 @@ export function EditorPage({ unsaved }: { unsaved?: UnsavedDesign }) {
   }
 
   function handleObjectChange(id: string, changes: LabelObjectPatch) {
-    history.set(updateObject(history.value, id, changes));
+    const before = history.value.objects.find((object) => object.id === id);
+    if (before) changeObject(before, { ...before, ...changes } as LabelObject);
+  }
+
+  function handleInsertField(id: string) {
+    const before = history.value.objects.find((object) => object.id === id);
+    if (before && isTextLike(before)) changeObject(before, insertField(before, extractFields(history.value).map((field) => field.name)));
+  }
+
+  function changeObject(before: LabelObject, changed: LabelObject) {
+    const follow = () => followText(before, changed, history.value.widthMm);
+    const object = follow();
+    history.set(replaceObject(history.value, object));
+    remeasure(object, () => {
+      const again = follow();
+      // Not again if the text before had not been measured with its fonts either.
+      return again === changed ? object : again;
+    });
   }
 
   function handleDeleteSelected() {
@@ -439,6 +454,12 @@ export function EditorPage({ unsaved }: { unsaved?: UnsavedDesign }) {
     }
   }
 
+  function showProperties() {
+    const panel = propertiesRef.current;
+    panel?.scrollIntoView({ behavior: "smooth", block: "start" });
+    panel?.querySelector<HTMLElement>("select, input, textarea")?.focus({ preventScroll: true });
+  }
+
   // Read-only: every object locked, so nothing can be dragged or resized.
   const shownDocument = readOnly
     ? { ...history.value, objects: history.value.objects.map((object) => ({ ...object, locked: true })) }
@@ -488,13 +509,13 @@ export function EditorPage({ unsaved }: { unsaved?: UnsavedDesign }) {
             widthMm={history.value.widthMm}
             heightMm={history.value.heightMm}
             media={history.value.media}
-            onChange={(patch) => history.set({ ...history.value, ...patch })}
+            onChange={(patch) => history.set(resizeLabel(history.value, patch))}
           />
         )}
         {!readOnly && (
           <LoadedTapeSelect
             startPrinterId={unsaved?.tapePrinterId}
-            onChange={(patch) => history.set({ ...history.value, ...patch })}
+            onChange={(patch) => history.set(resizeLabel(history.value, patch))}
           />
         )}
         {hasUsers && !isGuest && templateId !== null && !readOnly && (
@@ -560,18 +581,20 @@ export function EditorPage({ unsaved }: { unsaved?: UnsavedDesign }) {
       )}
 
       <Toolbar
-        onAddObject={handleAddObject}
+        onAddObject={(type) => handleAddObject(type)}
         onAddImage={handleAddImage}
         onUndo={history.undo}
         onRedo={history.redo}
         canUndo={history.canUndo}
         canRedo={history.canRedo}
-        zoom={zoom}
-        onZoomChange={setZoom}
+        zoom={canvas.view.zoom}
+        onZoomChange={canvas.setZoom}
+        onZoomToFit={canvas.fit}
         previewMode={previewMode}
         onTogglePreview={() => {
           setPreviewMode((value) => !value);
           setSelectedId(null);
+          setEditingId(null);
         }}
         onSave={unsaved ? () => unsaved.onSaveAsTemplate(history.value) : handleSave}
         saveLabel={unsaved && t("printing.quickPrint.saveAsTemplate")}
@@ -583,13 +606,49 @@ export function EditorPage({ unsaved }: { unsaved?: UnsavedDesign }) {
 
       {imageError && <p role="alert">{imageError}</p>}
 
+      {menu && (menu.id === null || selectedObject) && (
+        <ContextMenu
+          label={t(menu.id === null ? "editor.menu.label" : "editor.menu.object")}
+          x={menu.x}
+          y={menu.y}
+          groups={menuGroups({
+            t,
+            object: menu.id === null ? null : selectedObject,
+            labelSize: { widthMm: history.value.widthMm, heightMm: history.value.heightMm },
+            onChange: (changes) => menu.id && handleObjectChange(menu.id, changes),
+            onEdit: () => setEditingId(menu.id),
+            onInsertField: () => menu.id && handleInsertField(menu.id),
+            onDuplicate: handleDuplicateSelected,
+            onReorder: handleReorder,
+            onDelete: handleDeleteSelected,
+            onShowProperties: showProperties,
+            onAdd: (type) => handleAddObject(type, menu.at),
+            onUndo: history.canUndo ? history.undo : undefined,
+            onRedo: history.canRedo ? history.redo : undefined,
+            onZoomToFit: canvas.fit,
+          })}
+          onClose={() => setMenu(null)}
+        />
+      )}
+
       <div className="editor-body">
-        <div className="editor-canvas-scroll" ref={canvasAreaRef}>
+        <div
+          className="editor-canvas-area"
+          ref={canvasAreaRef}
+          style={{ backgroundPosition: `${canvas.view.x}px ${canvas.view.y}px, 0 0` }}
+        >
           <LabelCanvas
             document={shownDocument}
             selectedId={readOnly ? null : selectedId}
             previewMode={previewMode}
-            zoom={zoom}
+            view={canvas.view}
+            area={canvas.area}
+            onStartPan={canvas.startPan}
+            onCancelPan={canvas.cancelPan}
+            onMenu={setMenu}
+            editingId={editingId}
+            onEdit={setEditingId}
+            onReveal={canvas.reveal}
             unprintable={printArea}
             readOnly={readOnly}
             onSelect={readOnly ? () => {} : setSelectedId}
@@ -611,15 +670,18 @@ export function EditorPage({ unsaved }: { unsaved?: UnsavedDesign }) {
         )}
 
         {!previewMode && !readOnly && (
-          <PropertiesPanel
-            object={selectedObject}
-            onChange={(changes) => selectedId && handleObjectChange(selectedId, changes)}
-            onDelete={handleDeleteSelected}
-            onDuplicate={handleDuplicateSelected}
-            onReorder={handleReorder}
-            fieldNames={extractFields(history.value).map((field) => field.name)}
-            labelSize={{ widthMm: history.value.widthMm, heightMm: history.value.heightMm }}
-          />
+          <div ref={propertiesRef} className="editor-properties">
+            <PropertiesPanel
+              object={selectedObject}
+              onChange={(changes) => selectedId && handleObjectChange(selectedId, changes)}
+              onDelete={handleDeleteSelected}
+              onDuplicate={handleDuplicateSelected}
+              onReorder={handleReorder}
+              onInsertField={() => selectedId && handleInsertField(selectedId)}
+              fieldNames={extractFields(history.value).map((field) => field.name)}
+              labelSize={{ widthMm: history.value.widthMm, heightMm: history.value.heightMm }}
+            />
+          </div>
         )}
 
         {!previewMode && !readOnly && (

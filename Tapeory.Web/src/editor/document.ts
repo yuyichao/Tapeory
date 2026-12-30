@@ -1,3 +1,4 @@
+import { fieldsOf } from "./fieldText";
 import type {
   BarcodeObject,
   DynamicFieldObject,
@@ -74,8 +75,9 @@ export function createDynamicFieldObject(
     rotation: 0,
     locked: false,
     hidden: false,
-    fieldName: "fieldName",
-    label: "Field",
+    fieldName: "field",
+    // Without one, the name shows when printing.
+    label: "",
     defaultValue: "",
     required: true,
     fontSize: 12,
@@ -217,6 +219,14 @@ export function fitIntoLabel<T extends LabelObject>(object: T, labelWidth: numbe
   };
 }
 
+/** Puts the middle of a new object at a point, as far as the label has room for it there. */
+export function moveOnto<T extends LabelObject>(object: T, point: { x: number; y: number }, labelWidth: number, labelHeight: number): T {
+  const [width, height] = object.type === "line" ? [object.points[2], object.points[3]] : [object.width, object.height];
+  const place = (at: number, length: number, room: number) =>
+    Math.round(Math.max(0, Math.min(at - length / 2, room - length)) * 100) / 100;
+  return { ...object, x: place(point.x, width, labelWidth), y: place(point.y, height, labelHeight) };
+}
+
 /**
  * The move that puts the object in the middle of the label along one axis: the middle of its
  * outline (rotated, as drawn) goes to the middle of the label.
@@ -260,6 +270,27 @@ export function centerOnLabel(
   return { y: round(labelHeight / 2 - (Math.min(...ys) + Math.max(...ys)) / 2) };
 }
 
+/** Gives the label another size. What is in its middle, across or up and down, stays there. */
+export function resizeLabel(
+  document: LabelDocument,
+  size: Partial<Pick<LabelDocument, "widthMm" | "heightMm" | "media">>,
+): LabelDocument {
+  const resized = { ...document, ...size };
+  const objects = document.objects.map((object) => {
+    const centered = ({ widthMm, heightMm }: LabelDocument) => ({
+      ...object,
+      ...centerOnLabel(object, widthMm, heightMm, "horizontal"),
+      ...centerOnLabel(object, widthMm, heightMm, "vertical"),
+    });
+    const from = centered(document);
+    const to = centered(resized);
+    // Both are rounded, so a little off is still the middle.
+    const follow = (axis: "x" | "y") => (Math.abs(object[axis] - from[axis]) < 0.02 ? to[axis] : object[axis]);
+    return { ...object, x: follow("x"), y: follow("y") };
+  });
+  return { ...resized, objects };
+}
+
 /**
  * The font new text starts in: Arial where the server has it, otherwise the bundled Inter (or
  * the first font there is), so a new text isn't flagged "not installed" straight away.
@@ -286,6 +317,11 @@ export function updateObject(
       object.id === id ? ({ ...object, ...changes } as LabelObject) : object,
     ),
   };
+}
+
+/** Puts an object in the place of the one with its id. */
+export function replaceObject(document: LabelDocument, object: LabelObject): LabelDocument {
+  return { ...document, objects: document.objects.map((other) => (other.id === object.id ? object : other)) };
 }
 
 export function removeObject(document: LabelDocument, id: string): LabelDocument {
@@ -344,20 +380,24 @@ export interface ExtractedField {
   required: boolean;
 }
 
-/** The template fields: every dynamic field on the canvas, plus fields that only a barcode uses,
+/** The template fields: every field in the texts on the canvas, plus fields that only a barcode uses,
  * deduplicated by name. A barcode sharing a dynamic field's name uses that field (and its label
  * and default), so one value fills both. */
 export function extractFields(document: LabelDocument): ExtractedField[] {
   const seen = new Map<string, ExtractedField>();
 
   for (const object of document.objects) {
-    if (object.type === "dynamicField" && !seen.has(object.fieldName)) {
-      seen.set(object.fieldName, {
-        name: object.fieldName,
-        label: object.label || null,
-        defaultValue: object.defaultValue || null,
-        required: object.required,
-      });
+    if (object.type !== "dynamicField") continue;
+
+    for (const { name, label, defaultValue, required } of fieldsOf(object)) {
+      const known = seen.get(name);
+      if (!known) {
+        seen.set(name, { name, label: label || null, defaultValue: defaultValue || null, required });
+        continue;
+      }
+      // The first one counts, but a name that was only typed into a text has nothing set yet.
+      known.label ??= label || null;
+      known.defaultValue ??= defaultValue || null;
     }
   }
 
