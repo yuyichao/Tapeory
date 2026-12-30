@@ -10,8 +10,12 @@ versions may include breaking changes.
 
 ### Added
 - Web app: double-click a text in the editor (on a touch screen, tap it twice) to edit it right on the
-  label, in its own font and size. For a field, that edits the default value, and for a barcode or QR
-  code its value. A click anywhere else finishes, Escape gives the change up.
+  label, in its own font and size. For a field, that edits its text with the names in it, and for a
+  barcode or QR code its value. A click anywhere else finishes, Escape gives the change up.
+- A field in the editor can be a text with several fields in it, by their names in double braces:
+  `Port {{port}} / {{room}}`. Each has its own label and default, which can also be given right in
+  the text, as in `{{port:12}}`. **Insert a field** also makes such a field of a plain text. Older
+  versions of Tapeory only print the first field of a text.
 - Web app: the label in the editor can be moved, by dragging where there is nothing to drag, with the
   middle mouse button anywhere, or with two fingers. **Fit** shows all of it.
 - Web app: **Size the box to the text** in the properties of a text or field makes its box as wide or

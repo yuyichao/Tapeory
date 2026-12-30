@@ -204,6 +204,10 @@
       "sizeToTextHeight": "Height",
       "text": "Text",
       "fieldName": "Field name",
+      "fieldTextHint": "{{example}} is filled in when printing; {{withDefault}} prints 12 unless something else is given.",
+      "fieldTextNone": "Without a name like {{example}} in it, this always prints the same.",
+      "insertField": "Insert a field",
+      "insertFieldHint": "For something that differs from label to label.",
       "label": "Label",
       "defaultValue": "Default value",
       "required": "Required",
@@ -302,6 +306,7 @@
       "delete": "Delete “{{name}}”"
     },
     "inlineText": {
+      "fields": "Names in {{example}} are filled in when printing",
       "default": "Default value of {{field}}"
     }
   },
