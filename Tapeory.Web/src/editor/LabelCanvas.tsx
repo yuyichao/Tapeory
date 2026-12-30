@@ -1,14 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
-import { Group, Layer, Rect, Stage, Transformer } from "react-konva";
+import { Group, Layer, Line, Rect, Stage, Transformer } from "react-konva";
 import { PIXELS_PER_MM } from "./constants";
 import { handlesFor } from "./handles";
 import { InlineBarcodeEditor, InlineTextEditor, MIN_CODE_INPUT_PX } from "./InlineTextEditor";
 import { ObjectShape } from "./ObjectShape";
+import { outline } from "./document";
+import { snapAngles, snapLines, snapMove, snapResize, type Guide, type Margins, type TurnedBox } from "./snapping";
 import { useDocumentFonts } from "./useDocumentFonts";
 import { useTouchScreen } from "./useTouchScreen";
-import type { LabelDocument, LabelObjectPatch } from "./types";
+import type { LabelDocument, LabelObject, LabelObjectPatch } from "./types";
 import type { CanvasView, Point, Size } from "./zoom";
 
 // The middle button moves the label, not the object it is pressed on.
@@ -28,6 +30,9 @@ export interface CanvasMenuRequest {
 const LONG_PRESS_MS = 500;
 const LONG_PRESS_PX = 10;
 
+/** How near an object has to be turned to an angle to jump to it. */
+const ANGLE_REACH_DEG = 4;
+
 interface LabelCanvasProps {
   document: LabelDocument;
   selectedId: string | null;
@@ -38,7 +43,9 @@ interface LabelCanvasProps {
   /** A press where there is nothing to drag, which moves the label. */
   onStartPan: (event: MouseEvent | TouchEvent, onClick?: () => void) => void;
   /** Margins in mm the printer can't print on; drawn as a dashed line around what it can. */
-  unprintable?: { topMm: number; rightMm: number; bottomMm: number; leftMm: number } | null;
+  unprintable?: Margins | null;
+  /** Brings what is moved, resized or turned in line with other things. */
+  snap: boolean;
   /** Forgets a press that turned out to be for something else. */
   onCancelPan: () => void;
   /** A right click, or a finger that stays where it is. */
@@ -67,6 +74,7 @@ export function LabelCanvas({
   onEdit,
   onReveal,
   unprintable,
+  snap,
   readOnly = false,
   onSelect,
   onChange,
@@ -93,6 +101,64 @@ export function LabelCanvas({
   const scale = PIXELS_PER_MM * view.zoom;
   const selectedObject = labelDocument.objects.find((object) => object.id === selectedId);
   const showTransformer = !previewMode && !!selectedObject && !selectedObject.locked && !edited;
+
+  // The objects by when they were selected, the last one first.
+  const focused = useRef<string[]>([]);
+  useEffect(() => {
+    if (selectedId) focused.current = [selectedId, ...focused.current.filter((id) => id !== selectedId)];
+  }, [selectedId]);
+
+  const [guides, setGuides] = useState<Guide[]>([]);
+  const showGuides = (next: Guide[]) => setGuides((shown) => (JSON.stringify(shown) === JSON.stringify(next) ? shown : next));
+  const snapsWith = (evt: MouseEvent | TouchEvent) => snap && !evt.ctrlKey && !evt.metaKey;
+
+  const handleDragMove = (e: KonvaEventObject<DragEvent>) => {
+    const node = e.target;
+    const object = labelDocument.objects.find((other) => other.id === objectAt(node));
+    if (!object) return;
+    if (!snapsWith(e.evt)) return showGuides([]);
+
+    const box = outline({ ...object, x: node.x(), y: node.y() });
+    const moved = snapMove(box, snapLines(labelDocument, object, focused.current, unprintable), scale);
+    node.position({ x: node.x() + moved.x, y: node.y() + moved.y });
+    showGuides(moved.guides);
+  };
+
+  /** While a handle is dragged: whether to snap, which boundBox isn't told the keys for. */
+  const resizing = useRef({ snaps: false, angles: [] as number[] });
+  const handleAnchorDrag = (_: Point, position: Point, evt: MouseEvent | TouchEvent): Point => {
+    const transformer = transformerRef.current;
+    if (!transformer || !selectedObject) return position;
+
+    const turning = transformer.getActiveAnchor() === "rotater";
+    // Alt resizes around the middle, so then both sides move.
+    const snaps = snapsWith(evt) && (turning || !evt.altKey);
+    resizing.current = { snaps, angles: snaps && turning ? snapAngles(labelDocument, selectedObject, focused.current) : [] };
+    if (turning) transformer.rotationSnaps(resizing.current.angles);
+    return position;
+  };
+
+  /** Konva's boxes are in pixels of the area, and include the stroke of a line. */
+  const boundBox = (oldBox: TurnedBox, newBox: TurnedBox): TurnedBox => {
+    const anchor = transformerRef.current?.getActiveAnchor();
+    if (!anchor || !selectedObject) return newBox;
+
+    const inMm = { ...newBox, x: (newBox.x - view.x) / scale, y: (newBox.y - view.y) / scale, width: newBox.width / scale, height: newBox.height / scale };
+    if (anchor === "rotater") {
+      showGuides(angleGuides(inMm, resizing.current.angles));
+      return newBox;
+    }
+    if (newBox.width < 2 || newBox.height < 2) return oldBox;
+    if (!resizing.current.snaps) {
+      showGuides([]);
+      return newBox;
+    }
+
+    const lines = snapLines(labelDocument, selectedObject, focused.current, unprintable);
+    const { box, guides: next } = snapResize(inMm, anchor, strokeInset(selectedObject), lines, scale);
+    showGuides(next);
+    return { ...box, x: box.x * scale + view.x, y: box.y * scale + view.y, width: box.width * scale, height: box.height * scale };
+  };
 
   // Wherever it was started, what is edited has to be in sight.
   const reveal = useRef(onReveal);
@@ -205,7 +271,15 @@ export function LabelCanvas({
             listening={false}
           />
           {/* What is outside the label doesn't print; the frame of the selected object still shows there. */}
-          <Group clipX={0} clipY={0} clipWidth={labelDocument.widthMm} clipHeight={labelDocument.heightMm}>
+          <Group
+            clipX={0}
+            clipY={0}
+            clipWidth={labelDocument.widthMm}
+            clipHeight={labelDocument.heightMm}
+            onDragStart={(e) => onSelect(objectAt(e.target))}
+            onDragMove={handleDragMove}
+            onDragEnd={() => showGuides([])}
+          >
           {labelDocument.objects.map((object) => (
             <ObjectShape
               key={object.id}
@@ -217,7 +291,7 @@ export function LabelCanvas({
               onSelect={() => onSelect(object.id)}
               onEditText={previewMode || readOnly || object.locked ? undefined : () => onEdit(object.id)}
               editing={object === edited}
-              onChange={(changes) => onChange(object.id, changes)}
+              onChange={(changes) => onChange(object.id, tidy(changes))}
               registerNode={(node) => {
                 if (node) {
                   shapeRefs.current.set(object.id, node);
@@ -252,11 +326,24 @@ export function LabelCanvas({
               rotateEnabled
               enabledAnchors={handlesFor(selectedObject, scale, touchScreen)}
               flipEnabled={false}
-              boundBoxFunc={(oldBox, newBox) =>
-                newBox.width < 2 || newBox.height < 2 ? oldBox : newBox
-              }
+              // Around the outline that is measured. A straight line has none without its stroke.
+              ignoreStroke={selectedObject.type !== "line"}
+              rotationSnapTolerance={ANGLE_REACH_DEG}
+              anchorDragBoundFunc={handleAnchorDrag}
+              boundBoxFunc={boundBox}
+              onTransformEnd={() => showGuides([])}
             />
           )}
+          {guides.map((guide) => (
+            <Line
+              key={guide.points.join()}
+              name="guide"
+              points={guide.points}
+              stroke="#d946ef"
+              strokeWidth={1 / scale}
+              listening={false}
+            />
+          ))}
         </Layer>
       </Stage>
       <div className="label-canvas__boxes" style={{ left: view.x, top: view.y }}>
@@ -288,4 +375,32 @@ export function LabelCanvas({
 function draggedNode(node: Konva.Node): Konva.Node | null {
   const parent = node.getParent();
   return node.draggable() ? node : parent && draggedNode(parent);
+}
+
+/** The part of a line's box that is its stroke, at each end. */
+function strokeInset(object: LabelObject): Size {
+  if (object.type !== "line") return { width: 0, height: 0 };
+  const [x1, y1, x2, y2] = object.points;
+  const part = (length: number) => object.strokeWidth / 2 / (Math.abs(length) + object.strokeWidth);
+  return { width: part(x2 - x1), height: part(y2 - y1) };
+}
+
+/** A line through the middle of a box along the angle it was brought to. */
+function angleGuides(box: TurnedBox, angles: number[]): Guide[] {
+  const degrees = (box.rotation * 180) / Math.PI;
+  const on = angles.some((angle) => Math.abs(((((angle - degrees) % 360) + 540) % 360) - 180) < 0.01);
+  if (!on) return [];
+
+  const [cos, sin] = [Math.cos(box.rotation), Math.sin(box.rotation)];
+  const x = box.x + (box.width * cos - box.height * sin) / 2;
+  const y = box.y + (box.width * sin + box.height * cos) / 2;
+  const reach = Math.max(box.width, box.height);
+  return [{ points: [x - reach * cos, y - reach * sin, x + reach * cos, y + reach * sin] }];
+}
+
+/** Without the tails of a calculation in pixels, such as 19.999999999. */
+function tidy(changes: LabelObjectPatch): LabelObjectPatch {
+  const round = (value: unknown): unknown =>
+    typeof value === "number" ? Math.round(value * 1000) / 1000 : Array.isArray(value) ? value.map(round) : value;
+  return Object.fromEntries(Object.entries(changes).map(([key, value]) => [key, round(value)])) as LabelObjectPatch;
 }

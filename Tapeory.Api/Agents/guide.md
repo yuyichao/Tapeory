@@ -200,9 +200,9 @@ It answers with the new template's `id`. `editorJson` is the design, itself JSON
   text with the values of the fields in it: `"template": "Port {{port}} / {{room}}"`. Then `fieldName`
   is the first of them, and `moreFields` has the others: `[{"name": "room", "label": "",
   "defaultValue": "", "required": true}]`. `{{port:12}}` in the text gives a default; put the same
-  one into `defaultValue`. All of them have to be in the template's `fields`. Both take `align` (`left`, `center`, `right`), `verticalAlign` (`top`,
-  `middle`, `bottom`), `fontWeight` (`normal`, `bold`) and `fit`: `shrink` keeps the text inside its
-  box, `wrap` breaks lines first.
+  one into `defaultValue`. All of them have to be in the template's `fields`. Both take `align`
+  (`left`, `center`, `right`), `verticalAlign` (`top`, `middle`, `bottom`), `fontWeight` (`normal`,
+  `bold`) and `fit`: `shrink` keeps the text inside its box, `wrap` breaks lines first.
 - `barcode` takes its value from `fieldName` if that is set, else from `data`. `symbology`: `qr`,
   `datamatrix`, `aztec`, `pdf417`, `code128`, `code39`, `ean13`, `ean8`, `upca`, `upce`, `itf` or
   `codabar`. `showText` prints the value below a one-dimensional code.

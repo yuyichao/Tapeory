@@ -14,6 +14,8 @@ function renderToolbar(overrides: Partial<ComponentProps<typeof Toolbar>> = {}) 
     zoom: 2,
     onZoomChange: vi.fn(),
     onZoomToFit: vi.fn(),
+    snap: true,
+    onSnapChange: vi.fn(),
     previewMode: false,
     onTogglePreview: vi.fn(),
     onSave: vi.fn(),
@@ -79,6 +81,10 @@ describe("Toolbar", () => {
 
     expect(vi.mocked(props.onZoomChange).mock.calls).toEqual([[1.75], [1.5]]);
     expect(props.onZoomToFit).toHaveBeenCalledTimes(1);
+
+    const snap = screen.getByRole("button", { name: "Snap", pressed: true });
+    fireEvent.click(snap);
+    expect(props.onSnapChange).toHaveBeenCalledWith(false);
   });
 
   it("shows the zoom percentage", () => {

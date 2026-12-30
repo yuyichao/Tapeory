@@ -43,7 +43,8 @@ upload, and print job stays with you.
 **Label editor**
 - Canvas editor with text, dynamic fields, barcodes and QR codes, rectangles, ellipses, lines, and
   images (PNG, JPEG, WebP, SVG; TIFF and BMP are converted to PNG)
-- Move, resize, and rotate objects; change layer order; lock, hide, duplicate, and delete
+- Move, resize, and rotate objects, snapping to the label and to each other; change layer order;
+  lock, hide, duplicate, and delete
 - Undo/redo, zoom, arrow-key nudging, and keyboard shortcuts
 - Text fitting for each text box: overflow, shrink to fit, or wrap at spaces and shrink
 - Barcodes and QR codes: Code 128, Code 39, EAN-13, EAN-8, UPC-A, UPC-E, ITF, Codabar, QR,

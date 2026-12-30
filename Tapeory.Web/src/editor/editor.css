@@ -238,6 +238,12 @@
   font-size: var(--fs-xs);
 }
 
+.editor-toolbar .editor-toolbar__toggle[aria-pressed="true"] {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
 /* Clear of the bars that stay at the top. */
 .editor-properties {
   scroll-margin-top: 200px;

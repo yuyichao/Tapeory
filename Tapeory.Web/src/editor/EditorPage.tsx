@@ -53,6 +53,24 @@ import { LoadedTapeSelect } from "./LoadedTapeSelect";
 import { useAuth } from "../auth/AuthContext";
 import "./editor.css";
 
+const SNAP_KEY = "tapeory.editor.snap";
+
+function loadSnap(): boolean {
+  try {
+    return localStorage.getItem(SNAP_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+function keepSnap(snap: boolean) {
+  try {
+    localStorage.setItem(SNAP_KEY, snap ? "on" : "off");
+  } catch {
+    // Without storage, it is on again next time.
+  }
+}
+
 /** Editing a label that isn't saved: whoever shows the editor keeps the design. */
 export interface UnsavedDesign {
   document: LabelDocument;
@@ -82,6 +100,7 @@ export function EditorPage({ unsaved }: { unsaved?: UnsavedDesign }) {
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [previewMode, setPreviewMode] = useState(false);
+  const [snap, setSnap] = useState(loadSnap);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [menu, setMenu] = useState<CanvasMenuRequest | null>(null);
 
@@ -590,6 +609,11 @@ export function EditorPage({ unsaved }: { unsaved?: UnsavedDesign }) {
         zoom={canvas.view.zoom}
         onZoomChange={canvas.setZoom}
         onZoomToFit={canvas.fit}
+        snap={snap}
+        onSnapChange={(next) => {
+          setSnap(next);
+          keepSnap(next);
+        }}
         previewMode={previewMode}
         onTogglePreview={() => {
           setPreviewMode((value) => !value);
@@ -644,6 +668,7 @@ export function EditorPage({ unsaved }: { unsaved?: UnsavedDesign }) {
             view={canvas.view}
             area={canvas.area}
             onStartPan={canvas.startPan}
+            snap={snap}
             onCancelPan={canvas.cancelPan}
             onMenu={setMenu}
             editingId={editingId}
