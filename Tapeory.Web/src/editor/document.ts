@@ -1,3 +1,4 @@
+import { fieldsOf } from "./fieldText";
 import type {
   BarcodeObject,
   DynamicFieldObject,
@@ -74,8 +75,9 @@ export function createDynamicFieldObject(
     rotation: 0,
     locked: false,
     hidden: false,
-    fieldName: "fieldName",
-    label: "Field",
+    fieldName: "field",
+    // Without one, the name shows when printing.
+    label: "",
     defaultValue: "",
     required: true,
     fontSize: 12,
@@ -370,20 +372,24 @@ export interface ExtractedField {
   required: boolean;
 }
 
-/** The template fields: every dynamic field on the canvas, plus fields that only a barcode uses,
+/** The template fields: every field in the texts on the canvas, plus fields that only a barcode uses,
  * deduplicated by name. A barcode sharing a dynamic field's name uses that field (and its label
  * and default), so one value fills both. */
 export function extractFields(document: LabelDocument): ExtractedField[] {
   const seen = new Map<string, ExtractedField>();
 
   for (const object of document.objects) {
-    if (object.type === "dynamicField" && !seen.has(object.fieldName)) {
-      seen.set(object.fieldName, {
-        name: object.fieldName,
-        label: object.label || null,
-        defaultValue: object.defaultValue || null,
-        required: object.required,
-      });
+    if (object.type !== "dynamicField") continue;
+
+    for (const { name, label, defaultValue, required } of fieldsOf(object)) {
+      const known = seen.get(name);
+      if (!known) {
+        seen.set(name, { name, label: label || null, defaultValue: defaultValue || null, required });
+        continue;
+      }
+      // The first one counts, but a name that was only typed into a text has nothing set yet.
+      known.label ??= label || null;
+      known.defaultValue ??= defaultValue || null;
     }
   }
 

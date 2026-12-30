@@ -205,6 +205,10 @@
       "sizeToTextHeight": "Hauteur",
       "text": "Texte",
       "fieldName": "Nom du champ",
+      "fieldTextHint": "{{example}} est rempli à l’impression ; {{withDefault}} imprime 12 si rien d’autre n’est indiqué, et {{withFormat}} imprime 7 sous la forme 007.",
+      "fieldTextNone": "Sans un nom comme {{example}}, le texte imprimé est toujours le même.",
+      "insertField": "Insérer un champ",
+      "insertFieldHint": "Pour ce qui change d’une étiquette à l’autre.",
       "label": "Libellé",
       "defaultValue": "Valeur par défaut",
       "required": "Obligatoire",
@@ -304,6 +308,7 @@
       "delete": "Supprimer « {{name}} »"
     },
     "inlineText": {
+      "fields": "Les noms entre {{example}} sont remplis à l’impression",
       "default": "Valeur par défaut de {{field}}"
     }
   },

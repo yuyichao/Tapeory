@@ -205,6 +205,10 @@
       "sizeToTextHeight": "Altezza",
       "text": "Testo",
       "fieldName": "Nome del campo",
+      "fieldTextHint": "{{example}} viene compilato durante la stampa; {{withDefault}} stampa 12 se non si indica altro, e {{withFormat}} stampa 7 come 007.",
+      "fieldTextNone": "Senza un nome come {{example}}, viene stampato sempre lo stesso testo.",
+      "insertField": "Inserisci un campo",
+      "insertFieldHint": "Per ciò che cambia da un’etichetta all’altra.",
       "label": "Etichetta",
       "defaultValue": "Valore predefinito",
       "required": "Obbligatorio",
@@ -304,6 +308,7 @@
       "delete": "Elimina «{{name}}»"
     },
     "inlineText": {
+      "fields": "I nomi in {{example}} vengono compilati durante la stampa",
       "default": "Valore predefinito di {{field}}"
     }
   },

@@ -32,6 +32,7 @@ import {
   updateObject,
   type ReorderDirection,
 } from "./document";
+import { insertField } from "./fieldText";
 import { followText, isTextLike, loadFontsOf, placeNewText } from "./textBox";
 import { listFonts } from "../api/fonts";
 import { PrinterIcon } from "../components/icons";
@@ -261,8 +262,15 @@ export function EditorPage() {
 
   function handleObjectChange(id: string, changes: LabelObjectPatch) {
     const before = history.value.objects.find((object) => object.id === id);
-    if (!before) return;
-    const changed = { ...before, ...changes } as LabelObject;
+    if (before) changeObject(before, { ...before, ...changes } as LabelObject);
+  }
+
+  function handleInsertField(id: string) {
+    const before = history.value.objects.find((object) => object.id === id);
+    if (before && isTextLike(before)) changeObject(before, insertField(before, extractFields(history.value).map((field) => field.name)));
+  }
+
+  function changeObject(before: LabelObject, changed: LabelObject) {
     const follow = () => followText(before, changed, history.value.widthMm);
     const object = follow();
     history.set(replaceObject(history.value, object));
@@ -574,6 +582,7 @@ export function EditorPage() {
             onDelete={handleDeleteSelected}
             onDuplicate={handleDuplicateSelected}
             onReorder={handleReorder}
+            onInsertField={() => selectedId && handleInsertField(selectedId)}
             fieldNames={extractFields(history.value).map((field) => field.name)}
             labelSize={{ widthMm: history.value.widthMm, heightMm: history.value.heightMm }}
           />

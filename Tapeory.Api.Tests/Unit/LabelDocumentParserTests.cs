@@ -67,6 +67,55 @@ public sealed class LabelDocumentParserTests
 
         var field = Assert.IsType<RenderableDynamicField>(Assert.Single(result.Objects));
         Assert.Equal("sku", field.FieldName);
+        Assert.Null(field.Template);
+        Assert.Equal("A-1", field.TextFor(new Dictionary<string, string> { ["sku"] = "A-1" }));
+    }
+
+    [Fact]
+    public void Parse_ReadsTheTextOfADynamicFieldWithSeveralFields()
+    {
+        var json = """
+            {"widthMm":50,"heightMm":25,"objects":[
+              {"type":"dynamicField","id":"a","x":0,"y":0,"fieldName":"port","template":"Port {{port}} / {{ the room }}{{port}}",
+               "moreFields":[{"name":"the room"}],"width":20,"height":8,"fontSize":10}
+            ]}
+            """;
+
+        var field = Assert.IsType<RenderableDynamicField>(Assert.Single(LabelDocumentParser.Parse(json).Objects));
+
+        Assert.Equal("port, the room", field.FieldNames);
+        Assert.Equal("Port 3 / {{port}}3", field.TextFor(new Dictionary<string, string> { ["port"] = "3", ["the room"] = "{{port}}" }));
+        Assert.Equal("Port  / ", field.TextFor(new Dictionary<string, string>()));
+    }
+
+    [Theory]
+    [InlineData("3", "Port 3 / B: 204")]
+    [InlineData("", "Port 12 / B: 204")]
+    [InlineData(null, "Port 12 / B: 204")]
+    public void FieldText_PrintsTheDefaultOfAFieldWithoutAValue(string? port, string expected)
+    {
+        const string text = "Port {{port=12}} / {{ room = B: 204 }}{{empty=}}";
+        var values = port is null ? new Dictionary<string, string>() : new Dictionary<string, string> { ["port"] = port };
+
+        Assert.Equal(["port", "room", "empty"], FieldText.NamesIn(text));
+        Assert.Equal(expected, FieldText.Fill(text, values));
+    }
+
+    [Theory]
+    [InlineData("3", "3 03 3.0 03")]
+    [InlineData("", " 12  04")]
+    [InlineData("B", "B B B B")]
+    [InlineData("1234567890123456789", "1234567890123456789 1234567890123456789 1234567890123456789 1234567890123456789")]
+    public void FieldText_FormatsNumbers(string port, string expected) =>
+        Assert.Equal(expected, FieldText.Fill("{{port}} {{port:02=12}} {{port:.1f}} {{ port : 02 = 4 }}", new Dictionary<string, string> { ["port"] = port }));
+
+    [Theory]
+    [InlineData("Port 3")]
+    [InlineData("{{}} {{ }} {port} {{po{rt}} {{=12}} {{:02}} {{port:B 204}} {{port:.1}}")]
+    public void FieldText_LeavesOtherBracesAlone(string text)
+    {
+        Assert.Empty(FieldText.NamesIn(text));
+        Assert.Equal(text, FieldText.Fill(text, new Dictionary<string, string> { ["port"] = "3" }));
     }
 
     [Fact]

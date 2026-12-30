@@ -14,7 +14,9 @@ export function objectLabel(object: LabelObject, t: TFunction): string {
     case "text":
       return t("editor.objects.text", { text: short(object.text) });
     case "dynamicField":
-      return t("editor.objects.field", { name: object.fieldName });
+      return t("editor.objects.field", {
+        name: object.template === undefined ? object.fieldName : short(object.template),
+      });
     case "barcode":
       return t("editor.objects.barcode", {
         type: t(`editor.barcode.${object.symbology}`, { defaultValue: object.symbology }),
