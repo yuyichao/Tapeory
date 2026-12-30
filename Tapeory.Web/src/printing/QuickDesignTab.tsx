@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { EditorPage, type NewTemplateState } from "../editor/EditorPage";
 import type { LabelDocument } from "../editor/types";
 import { BulkPrint } from "./BulkPrintPage";
+import { withNumbers } from "./numbering";
 import { PrintModeSwitch } from "./PrintModeSwitch";
 import { PrintLabelForm } from "./PrintTemplatePage";
 import { emptyDesign, keepDesign, loadDesign, toLabelDesign } from "./quickDesign";
@@ -41,6 +42,7 @@ export function QuickDesignTab({ label, heading }: { label: QuickLabel; heading:
   }, [document]);
 
   const design = useMemo(() => (document ? toLabelDesign(document) : null), [document]);
+  const bulkFields = useMemo(() => (design ? withNumbers(design.fields, design.editorJson) : []), [design]);
   const printed = useMemo(() => design && { source: { design }, widthMm: design.widthMm, heightMm: design.heightMm }, [design]);
 
   if (!document || !design || !printed) {
@@ -74,7 +76,7 @@ export function QuickDesignTab({ label, heading }: { label: QuickLabel; heading:
     if (view === "bulk" && design.fields.length > 0) {
       return (
         <BulkPrint
-          fields={design.fields}
+          fields={bulkFields}
           label={printed}
           options={options}
           memory="quick.design"

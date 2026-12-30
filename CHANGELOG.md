@@ -14,7 +14,8 @@ versions may include breaking changes.
   double braces, so several fields can count at once: `Port {{n:02}}`, `10.0.0.{{n+10}}`, or
   `Rack {{(n-1)//24+1}}`. Several variables make every combination or advance side by side. The
   labels go through the same check and preview as the rows of a file, and a numbering can be
-  saved as a profile.
+  saved as a profile. Fields that the label calculates with or gives a number format count by
+  themselves to begin with.
 - Web app: **One strip with a fixed spacing** on both print pages puts all labels on one long
   label, exactly as far apart as set, for example the legend of a front panel. Separate labels
   can't do that, because the printer adds a margin to each. The spacing is measured from the left

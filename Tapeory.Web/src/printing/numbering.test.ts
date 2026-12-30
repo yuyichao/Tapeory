@@ -8,7 +8,10 @@ import {
   NumberingError,
   rememberNumbering,
   type Numbering,
-  type NumberingVariable, numberingForText } from "./numbering";
+  type NumberingVariable,
+  numberingForText,
+  withNumbers,
+} from "./numbering";
 
 const count = (name: string, from: number, to: number, step = 1): NumberingVariable => ({ name, kind: "number", from, to, step, values: "" });
 const list = (name: string, values: string): NumberingVariable => ({ name, kind: "list", from: 0, to: 0, step: 1, values });
@@ -95,6 +98,24 @@ describe("what the form starts with", () => {
     expect(defaultNumbering([field("a", "Port 01"), field("b", "{x}")]).patterns).toEqual({ a: "Port {{n:02}}", b: "{x}" });
     expect(defaultNumbering([field("a", "Port 1")]).patterns).toEqual({ a: "Port {{n}}" });
     expect(defaultNumbering([field("a", "Name")]).patterns).toEqual({ a: "{{n}}" });
+  });
+
+  it("counts the fields that are numbers on the label", () => {
+    const text = (template: string) => ({ type: "dynamicField", template });
+    const editorJson = JSON.stringify({ objects: [text("{{name}} {{rack:02}}"), text("{{port}}–{{port+23}} {{`serial-no`:04}}"), { type: "rect" }] });
+    const fields = withNumbers([field("name", "Hall"), field("rack"), field("port", "25"), field("serial-no")], editorJson);
+    expect(fields.map(({ isNumber }) => isNumber ?? false)).toEqual([false, true, true, true]);
+
+    const numbering = defaultNumbering(fields);
+    expect(numbering).toEqual({
+      variables: [count("rack", 1, 1), count("port", 25, 25), count("n", 1, 10)],
+      combine: "nested",
+      patterns: { name: "Hall", rack: "{{rack}}", port: "{{port}}", "serial-no": "{{n}}" },
+    });
+    expect(numberLabels(numbering, fields)[1].values).toEqual({ name: "Hall", rack: "1", port: "25", "serial-no": "2" });
+
+    expect(withNumbers([field("a")], "not a design")).toEqual([field("a")]);
+    expect(withNumbers([field("a")], "{}")).toEqual([field("a")]);
   });
 
   it("takes the last one used, unless the template's fields are others now", () => {
