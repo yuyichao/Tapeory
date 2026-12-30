@@ -307,6 +307,18 @@
       "hidden": "nascosto",
       "delete": "Elimina «{{name}}»"
     },
+    "menu": {
+      "label": "Etichetta",
+      "object": "Elemento",
+      "editText": "Modifica il testo",
+      "editValue": "Modifica il valore",
+      "centerHorizontally": "Centra orizzontalmente",
+      "centerVertically": "Centra verticalmente",
+      "lock": "Blocca",
+      "unlock": "Sblocca",
+      "hide": "Nascondi",
+      "properties": "Tutte le impostazioni…"
+    },
     "inlineText": {
       "fields": "I nomi in {{example}} vengono compilati durante la stampa",
       "default": "Valore predefinito di {{field}}"
