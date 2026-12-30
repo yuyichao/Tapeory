@@ -577,6 +577,19 @@ describe("BulkPrintPage", () => {
       ]);
     });
 
+    it("says how many labels the sample leaves out", async () => {
+      stubFetch();
+      renderPage();
+      await openNumbering();
+      type("Name *", "Port {n}");
+      type("Article *", "x");
+
+      const labels = () => screen.getAllByRole("row").slice(1).map((row) => within(row).getAllByRole("cell")[0].textContent);
+      expect(labels()).toEqual(["1", "2", "3", "4", "… 5 more …", "10"]);
+      type("To", "5");
+      expect(labels()).toEqual(["1", "2", "3", "4", "5"]);
+    });
+
     it("combines variables, and goes back to the form with everything still there", async () => {
       stubFetch();
       renderPage();
