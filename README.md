@@ -397,18 +397,17 @@ property names are the column headers. The list may also sit inside the document
 
 **Numbering (web app).** The **Numbering** tab makes the labels without any data. **Variables**
 count from one number to another in steps (up or down), or go through a list of texts. Every
-field then gets a text with variables in braces, so any number of fields can count at once:
+field then gets a text with variables in double braces, so any number of fields can count at once:
 
 | Text | Prints (n = 1, 2, …) |
 | --- | --- |
-| `Port {n}` | Port 1, Port 2, … |
-| `Port {n:02}` | Port 01, Port 02, … (`:02` two digits, `:.1` one decimal, `:A` letters, `:X` hexadecimal) |
-| `10.0.0.{n+10}` | 10.0.0.11, 10.0.0.12, … |
-| `Rack {(n-1)//24+1} / {(n-1)%24+1}` | Rack 1 / 1 … Rack 1 / 24, Rack 2 / 1, … (`//` and `%` divide and round down) |
+| `Port {{n}}` | Port 1, Port 2, … |
+| `Port {{n:02}}` | Port 01, Port 02, … (`:02` two digits, `:.1f` one decimal, `:A` letters, `:X` hexadecimal) |
+| `10.0.0.{{n+10}}` | 10.0.0.11, 10.0.0.12, … |
+| `Rack {{(n-1)//24+1}} / {{(n-1)%24+1}}` | Rack 1 / 1 … Rack 1 / 24, Rack 2 / 1, … (`//` and `%` divide and round down) |
 
 With several variables, Tapeory prints every combination (the last variable changes fastest) or
-advances them side by side. `{{` and `}}` print the braces themselves. A numbering makes up to
-5,000 labels and can be saved as a profile.
+advances them side by side. A numbering makes up to 5,000 labels and can be saved as a profile.
 
 **From a web address (REST).** Instead of a file, enter an address such as
 `https://erp.example/api/items`. Tapeory's server (in the desktop app: the app itself) sends a

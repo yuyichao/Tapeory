@@ -293,10 +293,10 @@ describe("QuickPrintPage", () => {
 
       fireEvent.click(screen.getByRole("link", { name: /Several labels/ }));
 
-      expect(await screen.findByLabelText("Text *")).toHaveValue("Port {n:02}");
+      expect(await screen.findByLabelText("Text *")).toHaveValue("Port {{n:02}}");
       expect(screen.getByLabelText("From")).toHaveValue(8);
       type("To", "10");
-      type("Text *", "Port\n{n:02}");
+      type("Text *", "Port\n{{n:02}}");
       fireEvent.click(screen.getByRole("button", { name: "Check the labels" }));
 
       expect(await screen.findByText("3 labels will be printed", { exact: false })).toHaveTextContent("93 mm of 24 mm tape");
