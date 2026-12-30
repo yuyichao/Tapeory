@@ -13,8 +13,8 @@ interface LoadedTapeSelectProps {
 }
 
 /**
- * Sets the label's height to the tape that is in a printer right now. Every choice asks the
- * printer again, and the button beside it asks the one chosen last. Not shown without a printer.
+ * Sets the label's height to the tape that is in a printer right now. Choosing a printer asks it,
+ * and the button beside it asks the same one again. Not shown without a printer.
  */
 export function LoadedTapeSelect({ onChange, startPrinterId }: LoadedTapeSelectProps) {
   const { t } = useTranslation();
@@ -89,13 +89,13 @@ export function LoadedTapeSelect({ onChange, startPrinterId }: LoadedTapeSelectP
         <label className="properties-field">
           {t("editor.loadedTape.label")}
           <select
-            value=""
+            value={lastPrinter?.id ?? ""}
             onChange={(e) => {
               const printer = printers.find((candidate) => String(candidate.id) === e.target.value);
               if (printer) void take(printer);
             }}
           >
-            <option value="">{t("editor.loadedTape.choose")}</option>
+            {!lastPrinter && <option value="">{t("editor.loadedTape.choose")}</option>}
             {printers.map((printer) => (
               <option key={printer.id} value={printer.id}>
                 {printer.name}

@@ -35,6 +35,9 @@ describe("LoadedTapeSelect", () => {
 
     await waitFor(() => expect(onChange).toHaveBeenCalledWith({ heightMm: 36, media: "tze-36" }));
     expect(await screen.findByRole("status")).toHaveTextContent("Office: 36 mm");
+    // The printer stays chosen.
+    expect(screen.getByLabelText("Tape in a printer")).toHaveDisplayValue("Office");
+    expect(screen.queryByRole("option", { name: "Take the size from…" })).not.toBeInTheDocument();
   });
 
   it("takes heat-shrink tube for what it is", async () => {
@@ -54,20 +57,6 @@ describe("LoadedTapeSelect", () => {
 
     await waitFor(() => expect(onChange).toHaveBeenCalledWith({ heightMm: 23.6, media: "HSe-251" }));
     expect(await screen.findByRole("status")).toHaveTextContent("Cables: 23.6 mm · HSe-251");
-  });
-
-  it("asks again when the same printer is chosen after a tape change", async () => {
-    const onChange = vi.fn();
-    const tapes: Record<number, number> = { 1: 12 };
-    stubPrinters([printer(1, "Lab")], tapes);
-    render(<LoadedTapeSelect onChange={onChange} />);
-
-    await choose("Lab");
-    await waitFor(() => expect(onChange).toHaveBeenLastCalledWith({ heightMm: 12, media: "tze-12" }));
-
-    tapes[1] = 24;
-    await choose("Lab");
-    await waitFor(() => expect(onChange).toHaveBeenLastCalledWith({ heightMm: 24, media: "tze-24" }));
   });
 
   it("asks the printer chosen last again at the press of a button", async () => {
@@ -93,7 +82,9 @@ describe("LoadedTapeSelect", () => {
     await screen.findByRole("button", { name: "Choose a printer first" });
     rerender(<LoadedTapeSelect onChange={onChange} startPrinterId={2} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Read the tape in Office again" }));
+    const button = await screen.findByRole("button", { name: "Read the tape in Office again" });
+    expect(screen.getByLabelText("Tape in a printer")).toHaveDisplayValue("Office");
+    fireEvent.click(button);
 
     await waitFor(() => expect(onChange).toHaveBeenCalledWith({ heightMm: 36, media: "tze-36" }));
   });
