@@ -207,7 +207,7 @@
       "sizeToTextHeight": "Alto",
       "text": "Texto",
       "fieldName": "Nombre del campo",
-      "fieldTextHint": "{{example}} se rellena al imprimir; {{withDefault}} imprime 12 si no se indica otra cosa.",
+      "fieldTextHint": "{{example}} se rellena al imprimir; {{withDefault}} imprime 12 si no se indica otra cosa, y {{withFormat}} imprime 7 como 007.",
       "fieldTextNone": "Sin un nombre como {{example}}, siempre se imprime lo mismo.",
       "insertField": "Insertar un campo",
       "insertFieldHint": "Para algo que cambia de una etiqueta a otra.",

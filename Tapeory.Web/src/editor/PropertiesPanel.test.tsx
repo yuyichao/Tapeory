@@ -375,7 +375,7 @@ describe("PropertiesPanel", () => {
     );
 
     expect(screen.getByLabelText("Text")).toHaveValue("Port {{port}} / {{room}}");
-    expect(screen.getByText("{{name}} is filled in when printing; {{name:12}} prints 12 unless something else is given.")).toBeInTheDocument();
+    expect(screen.getByText("{{name}} is filled in when printing; {{name=12}} prints 12 unless something else is given, and {{name:03}} prints 7 as 007.")).toBeInTheDocument();
     const room = within(screen.getByRole("group", { name: "room" }));
     expect(room.getByLabelText("Default value")).toHaveValue("12");
 

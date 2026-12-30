@@ -41,8 +41,9 @@ versions may include breaking changes.
   barcode or QR code its value. A click anywhere else finishes, Escape gives the change up.
 - A field in the editor can be a text with several fields in it, by their names in double braces:
   `Port {{port}} / {{room}}`. Each has its own label and default, which can also be given right in
-  the text, as in `{{port:12}}`. **Insert a field** also makes such a field of a plain text. Older
-  versions of Tapeory only print the first field of a text.
+  the text, as in `{{port=12}}`, and `{{port:02}}` prints a number with two digits. **Insert a field**
+  also makes such a field of a plain text. Older versions of Tapeory only print the first field of a
+  text.
 - Web app: the label in the editor can be moved, by dragging where there is nothing to drag, with the
   middle mouse button anywhere, or with two fingers. **Fit** shows all of it.
 - Web app: a right click on the label in the editor, or a long press on a touch screen, opens a menu:

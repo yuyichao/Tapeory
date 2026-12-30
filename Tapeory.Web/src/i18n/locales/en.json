@@ -206,7 +206,7 @@
       "sizeToTextHeight": "Height",
       "text": "Text",
       "fieldName": "Field name",
-      "fieldTextHint": "{{example}} is filled in when printing; {{withDefault}} prints 12 unless something else is given.",
+      "fieldTextHint": "{{example}} is filled in when printing; {{withDefault}} prints 12 unless something else is given, and {{withFormat}} prints 7 as 007.",
       "fieldTextNone": "Without a name like {{example}} in it, this always prints the same.",
       "insertField": "Insert a field",
       "insertFieldHint": "For something that differs from label to label.",

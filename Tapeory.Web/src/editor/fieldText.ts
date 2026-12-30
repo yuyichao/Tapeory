@@ -1,27 +1,62 @@
+import { formatNumber, parseFormat } from "../numberFormat";
 import type { DynamicFieldObject, FieldDefinition, LabelObjectPatch, TextObject } from "./types";
 
-/** A field in a text: its name in double braces, and its default after a colon if it is given right
- * there. The server's FieldText.cs reads the same. */
-const PLACEHOLDER = /\{\{\s*([^{}\s:](?:[^{}:]*[^{}\s:])?)\s*(?::([^{}]*))?\}\}/g;
+/** A field in a text: its name in double braces, with a number format after a colon and a default
+ * after an equals sign if they are given right there, like a type and a default in Python:
+ * "{{port:02=12}}". The server's FieldText.cs reads the same. */
+const PLACEHOLDER = /\{\{\s*([^{}\s:=](?:[^{}:=]*[^{}\s:=])?)\s*(?::\s*([^{}=]*?)\s*)?(?:=([^{}]*))?\}\}/g;
 
-const placeholder = (name: string, value?: string) => (value === undefined ? `{{${name}}}` : `{{${name}:${value}}}`);
+/** Not one with more digits than a number here can hold: that is printed as it is. */
+const NUMBER = /^\s*-?\d{1,15}(\.\d+)?\s*$/;
+
+interface Placeholder {
+  name: string;
+  format?: string;
+  value?: string;
+}
+
+const placeholder = ({ name, format, value }: Placeholder) =>
+  `{{${name}${format === undefined ? "" : `:${format}`}${value === undefined ? "" : `=${value}`}}}`;
+
+/** Replaces the fields in a text. One with an unknown format isn't any: it stays as it is, for
+ * everyone to see. */
+function replaceFields(text: string, field: (found: Placeholder, match: string) => string): string {
+  return text.replace(PLACEHOLDER, (match: string, name: string, format?: string, value?: string) =>
+    parseFormat(format ?? "") ? field({ name, format, value }, match) : match,
+  );
+}
+
+function fieldsIn(text: string): Placeholder[] {
+  const found: Placeholder[] = [];
+  replaceFields(text, (field, match) => {
+    found.push(field);
+    return match;
+  });
+  return found;
+}
 
 /** The names in a text, each once, in their order. */
 export function namesIn(text: string): string[] {
-  return [...new Set([...text.matchAll(PLACEHOLDER)].map((match) => match[1]))];
+  return [...new Set(fieldsIn(text).map(({ name }) => name))];
 }
 
 /** The defaults that are given in a text, by name; the first one if there are several. */
 function defaultsIn(text: string): Map<string, string> {
   const defaults = new Map<string, string>();
-  for (const [, name, value] of text.matchAll(PLACEHOLDER)) {
+  for (const { name, value } of fieldsIn(text)) {
     if (value !== undefined && !defaults.has(name)) defaults.set(name, value.trim());
   }
   return defaults;
 }
 
+/** A format is for numbers; anything else is printed as it is. */
+function formatted(value: string, format = ""): string {
+  const parsed = format === "" || !NUMBER.test(value) ? null : parseFormat(format);
+  return (parsed && formatNumber(Number(value), parsed)) ?? value;
+}
+
 /** What a field object prints, with the names of its fields. */
-export const fieldText = (object: DynamicFieldObject): string => object.template ?? placeholder(object.fieldName);
+export const fieldText = (object: DynamicFieldObject): string => object.template ?? placeholder({ name: object.fieldName });
 
 /** The fields an object prints. */
 export function fieldsOf(object: DynamicFieldObject): FieldDefinition[] {
@@ -41,7 +76,8 @@ export function sampleText(object: DynamicFieldObject): string {
   const fields = fieldsOf(object);
   const value = (name: string) => fields.find((field) => field.name === name)?.defaultValue || `[${name}]`;
   // Not from its placeholder: an old field can have a name that isn't valid in one.
-  return object.template === undefined ? value(object.fieldName) : object.template.replace(PLACEHOLDER, (_, name: string) => value(name));
+  if (object.template === undefined) return value(object.fieldName);
+  return replaceFields(object.template, ({ name, format }) => formatted(value(name), format));
 }
 
 const newField = (name: string): FieldDefinition => ({ name, label: "", defaultValue: "", required: true });
@@ -54,7 +90,7 @@ function definitions({ fieldName, label, defaultValue, required, moreFields }: D
 /** The first field is where a label with a single one has always had it. */
 function store(template: string, used: FieldDefinition[], unused: FieldDefinition[]): LabelObjectPatch {
   const [first, ...others] = [...used, ...unused];
-  const alone = used.length === 1 && others.length === 0 && template === placeholder(first.name);
+  const alone = used.length === 1 && others.length === 0 && template === placeholder({ name: first.name });
   return {
     template: alone ? undefined : template,
     fieldName: first.name,
@@ -100,11 +136,11 @@ export function withField(object: DynamicFieldObject, name: string, changes: Par
     return fieldName === undefined ? others : { fieldName, ...others };
   }
 
-  const template = object.template.replace(PLACEHOLDER, (match, other: string, inText?: string) => {
-    if (other !== name || (changes.name === undefined && changes.defaultValue === undefined)) return match;
-    const value = inText === undefined ? undefined : (changes.defaultValue ?? inText);
-    // Braces can't stand in the text, so such a default is only in the properties.
-    return placeholder(changes.name ?? name, value && /[{}]/.test(value) ? undefined : value);
+  const template = replaceFields(object.template, (found, match) => {
+    if (found.name !== name || (changes.name === undefined && changes.defaultValue === undefined)) return match;
+    const value = found.value === undefined ? undefined : (changes.defaultValue ?? found.value);
+    // Braces can't stand in a default, so such a one is only in the properties.
+    return placeholder({ ...found, name: changes.name ?? name, value: value && /[{}]/.test(value) ? undefined : value });
   });
   const used = fieldsOf(object).map((field) => (field.name === name ? { ...field, ...changes } : field));
   const unused = definitions(object).filter((field) => !namesIn(object.template!).includes(field.name));
@@ -120,7 +156,7 @@ export function insertField(object: TextObject | DynamicFieldObject, taken: stri
 
   const text = fieldText(field);
   const space = text === "" || /\s$/.test(text) ? "" : " ";
-  return { ...field, ...withFieldText(field, `${text}${space}${placeholder(name)}`) } as DynamicFieldObject;
+  return { ...field, ...withFieldText(field, `${text}${space}${placeholder({ name })}`) } as DynamicFieldObject;
 }
 
 function asField({ text, ...object }: TextObject): DynamicFieldObject {
@@ -128,4 +164,4 @@ function asField({ text, ...object }: TextObject): DynamicFieldObject {
 }
 
 /** Whether a name can stand in a text. */
-export const isFieldName = (name: string): boolean => namesIn(placeholder(name))[0] === name;
+export const isFieldName = (name: string): boolean => namesIn(placeholder({ name }))[0] === name;

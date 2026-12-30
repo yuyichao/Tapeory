@@ -71,7 +71,7 @@ describe("withField and insertField", () => {
 });
 
 describe("a default in the text", () => {
-  const typed = change(port, withFieldText(port, "Port {{port:12}} / {{ room : B 204 }}"));
+  const typed = change(port, withFieldText(port, "Port {{port=12}} / {{ room = B 204 }}"));
 
   it("is the default of the field", () => {
     expect(fieldsOf(typed)).toEqual([
@@ -81,22 +81,22 @@ describe("a default in the text", () => {
     expect(typed).toMatchObject({ fieldName: "port", defaultValue: "12" });
     expect(sampleText(typed)).toBe("Port 12 / B 204");
     // Also in a design that doesn't say more about its fields.
-    expect(fieldsOf({ ...port, template: "{{a:1:2}}{{a:3}}" })).toMatchObject([{ name: "a", defaultValue: "1:2" }]);
+    expect(fieldsOf({ ...port, template: "{{a=1:2}}{{a=3}}" })).toMatchObject([{ name: "a", defaultValue: "1:2" }]);
   });
 
   it("goes with the text", () => {
-    expect(fieldsOf(change(typed, withFieldText(typed, "Port {{port}} / {{room:}}"))).map((field) => field.defaultValue)).toEqual(["", ""]);
-    const without = change(typed, withFieldText(typed, "Port {{port:1"));
+    expect(fieldsOf(change(typed, withFieldText(typed, "Port {{port}} / {{room=}}"))).map((field) => field.defaultValue)).toEqual(["", ""]);
+    const without = change(typed, withFieldText(typed, "Port {{port=1"));
     expect(fieldsOf(change(without, withFieldText(without, "Port {{port}}")))[0]).toMatchObject({ label: "Port", defaultValue: "" });
   });
 
   it("changes in the text when it is changed in the properties", () => {
-    expect(withField(typed, "port", { defaultValue: "9" })).toMatchObject({ template: "Port {{port:9}} / {{ room : B 204 }}", defaultValue: "9" });
-    expect(withField(typed, "port", { name: "socket" }).template).toBe("Port {{socket:12}} / {{ room : B 204 }}");
+    expect(withField(typed, "port", { defaultValue: "9" })).toMatchObject({ template: "Port {{port=9}} / {{ room = B 204 }}", defaultValue: "9" });
+    expect(withField(typed, "port", { name: "socket" }).template).toBe("Port {{socket=12}} / {{ room = B 204 }}");
     // A space in the middle of a value is typed at its end first.
     expect(fieldsOf(change(typed, withField(typed, "port", { defaultValue: "9 " })))[0].defaultValue).toBe("9 ");
     const braces = change(typed, withField(typed, "port", { defaultValue: "{9}" }));
-    expect(braces.template).toBe("Port {{port}} / {{ room : B 204 }}");
+    expect(braces.template).toBe("Port {{port}} / {{ room = B 204 }}");
     expect(fieldsOf(braces)[0].defaultValue).toBe("{9}");
     // One that isn't in the text stays out of it.
     expect(withField(both, "port", { defaultValue: "9" })).toMatchObject({ template: "Port {{port}} / {{room}}", defaultValue: "9" });
@@ -106,6 +106,31 @@ describe("a default in the text", () => {
     const old = { ...port, fieldName: "rack:port" };
     expect(fieldsOf(old)).toMatchObject([{ name: "rack:port", defaultValue: "7" }]);
     expect(fieldsOf(change(old, withFieldText(old, "{{socket}}")))).toMatchObject([{ name: "socket", label: "Port", defaultValue: "7" }]);
+  });
+});
+
+describe("a number format in the text", () => {
+  const typed = change(port, withFieldText(port, "Port {{port:02}} / {{ room : 03 = 4 }}"));
+
+  it("is how a number prints", () => {
+    expect(fieldsOf(typed)).toMatchObject([{ name: "port", defaultValue: "7" }, { name: "room", defaultValue: "4" }]);
+    expect(sampleText(typed)).toBe("Port 07 / 004");
+    expect(sampleText({ ...port, template: "{{port}} {{port:03}} {{port:.1f}} {{port:}}" })).toBe("7 007 7.0 7");
+  });
+
+  it("leaves what isn't a number as it is", () => {
+    const sample = (defaultValue: string) => sampleText({ ...port, defaultValue, template: "{{port:03}}" });
+    expect(["B", "2a", "", "0x1f", "1234567890123456789"].map(sample)).toEqual(["B", "2a", "[port]", "0x1f", "1234567890123456789"]);
+  });
+
+  it("stays when the rest changes", () => {
+    expect(withField(typed, "room", { defaultValue: "5" }).template).toBe("Port {{port:02}} / {{room:03=5}}");
+    expect(withField(typed, "port", { name: "socket" }).template).toBe("Port {{socket:02}} / {{ room : 03 = 4 }}");
+  });
+
+  it("doesn't make a field if it is unknown", () => {
+    expect(namesIn("{{port:B 204}} {{port:.1}}")).toEqual([]);
+    expect(sampleText({ ...port, template: "{{port:B 204}}" })).toBe("{{port:B 204}}");
   });
 });
 
