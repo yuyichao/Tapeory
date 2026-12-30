@@ -8,6 +8,10 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Fixed
+- Web app: the editor left out the lines of a text that were too many for the height of its box, and
+  the end of a line that was too long for it, although they were printed.
+
 ## [0.7.2] - 2026-12-28
 
 ### Changed
