@@ -12,6 +12,13 @@ versions may include breaking changes.
 - Web app: double-click a text in the editor (on a touch screen, tap it twice) to edit it right on the
   label, in its own font and size. For a field, that edits the default value, and for a barcode or QR
   code its value. A click anywhere else finishes, Escape gives the change up.
+- Web app: the label in the editor can be moved, by dragging where there is nothing to drag, with the
+  middle mouse button anywhere, or with two fingers. **Fit** shows all of it.
+
+### Changed
+- Web app: the mouse wheel and a pinch, also on a touchpad, zoom the label in the editor smoothly and
+  around the pointer instead of its corner. The handles of an object at the edge of the label can be
+  reached now, too.
 
 ## [0.7.2] - 2026-12-28
 

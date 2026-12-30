@@ -177,6 +177,8 @@
       "redo": "Redo",
       "zoomOut": "Zoom out",
       "zoomIn": "Zoom in",
+      "zoomToFit": "Fit",
+      "zoomToFitHint": "Show the whole label",
       "preview": "Preview",
       "backToEditing": "Back to Editing",
       "save": "Save",

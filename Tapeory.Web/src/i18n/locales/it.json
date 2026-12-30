@@ -178,6 +178,8 @@
       "redo": "Ripristina",
       "zoomOut": "Riduci zoom",
       "zoomIn": "Aumenta zoom",
+      "zoomToFit": "Adatta",
+      "zoomToFitHint": "Mostra tutta l’etichetta",
       "preview": "Anteprima",
       "backToEditing": "Torna alla modifica",
       "save": "Salva",

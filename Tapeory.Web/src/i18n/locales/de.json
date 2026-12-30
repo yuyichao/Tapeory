@@ -177,6 +177,8 @@
       "redo": "Wiederholen",
       "zoomOut": "Verkleinern",
       "zoomIn": "Vergrößern",
+      "zoomToFit": "Einpassen",
+      "zoomToFitHint": "Das ganze Etikett zeigen",
       "preview": "Vorschau",
       "backToEditing": "Zurück zur Bearbeitung",
       "save": "Speichern",

@@ -1,21 +1,31 @@
 import { useEffect, useRef, useState } from "react";
-import type Konva from "konva";
+import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
-import { Layer, Rect, Stage, Transformer } from "react-konva";
+import { Group, Layer, Rect, Stage, Transformer } from "react-konva";
 import { PIXELS_PER_MM } from "./constants";
-import { InlineBarcodeEditor, InlineTextEditor } from "./InlineTextEditor";
+import { InlineBarcodeEditor, InlineTextEditor, MIN_CODE_INPUT_PX } from "./InlineTextEditor";
 import { ObjectShape } from "./ObjectShape";
 import { useDocumentFonts } from "./useDocumentFonts";
 import { useTouchScreen } from "./useTouchScreen";
-import type { LabelDocument, LabelObjectPatch } from "./types";
+import type { LabelDocument, LabelObject, LabelObjectPatch } from "./types";
+import type { CanvasView, Point, Size } from "./zoom";
+
+// The middle button moves the label, not the object it is pressed on.
+Konva.dragButtons = [0];
 
 interface LabelCanvasProps {
   document: LabelDocument;
   selectedId: string | null;
   previewMode: boolean;
-  zoom: number;
+  view: CanvasView;
+  /** The area to fill, in pixels; null before it is known. */
+  area: Size | null;
+  /** A press where there is nothing to drag, which moves the label. */
+  onStartPan: (event: MouseEvent | TouchEvent, onClick?: () => void) => void;
   /** Margins in mm the printer can't print on; drawn as a dashed line around what it can. */
   unprintable?: { topMm: number; rightMm: number; bottomMm: number; leftMm: number } | null;
+  /** Moves the label so that a box, in pixels of the area, is in sight. */
+  onReveal: (box: Point & Size) => void;
   /** Nothing can be changed, so a double click doesn't open a text or a code either. */
   readOnly?: boolean;
   onSelect: (id: string | null) => void;
@@ -26,7 +36,10 @@ export function LabelCanvas({
   document: labelDocument,
   selectedId,
   previewMode,
-  zoom,
+  view,
+  area,
+  onStartPan,
+  onReveal,
   unprintable,
   readOnly = false,
   onSelect,
@@ -52,25 +65,32 @@ export function LabelCanvas({
     transformer.getLayer()?.batchDraw();
   }, [selectedId, labelDocument.objects, fontsVersion, editingId]);
 
-  const scale = PIXELS_PER_MM * zoom;
+  const scale = PIXELS_PER_MM * view.zoom;
   const selectedObject = labelDocument.objects.find((object) => object.id === selectedId);
   const showTransformer = !previewMode && !!selectedObject && !selectedObject.locked && !edited;
 
-  const handleStagePointerDown = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
-    if (e.target === e.target.getStage()) {
-      onSelect(null);
-    }
+  const startEditing = (object: LabelObject) => {
+    const box = shapeRefs.current.get(object.id)?.getClientRect();
+    if (box) onReveal(object.type === "barcode" ? { ...box, width: Math.max(box.width, MIN_CODE_INPUT_PX) } : box);
+    setEditingId(object.id);
+  };
+
+  const handlePress = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
+    const stage = e.target.getStage();
+    const middle = "button" in e.evt && e.evt.button === 1;
+
+    if ("button" in e.evt && !middle && (e.evt.button !== 0 || e.evt.ctrlKey)) return;
+    // A press on something that can be dragged, or on the frame around the selected object, is for that.
+    if (!middle && e.target !== stage && (e.target.findAncestor("Transformer", true) || dragged(e.target))) return;
+
+    if (middle) e.evt.preventDefault();
+    onStartPan(e.evt, e.target === stage && !middle ? () => onSelect(null) : undefined);
   };
 
   return (
-    <div className="label-canvas" style={{ width: labelDocument.widthMm * scale }}>
-      <Stage
-        width={labelDocument.widthMm * scale}
-        height={labelDocument.heightMm * scale}
-        onMouseDown={handleStagePointerDown}
-        onTouchStart={handleStagePointerDown}
-      >
-        <Layer scaleX={scale} scaleY={scale}>
+    <div className="label-canvas">
+      <Stage width={area?.width ?? 0} height={area?.height ?? 0} onMouseDown={handlePress} onTouchStart={handlePress}>
+        <Layer x={view.x} y={view.y} scaleX={scale} scaleY={scale}>
           <Rect
             x={0}
             y={0}
@@ -78,9 +98,15 @@ export function LabelCanvas({
             height={labelDocument.heightMm}
             fill="#ffffff"
             stroke="#d0d0d0"
-            strokeWidth={0.25}
+            strokeWidth={1 / scale}
+            shadowColor="#000000"
+            shadowOpacity={0.22}
+            shadowBlur={14 / scale}
+            shadowOffsetY={4 / scale}
             listening={false}
           />
+          {/* What is outside the label doesn't print; the frame of the selected object still shows there. */}
+          <Group clipX={0} clipY={0} clipWidth={labelDocument.widthMm} clipHeight={labelDocument.heightMm}>
           {labelDocument.objects.map((object) => (
             <ObjectShape
               key={object.id}
@@ -90,7 +116,7 @@ export function LabelCanvas({
               movable={!touchScreen || (object.id === selectedId && !previewMode)}
               fontsVersion={fontsVersion}
               onSelect={() => onSelect(object.id)}
-              onEditText={previewMode || readOnly || object.locked ? undefined : () => setEditingId(object.id)}
+              onEditText={previewMode || readOnly || object.locked ? undefined : () => startEditing(object)}
               editing={object === edited}
               onChange={(changes) => onChange(object.id, changes)}
               registerNode={(node) => {
@@ -102,6 +128,7 @@ export function LabelCanvas({
               }}
             />
           ))}
+          </Group>
           {/* The printable area: content outside the dashed line is cut off. Over the objects, and
               never in the way of the pointer. */}
           {!previewMode &&
@@ -132,24 +159,31 @@ export function LabelCanvas({
           )}
         </Layer>
       </Stage>
-      {edited && (edited.type === "text" || edited.type === "dynamicField") && (
-        <InlineTextEditor
-          key={edited.id}
-          object={edited}
-          scale={scale}
-          onChange={(changes) => onChange(edited.id, changes)}
-          onClose={() => setEditingId(null)}
-        />
-      )}
-      {edited?.type === "barcode" && (
-        <InlineBarcodeEditor
-          key={edited.id}
-          object={edited}
-          scale={scale}
-          onChange={(changes) => onChange(edited.id, changes)}
-          onClose={() => setEditingId(null)}
-        />
-      )}
+      <div className="label-canvas__boxes" style={{ left: view.x, top: view.y }}>
+        {edited && (edited.type === "text" || edited.type === "dynamicField") && (
+          <InlineTextEditor
+            key={edited.id}
+            object={edited}
+            scale={scale}
+            onChange={(changes) => onChange(edited.id, changes)}
+            onClose={() => setEditingId(null)}
+          />
+        )}
+        {edited?.type === "barcode" && (
+          <InlineBarcodeEditor
+            key={edited.id}
+            object={edited}
+            scale={scale}
+            onChange={(changes) => onChange(edited.id, changes)}
+            onClose={() => setEditingId(null)}
+          />
+        )}
+      </div>
     </div>
   );
+}
+
+/** Whether a drag that starts on this node moves an object. */
+function dragged(node: Konva.Node): boolean {
+  return node.draggable() || (node.getParent() ? dragged(node.getParent()!) : false);
 }

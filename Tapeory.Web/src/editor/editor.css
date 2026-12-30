@@ -117,10 +117,13 @@
   gap: 1rem;
 }
 
-.editor-canvas-scroll {
-  overflow: auto;
+.editor-canvas-area {
+  position: relative;
+  /* Clipped, as a browser would scroll a hidden part into sight while typing there. */
+  overflow: hidden;
+  overflow: clip;
   height: clamp(240px, 42vh, 460px);
-  padding: 2rem;
+  cursor: grab;
   background:
     radial-gradient(circle, var(--color-input-border) 1px, transparent 1.2px) 0 0 / 18px 18px,
     var(--color-bg-subtle);
@@ -128,14 +131,24 @@
   border-radius: var(--r-lg);
 }
 
+.editor-canvas-area--moving {
+  cursor: grabbing;
+}
+
 /* Texts are edited in a box over the drawing. */
 .label-canvas {
-  position: relative;
+  position: absolute;
+  inset: 0;
   /* A double tap edits a text; without this, some phones zoom the page instead. */
   touch-action: manipulation;
 }
 
-.editor-canvas-scroll .inline-text-editor {
+.label-canvas__boxes {
+  position: absolute;
+  cursor: auto;
+}
+
+.editor-canvas-area .inline-text-editor {
   position: absolute;
   z-index: 1;
   box-sizing: border-box;
@@ -189,11 +202,6 @@
   box-shadow: var(--shadow-lg);
   color: var(--color-danger-text);
   font-size: var(--fs-xs);
-}
-
-.editor-canvas-scroll canvas {
-  border-radius: 4px;
-  box-shadow: var(--shadow-lg);
 }
 
 .properties-panel {
@@ -358,16 +366,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-}
-
-@media (max-width: 900px) {
-  .editor-body {
-    flex-direction: column;
-  }
-
-  .editor-canvas-scroll {
-    padding: 1rem;
-  }
 }
 
 @media (max-width: 720px) {

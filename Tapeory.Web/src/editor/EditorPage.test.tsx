@@ -118,15 +118,13 @@ describe("EditorPage", () => {
   it("zooms with the mouse wheel over the canvas, within the same limits as the buttons", async () => {
     renderPage("/templates/new");
     const canvas = await screen.findByTestId("label-canvas-stub");
-    const area = canvas.closest(".editor-canvas-scroll")!;
+    const area = canvas.closest(".editor-canvas-area")!;
 
     expect(screen.getByText("200%")).toBeInTheDocument();
     fireEvent.wheel(area, { deltaY: -100 });
+    expect(screen.getByText("230%")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Zoom out" }));
     expect(screen.getByText("225%")).toBeInTheDocument();
-
-    fireEvent.wheel(area, { deltaY: 100 });
-    fireEvent.wheel(area, { deltaY: 100 });
-    expect(screen.getByText("175%")).toBeInTheDocument();
 
     for (let i = 0; i < 20; i++) fireEvent.wheel(area, { deltaY: 100 });
     expect(screen.getByText("50%")).toBeInTheDocument();

@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { ZOOM_STEP } from "./constants";
-import { clampZoom } from "./zoom";
+import { stepZoom } from "./zoom";
 import type { LabelObjectType } from "./types";
 
 interface ToolbarProps {
@@ -13,6 +12,8 @@ interface ToolbarProps {
   canRedo: boolean;
   zoom: number;
   onZoomChange: (zoom: number) => void;
+  /** Shows the whole label. */
+  onZoomToFit: () => void;
   previewMode: boolean;
   onTogglePreview: () => void;
   onSave: () => void;
@@ -34,6 +35,7 @@ export function Toolbar({
   canRedo,
   zoom,
   onZoomChange,
+  onZoomToFit,
   previewMode,
   onTogglePreview,
   onSave,
@@ -105,7 +107,7 @@ export function Toolbar({
       <div className="editor-toolbar__group">
         <button
           type="button"
-          onClick={() => onZoomChange(clampZoom(zoom - ZOOM_STEP))}
+          onClick={() => onZoomChange(stepZoom(zoom, -1))}
           aria-label={t("editor.toolbar.zoomOut")}
         >
           −
@@ -113,10 +115,13 @@ export function Toolbar({
         <span>{Math.round(zoom * 100)}%</span>
         <button
           type="button"
-          onClick={() => onZoomChange(clampZoom(zoom + ZOOM_STEP))}
+          onClick={() => onZoomChange(stepZoom(zoom, 1))}
           aria-label={t("editor.toolbar.zoomIn")}
         >
           +
+        </button>
+        <button type="button" onClick={onZoomToFit} title={t("editor.toolbar.zoomToFitHint")}>
+          {t("editor.toolbar.zoomToFit")}
         </button>
       </div>
 

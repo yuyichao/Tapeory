@@ -132,7 +132,7 @@ export function InlineTextEditor({ object, scale, onChange, onClose }: InlineTex
 }
 
 /** The narrowest useful box for a code's value, in pixels: a small square code holds a long address. */
-const MIN_CODE_INPUT_PX = 180;
+export const MIN_CODE_INPUT_PX = 180;
 
 /** The value of a code, in a box over it. A code that is filled from a field has its default edited. */
 export function InlineBarcodeEditor({

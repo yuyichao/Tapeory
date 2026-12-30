@@ -34,14 +34,13 @@ import { listFonts } from "../api/fonts";
 import { PrinterIcon } from "../components/icons";
 import { getPrintArea, type PrintArea } from "../api/printers";
 import { useHistory } from "./history";
-import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEP } from "./constants";
 import { LabelCanvas } from "./LabelCanvas";
 import { ObjectList } from "./ObjectList";
 import { PropertiesPanel } from "./PropertiesPanel";
 import { Toolbar } from "./Toolbar";
 import { createEmptyDocument, type LabelDocument, type LabelObjectPatch, type LabelObjectType } from "./types";
 import { useKeyboardShortcuts } from "./useKeyboardShortcuts";
-import { listenForPinch, openingZoom } from "./zoom";
+import { useCanvasView } from "./useCanvasView";
 import { collectGroups } from "./groups";
 import { LabelSizeFields } from "./LabelSizeFields";
 import { useAuth } from "../auth/AuthContext";
@@ -56,7 +55,6 @@ export function EditorPage() {
   // New labels start on the most common QL roll: DK-22210, 29 mm continuous.
   const history = useHistory<LabelDocument>({ ...createEmptyDocument(62, 29), media: "DK-22210" });
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [zoom, setZoom] = useState(2);
   const [previewMode, setPreviewMode] = useState(false);
 
   const [name, setName] = useState("");
@@ -71,42 +69,7 @@ export function EditorPage() {
 
   const canvasAreaRef = useRef<HTMLDivElement>(null);
 
-  // The mouse wheel over the canvas zooms, one step per notch, like the − and + buttons. The
-  // listener is added by hand because React's own wheel handler can't stop the page from scrolling.
-  // It is attached once the editor is shown (the area isn't there while the template loads).
-  const canvasShown = !loading && !loadError;
-  useEffect(() => {
-    const area = canvasAreaRef.current;
-    if (!area) return;
-
-    function onWheel(event: WheelEvent) {
-      if (event.deltaY === 0) return;
-      event.preventDefault();
-      setZoom((value) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value + (event.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP))));
-    }
-
-    area.addEventListener("wheel", onWheel, { passive: false });
-    return () => area.removeEventListener("wheel", onWheel);
-  }, [canvasShown]);
-
-  // On a phone the label starts at a size that fits, and two fingers zoom it.
-  const zoomRef = useRef(zoom);
-  useEffect(() => {
-    zoomRef.current = zoom;
-  }, [zoom]);
-  const widthRef = useRef(history.value.widthMm);
-  useEffect(() => {
-    widthRef.current = history.value.widthMm;
-  }, [history.value.widthMm]);
-  useEffect(() => {
-    const area = canvasAreaRef.current;
-    if (!area) return;
-
-    const style = getComputedStyle(area);
-    const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
-    setZoom(openingZoom(widthRef.current, area.clientWidth - padding));
-    return listenForPinch(area, () => zoomRef.current, setZoom);
-  }, [canvasShown]);
+  const canvas = useCanvasView(canvasAreaRef, !loading && !loadError, history.value.widthMm, history.value.heightMm);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
@@ -519,8 +482,9 @@ export function EditorPage() {
         onRedo={history.redo}
         canUndo={history.canUndo}
         canRedo={history.canRedo}
-        zoom={zoom}
-        onZoomChange={setZoom}
+        zoom={canvas.view.zoom}
+        onZoomChange={canvas.setZoom}
+        onZoomToFit={canvas.fit}
         previewMode={previewMode}
         onTogglePreview={() => {
           setPreviewMode((value) => !value);
@@ -536,12 +500,19 @@ export function EditorPage() {
       {imageError && <p role="alert">{imageError}</p>}
 
       <div className="editor-body">
-        <div className="editor-canvas-scroll" ref={canvasAreaRef}>
+        <div
+          className="editor-canvas-area"
+          ref={canvasAreaRef}
+          style={{ backgroundPosition: `${canvas.view.x}px ${canvas.view.y}px, 0 0` }}
+        >
           <LabelCanvas
             document={shownDocument}
             selectedId={readOnly ? null : selectedId}
             previewMode={previewMode}
-            zoom={zoom}
+            view={canvas.view}
+            area={canvas.area}
+            onStartPan={canvas.startPan}
+            onReveal={canvas.reveal}
             unprintable={printArea}
             readOnly={readOnly}
             onSelect={readOnly ? () => {} : setSelectedId}

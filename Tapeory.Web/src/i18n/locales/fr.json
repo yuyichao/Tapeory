@@ -178,6 +178,8 @@
       "redo": "Rétablir",
       "zoomOut": "Zoom arrière",
       "zoomIn": "Zoom avant",
+      "zoomToFit": "Ajuster",
+      "zoomToFitHint": "Afficher toute l’étiquette",
       "preview": "Aperçu",
       "backToEditing": "Retour à l’édition",
       "save": "Enregistrer",

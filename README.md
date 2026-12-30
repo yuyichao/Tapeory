@@ -61,8 +61,8 @@ upload, and print job stays with you.
 - The editor marks the printable area with a dashed line: every tape and roll has its own limits
   (about 1 mm at the top and bottom of a 9 or 12 mm tape stays blank, about 2 mm on 36 mm, about
   3 mm on 24 mm), taken from Brother's Raster Command References
-- The editor lists the label's elements by name, to select or delete them, and zooms with the
-  mouse wheel
+- The editor lists the label's elements by name, to select or delete them, zooms with the mouse
+  wheel or a pinch, and moves the label by dragging it
 - Duplicate a template from the card or list view
 - Groups (case- and accent-insensitive) with bulk rename, plus thumbnails
 - **`.tapeory` files:** download a template as one readable text file (JSON) and import it into
