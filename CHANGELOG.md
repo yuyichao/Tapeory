@@ -19,6 +19,9 @@ versions may include breaking changes.
   text.
 - Web app: the label in the editor can be moved, by dragging where there is nothing to drag, with the
   middle mouse button anywhere, or with two fingers. **Fit** shows all of it.
+- Web app: a right click on the label in the editor, or a long press on a touch screen, opens a menu:
+  for an element with what is done most, from editing its text to centering, locking and deleting it,
+  and elsewhere to add something right there.
 - Web app: **Size the box to the text** in the properties of a text or field makes its box as wide or
   as high as what is in it.
 

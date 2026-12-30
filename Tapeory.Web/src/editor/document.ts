@@ -219,6 +219,14 @@ export function fitIntoLabel<T extends LabelObject>(object: T, labelWidth: numbe
   };
 }
 
+/** Puts the middle of a new object at a point, as far as the label has room for it there. */
+export function moveOnto<T extends LabelObject>(object: T, point: { x: number; y: number }, labelWidth: number, labelHeight: number): T {
+  const [width, height] = object.type === "line" ? [object.points[2], object.points[3]] : [object.width, object.height];
+  const place = (at: number, length: number, room: number) =>
+    Math.round(Math.max(0, Math.min(at - length / 2, room - length)) * 100) / 100;
+  return { ...object, x: place(point.x, width, labelWidth), y: place(point.y, height, labelHeight) };
+}
+
 /**
  * The move that puts the object in the middle of the label along one axis: the middle of its
  * outline (rotated, as drawn) goes to the middle of the label.
