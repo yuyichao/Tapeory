@@ -178,6 +178,14 @@
   pointer-events: none;
 }
 
+.inline-text-editor__caption--error {
+  width: max-content;
+  max-width: 22rem;
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+  white-space: normal;
+}
+
 .inline-barcode-editor {
   position: absolute;
   z-index: 1;
@@ -302,6 +310,30 @@
 .properties-section--content textarea {
   min-height: 4.5rem;
   resize: vertical;
+}
+
+/* Each field of a text with its own settings. */
+.properties-field-definition {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem 0.8rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.properties-fields-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.properties-fields-hint .properties-hint {
+  margin: 0;
+}
+
+.properties-fields-hint .btn {
+  flex: none;
 }
 
 .properties-hint {

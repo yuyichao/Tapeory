@@ -1,6 +1,7 @@
 import { ensureFontLoaded, ensureSubstitutesLoaded, textAsPrinted } from "../api/fonts";
 import { PT_TO_MM } from "./constants";
 import { centerOnLabel, fitIntoLabel } from "./document";
+import { fieldText, sampleText } from "./fieldText";
 import { createCanvasMeasure, LINE_HEIGHT, wrapParagraph } from "./fitText";
 import type { DynamicFieldObject, LabelObject, TextObject } from "./types";
 
@@ -16,9 +17,9 @@ const SAME_MM = 0.02;
 export const isTextLike = (object: LabelObject): object is TextLikeObject =>
   object.type === "text" || object.type === "dynamicField";
 
-/** What an object can show: a field its name in the editor, and its default on a label. */
+/** What an object can show: a field its text with names in the editor, and with values on a label. */
 function textsOf(object: TextLikeObject): string[] {
-  return object.type === "text" ? [object.text] : [`{{${object.fieldName}}}`, object.defaultValue];
+  return object.type === "text" ? [object.text] : [fieldText(object), sampleText(object)];
 }
 
 const roundUp = (mm: number) => Math.max(MIN_BOX_MM, Math.ceil(mm * 100 - 0.001) / 100);

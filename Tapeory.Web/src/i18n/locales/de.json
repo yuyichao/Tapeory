@@ -30,6 +30,15 @@
     "sortDescending": "Absteigend",
     "actions": "Aktionen"
   },
+  "expressions": {
+    "unclosed": "Das schließende }} fehlt: {{text}}",
+    "syntax": "Das lässt sich nicht berechnen: {{text}}",
+    "default": "Ein Standardwert geht nur bei einem Feld allein, nicht hier: {{text}}",
+    "format": "Unbekanntes Format „{{format}}“. Verwende zum Beispiel 02, .1f, A oder X.",
+    "notANumber": "„{{text}}“ ist keine Zahl mit bis zu 15 Stellen, damit lässt sich nicht rechnen, und ein Format geht auch nicht.",
+    "divisionByZero": "Division durch null: {{text}}",
+    "letters": "Nur ganze Zahlen ab 1 können Buchstaben sein, nicht {{value}}."
+  },
   "dashboard": {
     "title": "Systemstatus",
     "checking": "Prüfe, ob alles läuft…",
@@ -204,6 +213,10 @@
       "sizeToTextHeight": "Höhe",
       "text": "Text",
       "fieldName": "Feldname",
+      "fieldTextHint": "{{example}} wird beim Drucken ausgefüllt; {{withDefault}} druckt 12, wenn nichts anderes angegeben wird, und {{withFormat}} druckt 7 als 007.",
+      "fieldTextNone": "Ohne einen Namen wie {{example}} darin wird immer dasselbe gedruckt.",
+      "insertField": "Feld einfügen",
+      "insertFieldHint": "Für etwas, das von Etikett zu Etikett anders ist.",
       "label": "Beschriftung",
       "defaultValue": "Standardwert",
       "required": "Erforderlich",
@@ -302,6 +315,7 @@
       "delete": "„{{name}}“ löschen"
     },
     "inlineText": {
+      "fields": "Namen in {{example}} werden beim Drucken ausgefüllt",
       "default": "Standardwert von {{field}}"
     }
   },

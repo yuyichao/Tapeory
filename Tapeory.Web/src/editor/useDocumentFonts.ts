@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ensureFontLoaded, ensureSubstitutesLoaded } from "../api/fonts";
+import { fieldText, sampleText } from "./fieldText";
 import type { LabelDocument } from "./types";
 
 interface UsedFont {
@@ -19,7 +20,7 @@ export function usedFonts(objects: LabelDocument["objects"]): UsedFont[] {
     const bold = object.fontWeight === "bold";
     const key = `${bold ? "bold" : "normal"}|${object.fontFamily}`;
     const font = fonts.get(key) ?? { family: object.fontFamily, bold, characters: new Set<string>() };
-    const text = object.type === "text" ? object.text : `{[${object.fieldName}]}${object.defaultValue ?? ""}`;
+    const text = object.type === "text" ? object.text : `[]${fieldText(object)}${sampleText(object)}`;
     for (const character of text) font.characters.add(character);
     fonts.set(key, font);
   }

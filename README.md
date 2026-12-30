@@ -50,6 +50,11 @@ upload, and print job stays with you.
   Data Matrix, PDF417, and Aztec, with a fixed value or one filled in from a field when printing.
   Bars are snapped to the printer's dots, so they stay scannable at 180 dpi.
 - Brother media presets: TZe/HGe tape, HSe heat-shrink tube, DK continuous and die-cut rolls
+- A field can be a whole text with the names of fields in it, with a calculation, a number
+  format or a default if you like: `Ports {{port:02}}–{{port+23:02}} / {{room=B 204}}`. It works as in
+  Python: `+ - * / // %` and parentheses, `:02` two digits, `:.1f` one decimal, `:X` hexadecimal; and
+  `:A` letters. A name with other characters than letters, digits and spaces goes in backticks:
+  ``{{`serial-no`}}``. What can't be worked out isn't printed but reported
 - Preview mode that fills dynamic fields with sample values
 - The editor uses the server's own fonts, so the preview matches the printed output. Thirteen
   Google Fonts ship with Tapeory (Roboto, Open Sans, Lato, Montserrat, Inter, IBM Plex Sans and

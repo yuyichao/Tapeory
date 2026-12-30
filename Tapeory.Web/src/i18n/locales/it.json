@@ -30,6 +30,15 @@
     "sortDescending": "Decrescente",
     "actions": "Azioni"
   },
+  "expressions": {
+    "unclosed": "Manca la chiusura }}: {{text}}",
+    "syntax": "Questo non si può calcolare: {{text}}",
+    "default": "Un valore predefinito è possibile solo per un campo da solo, non qui: {{text}}",
+    "format": "Formato «{{format}}» sconosciuto. Usa per esempio 02, .1f, A o X.",
+    "notANumber": "«{{text}}» non è un numero di al massimo 15 cifre, quindi non lo si può formattare né usare in un calcolo.",
+    "divisionByZero": "Divisione per zero: {{text}}",
+    "letters": "Solo i numeri interi da 1 in poi possono essere lettere, non {{value}}."
+  },
   "dashboard": {
     "title": "Stato del sistema",
     "checking": "Verifica che tutto funzioni…",
@@ -205,6 +214,10 @@
       "sizeToTextHeight": "Altezza",
       "text": "Testo",
       "fieldName": "Nome del campo",
+      "fieldTextHint": "{{example}} viene compilato durante la stampa; {{withDefault}} stampa 12 se non si indica altro, e {{withFormat}} stampa 7 come 007.",
+      "fieldTextNone": "Senza un nome come {{example}}, viene stampato sempre lo stesso testo.",
+      "insertField": "Inserisci un campo",
+      "insertFieldHint": "Per ciò che cambia da un’etichetta all’altra.",
       "label": "Etichetta",
       "defaultValue": "Valore predefinito",
       "required": "Obbligatorio",
@@ -304,6 +317,7 @@
       "delete": "Elimina «{{name}}»"
     },
     "inlineText": {
+      "fields": "I nomi in {{example}} vengono compilati durante la stampa",
       "default": "Valore predefinito di {{field}}"
     }
   },

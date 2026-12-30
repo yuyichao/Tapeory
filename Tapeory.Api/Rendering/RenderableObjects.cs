@@ -11,11 +11,24 @@ public sealed record RenderableText(
     string FontWeight, string Align, string Fill, TextFitMode Fit = TextFitMode.None, string VerticalAlign = "top")
     : RenderableObject(X, Y, Rotation, Locked, Hidden);
 
+/// <param name="Template">What it prints, with the names of fields in double braces; without one, it
+/// is the value of <paramref name="FieldName"/>.</param>
 public sealed record RenderableDynamicField(
     decimal X, decimal Y, decimal Rotation, bool Locked, bool Hidden,
     string FieldName, decimal Width, decimal Height, decimal FontSize, string FontFamily,
-    string FontWeight, string Align, string Fill, TextFitMode Fit = TextFitMode.None, string VerticalAlign = "top")
-    : RenderableObject(X, Y, Rotation, Locked, Hidden);
+    string FontWeight, string Align, string Fill, TextFitMode Fit = TextFitMode.None, string VerticalAlign = "top",
+    string? Template = null)
+    : RenderableObject(X, Y, Rotation, Locked, Hidden)
+{
+    /// <summary>For messages: the fields it prints.</summary>
+    public string FieldNames =>
+        Template is not null && FieldText.NamesIn(Template) is { Count: > 0 } names ? string.Join(", ", names) : FieldName;
+
+    public string TextFor(IReadOnlyDictionary<string, string> fieldValues) =>
+        Template is not null ? FieldText.Fill(Template, fieldValues)
+        : fieldValues.TryGetValue(FieldName, out var value) ? value
+        : string.Empty;
+}
 
 public sealed record RenderableRect(
     decimal X, decimal Y, decimal Rotation, bool Locked, bool Hidden,

@@ -124,6 +124,19 @@ public sealed class LabelRendererTests
     }
 
     [Fact]
+    public void RenderPng_DrawsATextWithFields_LikeTheSameTextWithoutThem()
+    {
+        var text = new RenderableText(2, 2, 0, false, false, "Port 3 / B", 46, 20, 12, "Arial", "bold", "center", "#000000");
+        var field = new RenderableDynamicField(
+            2, 2, 0, false, false, "port", 46, 20, 12, "Arial", "bold", "center", "#000000", Template: "Port {{port}} / {{room}}");
+        var values = new Dictionary<string, string> { ["port"] = "3", ["room"] = "B" };
+
+        Assert.Equal(
+            Renderer.RenderPng(DocumentWith(50m, 25m, text), values, NoImages),
+            Renderer.RenderPng(DocumentWith(50m, 25m, field), values, NoImages));
+    }
+
+    [Fact]
     public void RenderPng_DrawsTheSubstitutedValue_ForADynamicField()
     {
         var field = new RenderableDynamicField(2, 2, 0, false, false, "name", 46, 20, 20, "Arial", "bold", "left", "#000000");

@@ -67,6 +67,25 @@ public sealed class LabelDocumentParserTests
 
         var field = Assert.IsType<RenderableDynamicField>(Assert.Single(result.Objects));
         Assert.Equal("sku", field.FieldName);
+        Assert.Null(field.Template);
+        Assert.Equal("A-1", field.TextFor(new Dictionary<string, string> { ["sku"] = "A-1" }));
+    }
+
+    [Fact]
+    public void Parse_ReadsTheTextOfADynamicFieldWithSeveralFields()
+    {
+        var json = """
+            {"widthMm":50,"heightMm":25,"objects":[
+              {"type":"dynamicField","id":"a","x":0,"y":0,"fieldName":"port","template":"Port {{port}} / {{ the room }}{{port}}",
+               "moreFields":[{"name":"the room"}],"width":20,"height":8,"fontSize":10}
+            ]}
+            """;
+
+        var field = Assert.IsType<RenderableDynamicField>(Assert.Single(LabelDocumentParser.Parse(json).Objects));
+
+        Assert.Equal("port, the room", field.FieldNames);
+        Assert.Equal("Port 3 / {{port}}3", field.TextFor(new Dictionary<string, string> { ["port"] = "3", ["the room"] = "{{port}}" }));
+        Assert.Equal("Port  / ", field.TextFor(new Dictionary<string, string>()));
     }
 
     [Fact]

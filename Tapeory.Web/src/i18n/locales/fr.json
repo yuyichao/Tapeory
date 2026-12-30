@@ -30,6 +30,15 @@
     "sortDescending": "Décroissant",
     "actions": "Actions"
   },
+  "expressions": {
+    "unclosed": "Il manque la fin }} : {{text}}",
+    "syntax": "Calcul impossible : {{text}}",
+    "default": "Une valeur par défaut n’est possible que pour un champ seul, pas ici : {{text}}",
+    "format": "Format « {{format}} » inconnu. Utilisez par exemple 02, .1f, A ou X.",
+    "notANumber": "« {{text}} » n’est pas un nombre de 15 chiffres au plus, on ne peut ni le mettre en forme ni calculer avec.",
+    "divisionByZero": "Division par zéro : {{text}}",
+    "letters": "Seuls les nombres entiers à partir de 1 peuvent devenir des lettres, pas {{value}}."
+  },
   "dashboard": {
     "title": "État du système",
     "checking": "Vérification du fonctionnement…",
@@ -205,6 +214,10 @@
       "sizeToTextHeight": "Hauteur",
       "text": "Texte",
       "fieldName": "Nom du champ",
+      "fieldTextHint": "{{example}} est rempli à l’impression ; {{withDefault}} imprime 12 si rien d’autre n’est indiqué, et {{withFormat}} imprime 7 sous la forme 007.",
+      "fieldTextNone": "Sans un nom comme {{example}}, le texte imprimé est toujours le même.",
+      "insertField": "Insérer un champ",
+      "insertFieldHint": "Pour ce qui change d’une étiquette à l’autre.",
       "label": "Libellé",
       "defaultValue": "Valeur par défaut",
       "required": "Obligatoire",
@@ -304,6 +317,7 @@
       "delete": "Supprimer « {{name}} »"
     },
     "inlineText": {
+      "fields": "Les noms entre {{example}} sont remplis à l’impression",
       "default": "Valeur par défaut de {{field}}"
     }
   },
