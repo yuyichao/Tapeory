@@ -100,6 +100,8 @@ versions may include breaking changes.
 - Once accounts exist, `/api/health` tells the server's storage folder only to signed-in accounts.
 
 ### Fixed
+- Web app: the editor left out the lines of a text that were too many for the height of its box, and
+  the end of a line that was too long for it, although they were printed.
 - The editor shows a name for the font size of a text that shrinks or wraps, instead of
   `editor.properties.maxFontSize`.
 - Web app: the print page no longer asks for 24 mm tape when a 36 mm label goes to a printer with

@@ -5,6 +5,7 @@ import { Ellipse as KonvaEllipse, Image as KonvaImage, Line as KonvaLine, Rect a
 import { cssFontFamily, textAsPrinted } from "../api/fonts";
 import { BarcodeShape } from "./BarcodeShape";
 import { PT_TO_MM } from "./constants";
+import { drawLines } from "./drawLines";
 import { fieldText, sampleText } from "./fieldText";
 import { createCanvasMeasure, fitText, LINE_HEIGHT } from "./fitText";
 import type { DynamicFieldObject, LabelObject, LabelObjectPatch, TextObject } from "./types";
@@ -165,6 +166,7 @@ function TextShape({
       lineHeight={LINE_HEIGHT}
       // Line breaks come from fitText (or the typed text), exactly as the renderer does it.
       wrap="none"
+      sceneFunc={drawLines}
       fontFamily={cssFontFamily(object.fontFamily, bold)}
       fontStyle={bold ? "bold" : "normal"}
       align={object.align}
