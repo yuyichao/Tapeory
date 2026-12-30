@@ -9,7 +9,7 @@ import { newVariable, numberLabels, NumberingError, type Numbering, type Numberi
  * how many are left out. */
 const SAMPLE_LABELS = 4;
 
-const EXAMPLES = ["{n}", "{n:02}", "{n:A}", "{n+100}", "{(n-1)//24+1}", "{(n-1)%24+1}"] as const;
+const EXAMPLES = ["{{n}}", "{{n:02}}", "{{n:A}}", "{{n+100}}", "{{(n-1)//24+1}}", "{{(n-1)%24+1}}"] as const;
 
 interface NumberingFormProps {
   fields: FieldInfo[];
@@ -121,7 +121,7 @@ export function NumberingForm({ fields, value, onChange, onSubmit }: NumberingFo
 
       <fieldset className="bulk-question">
         <legend>{t("printing.bulk.numbering.fields")}</legend>
-        <p className="print-form__hint">{t("printing.bulk.numbering.fieldsHint")}</p>
+        <p className="print-form__hint">{t("printing.bulk.numbering.fieldsHint", { example: "Port {{n:02}}" })}</p>
         <div className="bulk-mapping">
           {fields.map((field) => (
             <label key={field.name} className="properties-field">

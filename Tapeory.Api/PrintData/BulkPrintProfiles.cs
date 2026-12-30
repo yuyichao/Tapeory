@@ -40,7 +40,7 @@ public sealed record BulkPrintProfileSettings(
 
 /// <summary>Labels the web app numbers itself, without data (numbering.ts there works them out).</summary>
 /// <param name="Combine">"nested" (every combination of the variables) or "parallel".</param>
-/// <param name="Patterns">Field name → its text, with variables in braces ("Port {n:02}").</param>
+/// <param name="Patterns">Field name → its text, with variables in double braces ("Port {{n:02}}").</param>
 public sealed record BulkPrintNumbering(
     List<BulkPrintNumberingVariable> Variables,
     string Combine,

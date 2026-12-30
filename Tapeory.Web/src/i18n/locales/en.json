@@ -554,7 +554,7 @@
         "nested": "Every combination (the last changes fastest)",
         "parallel": "Side by side",
         "fields": "What to print in each field",
-        "fieldsHint": "Text with variables in braces, such as Port {n:02}. An empty field prints its default.",
+        "fieldsHint": "Text with variables in double braces, such as {{example}}. An empty field prints its default.",
         "help": "What can be written in braces",
         "examples": {
           "0": "the number as it is",
@@ -576,12 +576,12 @@
           "variableEmpty": "The list {{name}} is empty.",
           "lengthsDiffer": "Side by side, every variable needs the same number of values ({{counts}}).",
           "tooMany": "That makes {{total}} labels; at most {{max}} can be printed at once.",
-          "unclosed": "A closing brace } is missing: {{text}}",
+          "unclosed": "The closing }} is missing: {{text}}",
           "syntax": "This can't be worked out: {{text}}",
           "unknown": "There is no variable called {{name}}.",
           "notANumber": "“{{text}}” is not a number, so it can't be calculated with.",
           "divisionByZero": "Division by zero: {{text}}",
-          "format": "Unknown format “{{format}}”. Use for example 02, .1, A or X.",
+          "format": "Unknown format “{{format}}”. Use for example 02, .1f, A or X.",
           "letters": "Only whole numbers from 1 can be letters, not {{value}}."
         }
       }

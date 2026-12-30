@@ -1,3 +1,4 @@
+import { formatNumber, parseFormat } from "../numberFormat";
 import type { BulkRow, FieldInfo } from "./bulkPrint";
 
 /** The most labels one numbering makes, like the rows of a file. */
@@ -21,7 +22,7 @@ export interface Numbering {
   variables: NumberingVariable[];
   /** "nested": every combination, the last variable changing fastest. "parallel": all advance together. */
   combine: "nested" | "parallel";
-  /** Field name → its text, with variables and calculations in braces: "Port {n:02}". */
+  /** Field name → its text, with variables and calculations in double braces: "Port {{n:02}}". */
   patterns: Record<string, string>;
 }
 
@@ -134,46 +135,27 @@ function evaluate(source: string, values: Values): Value {
   return result;
 }
 
-/** 1 → A, 26 → Z, 27 → AA. */
-function letters(value: number): string {
-  if (!Number.isInteger(value) || value < 1) throw new NumberingError("letters", { value });
-  let result = "";
-  for (let n = value; n > 0; n = Math.floor((n - 1) / 26)) result = String.fromCharCode(65 + ((n - 1) % 26)) + result;
-  return result;
-}
-
-/** ":02" two digits, ":.1" one decimal, ":A" or ":a" letters, ":X" or ":x" hexadecimal (":04X"). */
 function format(value: Value, spec: string): string {
   if (spec === "") return String(value);
 
-  const match = /^(0+$|0?)(\d*)(?:\.(\d))?([AaXx]?)$/.exec(spec);
-  if (!match) throw new NumberingError("format", { format: spec });
-  const [, zeros, digits, decimals, type] = match;
-  const width = digits ? Number(digits) : zeros.length;
-  if (width > 50) throw new NumberingError("format", { format: spec });
-
+  const parsed = parseFormat(spec);
+  if (!parsed) throw new NumberingError("format", { format: spec });
   const number = typeof value === "number" ? value : value.trim() === "" ? NaN : Number(value);
   if (!Number.isFinite(number)) throw new NumberingError("notANumber", { text: String(value) });
 
-  let text: string;
-  if (type === "A") text = letters(number);
-  else if (type === "a") text = letters(number).toLowerCase();
-  else if (type) text = type === "X" ? Math.abs(Math.trunc(number)).toString(16).toUpperCase() : Math.abs(Math.trunc(number)).toString(16);
-  else text = decimals ? Math.abs(number).toFixed(Number(decimals)) : String(Math.abs(number));
-
-  const sign = number < 0 ? "-" : "";
-  return zeros ? sign + text.padStart(width - sign.length, "0") : (sign + text).padStart(width, " ");
+  const text = formatNumber(number, parsed);
+  if (text === null) throw new NumberingError("letters", { value: number });
+  return text;
 }
 
-/** Fills a pattern in: everything in braces is worked out, "{{" and "}}" stand for the braces themselves. */
+/** Fills a pattern in: everything in double braces is worked out; single ones are printed as they are. */
 export function fillPattern(pattern: string, values: Values): string {
-  return pattern.replace(/\{\{|\}\}|\{([^{}]*)(\}?)/g, (match, inside: string | undefined, end: string) => {
-    if (match === "{{" || match === "}}") return match[0];
+  return pattern.replace(/\{\{(?!\{)([^{}]*)(\}\})?/g, (match, inside: string, end?: string) => {
     if (!end) throw new NumberingError("unclosed", { text: match });
-    const colon = inside!.indexOf(":");
-    const expression = colon < 0 ? inside! : inside!.slice(0, colon);
+    const colon = inside.indexOf(":");
+    const expression = colon < 0 ? inside : inside.slice(0, colon);
     if (expression.trim() === "") throw new NumberingError("syntax", { text: match });
-    return format(evaluate(expression, values), colon < 0 ? "" : inside!.slice(colon + 1).trim());
+    return format(evaluate(expression, values), colon < 0 ? "" : inside.slice(colon + 1).trim());
   });
 }
 
@@ -232,16 +214,14 @@ export function newVariable(taken: string[]): NumberingVariable {
   return { name, kind: "number", from: 1, to: 10, step: 1, values: "" };
 }
 
-const escapeBraces = (text: string) => text.replace(/[{}]/g, "$&$&");
-
 /** Something to start with: the first field counts from 1 to 10, in the style of its default ("Port 01"). */
 export function defaultNumbering(fields: FieldInfo[]): Numbering {
-  const patterns = Object.fromEntries(fields.map((field) => [field.name, escapeBraces(field.defaultValue ?? "")]));
+  const patterns = Object.fromEntries(fields.map((field) => [field.name, field.defaultValue ?? ""]));
   const first = fields[0];
 
   if (first) {
     const digits = /\d+$/.exec(first.defaultValue ?? "")?.[0];
-    const number = digits?.startsWith("0") ? `{n:0${digits.length}}` : "{n}";
+    const number = digits?.startsWith("0") ? `{{n:0${digits.length}}}` : "{{n}}";
     patterns[first.name] = digits ? patterns[first.name].slice(0, -digits.length) + number : number;
   }
 
@@ -264,7 +244,7 @@ export function initialNumbering(templateId: number, fields: FieldInfo[]): Numbe
   const start = defaultNumbering(fields);
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey(templateId)) ?? "null") as Numbering | null;
-    if (saved && Array.isArray(saved.variables) && fields.some((field) => saved.patterns?.[field.name])) return saved;
+    if (saved && Array.isArray(saved.variables) && fields.some((field) => saved.patterns?.[field.name]?.includes("{{"))) return saved;
   } catch {
     // Unreadable: start afresh.
   }

@@ -568,7 +568,7 @@
         "nested": "Todas las combinaciones (la última cambia más rápido)",
         "parallel": "En paralelo",
         "fields": "Qué se imprime en cada campo",
-        "fieldsHint": "Texto con variables entre llaves, por ejemplo Port {n:02}. Un campo vacío imprime su valor predeterminado.",
+        "fieldsHint": "Texto con variables entre llaves dobles, por ejemplo {{example}}. Un campo vacío imprime su valor predeterminado.",
         "help": "Qué se puede escribir entre llaves",
         "examples": {
           "0": "el número tal cual",
@@ -591,12 +591,12 @@
           "variableEmpty": "La lista {{name}} está vacía.",
           "lengthsDiffer": "En paralelo, cada variable necesita el mismo número de valores ({{counts}}).",
           "tooMany": "Eso son {{total}} etiquetas; se pueden imprimir como máximo {{max}} a la vez.",
-          "unclosed": "Falta una llave de cierre }: {{text}}",
+          "unclosed": "Falta el cierre }}: {{text}}",
           "syntax": "Esto no se puede calcular: {{text}}",
           "unknown": "No hay ninguna variable llamada {{name}}.",
           "notANumber": "«{{text}}» no es un número, no se puede calcular con él.",
           "divisionByZero": "División por cero: {{text}}",
-          "format": "Formato «{{format}}» desconocido. Usa por ejemplo 02, .1, A o X.",
+          "format": "Formato «{{format}}» desconocido. Usa por ejemplo 02, .1f, A o X.",
           "letters": "Solo los números enteros a partir de 1 pueden ser letras, no {{value}}."
         }
       }

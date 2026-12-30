@@ -62,13 +62,13 @@ public sealed class BulkPrintProfilesTests(TapeoryWebApplicationFactory factory)
         var numbering = new BulkPrintNumbering(
             [new("n", "number", 1m, 0.5m, 0.1m, ""), new("side", "list", 0m, 0m, 1m, "L, R")],
             "nested",
-            new Dictionary<string, string> { ["name"] = "Port {n:02}{side}" });
+            new Dictionary<string, string> { ["name"] = "Port {{n:02}}{{side}}" });
 
         await SaveAsync(template, "Ports", Settings() with { FileName = null, FilePath = null, Numbering = numbering });
 
         var listed = Assert.Single((await ListAsync(template))!).Settings.Numbering!;
         Assert.Equal(numbering.Variables, listed.Variables);
-        Assert.Equal(("nested", "Port {n:02}{side}"), (listed.Combine, listed.Patterns["name"]));
+        Assert.Equal(("nested", "Port {{n:02}}{{side}}"), (listed.Combine, listed.Patterns["name"]));
     }
 
     [Fact]

@@ -568,7 +568,7 @@
         "nested": "Tutte le combinazioni (l’ultima cambia più in fretta)",
         "parallel": "In parallelo",
         "fields": "Cosa stampare in ogni campo",
-        "fieldsHint": "Testo con variabili tra parentesi graffe, per esempio Port {n:02}. Un campo vuoto stampa il suo valore predefinito.",
+        "fieldsHint": "Testo con variabili tra doppie parentesi graffe, per esempio {{example}}. Un campo vuoto stampa il suo valore predefinito.",
         "help": "Cosa si può scrivere tra parentesi graffe",
         "examples": {
           "0": "il numero così com’è",
@@ -591,12 +591,12 @@
           "variableEmpty": "L’elenco {{name}} è vuoto.",
           "lengthsDiffer": "In parallelo, ogni variabile deve avere lo stesso numero di valori ({{counts}}).",
           "tooMany": "Sono {{total}} etichette; se ne possono stampare al massimo {{max}} alla volta.",
-          "unclosed": "Manca una parentesi graffa chiusa }: {{text}}",
+          "unclosed": "Manca la chiusura }}: {{text}}",
           "syntax": "Questo non si può calcolare: {{text}}",
           "unknown": "Non c’è nessuna variabile chiamata {{name}}.",
           "notANumber": "«{{text}}» non è un numero, quindi non ci si può calcolare.",
           "divisionByZero": "Divisione per zero: {{text}}",
-          "format": "Formato «{{format}}» sconosciuto. Usa per esempio 02, .1, A o X.",
+          "format": "Formato «{{format}}» sconosciuto. Usa per esempio 02, .1f, A o X.",
           "letters": "Solo i numeri interi da 1 in poi possono essere lettere, non {{value}}."
         }
       }
