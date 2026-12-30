@@ -188,6 +188,8 @@
       "zoomIn": "Zoom in",
       "zoomToFit": "Fit",
       "zoomToFitHint": "Show the whole label",
+      "snap": "Snap",
+      "snapHint": "Bring what you move, resize or turn in line with the label and other elements. Hold Ctrl or ⌘ to place it freely.",
       "preview": "Preview",
       "backToEditing": "Back to Editing",
       "save": "Save",

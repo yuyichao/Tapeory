@@ -189,6 +189,8 @@
       "zoomIn": "Acercar",
       "zoomToFit": "Ajustar",
       "zoomToFitHint": "Mostrar toda la etiqueta",
+      "snap": "Ajustar",
+      "snapHint": "Alinea lo que mueves, redimensionas o giras con la etiqueta y otros elementos. Mantén pulsado Ctrl o ⌘ para colocarlo libremente.",
       "preview": "Vista previa",
       "backToEditing": "Volver a editar",
       "save": "Guardar",
