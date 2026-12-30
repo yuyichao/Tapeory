@@ -30,6 +30,15 @@
     "sortDescending": "Descending",
     "actions": "Actions"
   },
+  "expressions": {
+    "unclosed": "The closing }} is missing: {{text}}",
+    "syntax": "This can't be worked out: {{text}}",
+    "default": "A default is only possible for a field alone, not here: {{text}}",
+    "format": "Unknown format “{{format}}”. Use for example 02, .1f, A or X.",
+    "notANumber": "“{{text}}” is not a number of up to 15 digits, so it can't be formatted or calculated with.",
+    "divisionByZero": "Division by zero: {{text}}",
+    "letters": "Only whole numbers from 1 can be letters, not {{value}}."
+  },
   "dashboard": {
     "title": "System status",
     "checking": "Checking whether everything is running…",
@@ -640,13 +649,7 @@
           "variableEmpty": "The list {{name}} is empty.",
           "lengthsDiffer": "Side by side, every variable needs the same number of values ({{counts}}).",
           "tooMany": "That makes {{total}} labels; at most {{max}} can be printed at once.",
-          "unclosed": "The closing }} is missing: {{text}}",
-          "syntax": "This can't be worked out: {{text}}",
-          "unknown": "There is no variable called {{name}}.",
-          "notANumber": "“{{text}}” is not a number, so it can't be calculated with.",
-          "divisionByZero": "Division by zero: {{text}}",
-          "format": "Unknown format “{{format}}”. Use for example 02, .1f, A or X.",
-          "letters": "Only whole numbers from 1 can be letters, not {{value}}."
+          "unknown": "There is no variable called {{name}}."
         }
       }
     },

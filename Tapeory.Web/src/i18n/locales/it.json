@@ -30,6 +30,15 @@
     "sortDescending": "Decrescente",
     "actions": "Azioni"
   },
+  "expressions": {
+    "unclosed": "Manca la chiusura }}: {{text}}",
+    "syntax": "Questo non si può calcolare: {{text}}",
+    "default": "Un valore predefinito è possibile solo per un campo da solo, non qui: {{text}}",
+    "format": "Formato «{{format}}» sconosciuto. Usa per esempio 02, .1f, A o X.",
+    "notANumber": "«{{text}}» non è un numero di al massimo 15 cifre, quindi non lo si può formattare né usare in un calcolo.",
+    "divisionByZero": "Divisione per zero: {{text}}",
+    "letters": "Solo i numeri interi da 1 in poi possono essere lettere, non {{value}}."
+  },
   "dashboard": {
     "title": "Stato del sistema",
     "checking": "Verifica che tutto funzioni…",
@@ -656,13 +665,7 @@
           "variableEmpty": "L’elenco {{name}} è vuoto.",
           "lengthsDiffer": "In parallelo, ogni variabile deve avere lo stesso numero di valori ({{counts}}).",
           "tooMany": "Sono {{total}} etichette; se ne possono stampare al massimo {{max}} alla volta.",
-          "unclosed": "Manca la chiusura }}: {{text}}",
-          "syntax": "Questo non si può calcolare: {{text}}",
-          "unknown": "Non c’è nessuna variabile chiamata {{name}}.",
-          "notANumber": "«{{text}}» non è un numero, quindi non ci si può calcolare.",
-          "divisionByZero": "Divisione per zero: {{text}}",
-          "format": "Formato «{{format}}» sconosciuto. Usa per esempio 02, .1f, A o X.",
-          "letters": "Solo i numeri interi da 1 in poi possono essere lettere, non {{value}}."
+          "unknown": "Non c’è nessuna variabile chiamata {{name}}."
         }
       }
     },
