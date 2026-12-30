@@ -3,6 +3,7 @@ import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { Group, Layer, Rect, Stage, Transformer } from "react-konva";
 import { PIXELS_PER_MM } from "./constants";
+import { handlesFor } from "./handles";
 import { InlineBarcodeEditor, InlineTextEditor, MIN_CODE_INPUT_PX } from "./InlineTextEditor";
 import { ObjectShape } from "./ObjectShape";
 import { useDocumentFonts } from "./useDocumentFonts";
@@ -151,6 +152,7 @@ export function LabelCanvas({
             <Transformer
               ref={transformerRef}
               rotateEnabled
+              enabledAnchors={handlesFor(selectedObject, scale, touchScreen)}
               flipEnabled={false}
               boundBoxFunc={(oldBox, newBox) =>
                 newBox.width < 2 || newBox.height < 2 ? oldBox : newBox
@@ -165,6 +167,7 @@ export function LabelCanvas({
             key={edited.id}
             object={edited}
             scale={scale}
+            labelWidthMm={labelDocument.widthMm}
             onChange={(changes) => onChange(edited.id, changes)}
             onClose={() => setEditingId(null)}
           />

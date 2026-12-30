@@ -4,6 +4,7 @@ import { useUnits } from "../settings/AppSettingsContext";
 import { NumberInput } from "../components/NumberInput";
 import { centerOnLabel, type ReorderDirection } from "./document";
 import { FontFamilySelect } from "./FontFamilySelect";
+import { fitBox, type BoxAxis } from "./textBox";
 import { useBarcodeEncoding } from "./BarcodeShape";
 import type {
   BarcodeObject,
@@ -132,6 +133,35 @@ function CenterButtons({
         <button type="button" className="btn btn-sm" onClick={() => center("vertical")}>
           <CenterIcon axis="vertical" />
           {t("editor.properties.centerVertically")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Makes the box of a text as wide or as high as the text. */
+function SizeToTextButtons({
+  object,
+  onChange,
+}: {
+  object: TextObject | DynamicFieldObject;
+  onChange: (changes: LabelObjectPatch) => void;
+}) {
+  const { t } = useTranslation();
+  const fit = (axis: BoxAxis) => {
+    const { x, y, width, height } = fitBox(object, axis);
+    onChange({ x, y, width, height });
+  };
+
+  return (
+    <div className="properties-field--full properties-center">
+      <span className="properties-center__label">{t("editor.properties.sizeToText")}</span>
+      <div className="properties-center__buttons">
+        <button type="button" className="btn btn-sm" onClick={() => fit("width")}>
+          {t("editor.properties.sizeToTextWidth")}
+        </button>
+        <button type="button" className="btn btn-sm" onClick={() => fit("height")}>
+          {t("editor.properties.sizeToTextHeight")}
         </button>
       </div>
     </div>
@@ -278,6 +308,7 @@ function TextObjectSections({
           step={1}
           onChange={(rotation) => onChange({ rotation })}
         />
+        <SizeToTextButtons object={object} onChange={onChange} />
         <CenterButtons object={object} labelSize={labelSize} onChange={onChange} />
       </Section>
 

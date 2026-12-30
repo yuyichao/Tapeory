@@ -275,6 +275,24 @@ describe("EditorPage", () => {
     expect(screen.getByRole("heading", { name: "Text" })).toBeInTheDocument();
   });
 
+  it("keeps the box of a new text around it, in the middle, as one step for undo", async () => {
+    renderPage("/templates/new");
+    await screen.findByTestId("label-canvas-stub");
+    fireEvent.click(screen.getByRole("button", { name: "Add Text" }));
+
+    // The label itself has a width, too.
+    const number = (label: string) => Number(screen.getAllByLabelText<HTMLInputElement>(label).at(-1)!.value);
+    const width = number("Width (mm)");
+    expect(number("X (mm)") + width / 2).toBeCloseTo(31, 1);
+
+    fireEvent.change(screen.getByLabelText("Text"), { target: { value: "Pump room 12" } });
+    expect(number("Width (mm)")).toBeGreaterThan(2 * width);
+    expect(number("X (mm)") + number("Width (mm)") / 2).toBeCloseTo(31, 1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(number("Width (mm)")).toBe(width);
+  });
+
   it("shows an error message when an image upload fails", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ detail: "Unsupported content type." }, false, 400)));
 
