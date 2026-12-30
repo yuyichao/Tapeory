@@ -186,7 +186,7 @@
       "addBarcode": "Add Barcode"
     },
     "properties": {
-      "selectPrompt": "Select an object to edit its properties. Double-click a text to edit it on the label.",
+      "selectPrompt": "Select an object to edit its properties. Double-click a text or a barcode to edit it on the label.",
       "sectionContent": "Content",
       "sectionFont": "Font",
       "sectionLayout": "Size and position",

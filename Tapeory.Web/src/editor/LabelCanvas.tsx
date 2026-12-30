@@ -3,7 +3,7 @@ import type Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { Layer, Rect, Stage, Transformer } from "react-konva";
 import { PIXELS_PER_MM } from "./constants";
-import { InlineTextEditor } from "./InlineTextEditor";
+import { InlineBarcodeEditor, InlineTextEditor } from "./InlineTextEditor";
 import { ObjectShape } from "./ObjectShape";
 import { useDocumentFonts } from "./useDocumentFonts";
 import { useTouchScreen } from "./useTouchScreen";
@@ -16,7 +16,7 @@ interface LabelCanvasProps {
   zoom: number;
   /** Margins in mm the printer can't print on; drawn as a dashed line around what it can. */
   unprintable?: { topMm: number; rightMm: number; bottomMm: number; leftMm: number } | null;
-  /** Nothing can be changed, so a double click doesn't open a text either. */
+  /** Nothing can be changed, so a double click doesn't open a text or a code either. */
   readOnly?: boolean;
   onSelect: (id: string | null) => void;
   onChange: (id: string, changes: LabelObjectPatch) => void;
@@ -134,6 +134,15 @@ export function LabelCanvas({
       </Stage>
       {edited && (edited.type === "text" || edited.type === "dynamicField") && (
         <InlineTextEditor
+          key={edited.id}
+          object={edited}
+          scale={scale}
+          onChange={(changes) => onChange(edited.id, changes)}
+          onClose={() => setEditingId(null)}
+        />
+      )}
+      {edited?.type === "barcode" && (
+        <InlineBarcodeEditor
           key={edited.id}
           object={edited}
           scale={scale}

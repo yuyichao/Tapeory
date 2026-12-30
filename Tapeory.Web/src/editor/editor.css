@@ -165,6 +165,32 @@
   pointer-events: none;
 }
 
+.inline-barcode-editor {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transform-origin: 0 0;
+}
+
+.inline-barcode-editor input {
+  padding: 0.25rem 0.5rem;
+  font-size: var(--fs-sm);
+  box-shadow: var(--shadow-lg);
+}
+
+.inline-barcode-editor__error {
+  position: absolute;
+  top: calc(50% + 1.4rem);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--r-sm);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-danger-text);
+  font-size: var(--fs-xs);
+}
+
 .editor-canvas-scroll canvas {
   border-radius: 4px;
   box-shadow: var(--shadow-lg);

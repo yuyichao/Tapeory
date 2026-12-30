@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { cssFontFamily, textAsPrinted } from "../api/fonts";
 import { PT_TO_MM } from "./constants";
 import { createCanvasMeasure, fitText, LINE_HEIGHT } from "./fitText";
-import type { DynamicFieldObject, LabelObjectPatch, TextObject } from "./types";
+import { useBarcodeEncoding } from "./BarcodeShape";
+import type { BarcodeObject, DynamicFieldObject, LabelObjectPatch, TextObject } from "./types";
 
 interface InlineTextEditorProps {
   object: TextObject | DynamicFieldObject;
@@ -14,17 +15,17 @@ interface InlineTextEditorProps {
   onClose: () => void;
 }
 
-/**
- * A text box right over a text on the label, in the same font and size. A field has its default
- * value edited; its name stays in the properties, as data and other objects may refer to it.
- * Clicking anywhere else finishes, as one step for undo; Escape gives the change up.
- */
-export function InlineTextEditor({ object, scale, onChange, onClose }: InlineTextEditorProps) {
-  const { t } = useTranslation();
-  const isField = object.type === "dynamicField";
-  const original = isField ? object.defaultValue : object.text;
+/** What every box over the label does: it starts with everything selected, a click anywhere else or
+ * Enter keeps the change, as one step for undo, and Escape gives it up. */
+function useInlineEdit<T extends HTMLInputElement | HTMLTextAreaElement>(
+  original: string,
+  save: (text: string) => void,
+  onClose: () => void,
+  /** Enter alone finishes, instead of starting a new line. */
+  oneLine: boolean,
+) {
   const [text, setText] = useState(original);
-  const input = useRef<HTMLTextAreaElement>(null);
+  const input = useRef<T>(null);
   const closed = useRef(false);
 
   useEffect(() => {
@@ -39,11 +40,11 @@ export function InlineTextEditor({ object, scale, onChange, onClose }: InlineTex
     return () => window.removeEventListener("pointerdown", finishOutside, true);
   }, []);
 
-  function close(save: boolean) {
+  function close(keep: boolean) {
     // Taking the box away takes the focus away, too.
     if (closed.current) return;
     closed.current = true;
-    if (save && text !== original) onChange(isField ? { defaultValue: text } : { text });
+    if (keep && text !== original) save(text);
     onClose();
   }
 
@@ -54,11 +55,28 @@ export function InlineTextEditor({ object, scale, onChange, onClose }: InlineTex
     if (event.key === "Escape") {
       event.preventDefault();
       close(false);
-    } else if (event.key === "Enter" && (isField || event.ctrlKey || event.metaKey)) {
+    } else if (event.key === "Enter" && (oneLine || event.ctrlKey || event.metaKey)) {
       event.preventDefault();
       close(true);
     }
   }
+
+  return { text, setText, input, handleKeyDown, handleBlur: () => close(true) };
+}
+
+/**
+ * A text box right over a text on the label, in the same font and size. A field has its default
+ * value edited; its name stays in the properties, as data and other objects may refer to it.
+ */
+export function InlineTextEditor({ object, scale, onChange, onClose }: InlineTextEditorProps) {
+  const { t } = useTranslation();
+  const isField = object.type === "dynamicField";
+  const { text, setText, input, handleKeyDown, handleBlur } = useInlineEdit<HTMLTextAreaElement>(
+    isField ? object.defaultValue : object.text,
+    (changed) => onChange(isField ? { defaultValue: changed } : { text: changed }),
+    onClose,
+    isField,
+  );
 
   const bold = object.fontWeight === "bold";
   const fit = object.fit ?? "none";
@@ -107,8 +125,64 @@ export function InlineTextEditor({ object, scale, onChange, onClose }: InlineTex
         aria-label={isField ? t("editor.inlineText.default", { field: object.label || object.fieldName }) : t("editor.properties.text")}
         onChange={(event) => setText(isField ? event.target.value.replace(/\s*\n\s*/g, " ") : event.target.value)}
         onKeyDown={handleKeyDown}
-        onBlur={() => close(true)}
+        onBlur={handleBlur}
       />
     </>
+  );
+}
+
+/** The narrowest useful box for a code's value, in pixels: a small square code holds a long address. */
+const MIN_CODE_INPUT_PX = 180;
+
+/** The value of a code, in a box over it. A code that is filled from a field has its default edited. */
+export function InlineBarcodeEditor({
+  object,
+  scale,
+  onChange,
+  onClose,
+}: Omit<InlineTextEditorProps, "object"> & { object: BarcodeObject }) {
+  const { t } = useTranslation();
+  const { text, setText, input, handleKeyDown, handleBlur } = useInlineEdit<HTMLInputElement>(
+    object.data,
+    (data) => onChange({ data }),
+    onClose,
+    true,
+  );
+  const error = useBarcodeEncoding(object.symbology, text)?.error;
+  const width = Math.max(object.width * scale, MIN_CODE_INPUT_PX);
+
+  return (
+    <div
+      className="inline-barcode-editor"
+      style={{
+        left: object.x * scale,
+        top: object.y * scale,
+        height: object.height * scale,
+        transform: object.rotation ? `rotate(${object.rotation}deg)` : undefined,
+      }}
+    >
+      {object.fieldName && (
+        <span className="inline-text-editor__caption">{t("editor.inlineText.default", { field: object.fieldName })}</span>
+      )}
+      <input
+        ref={input}
+        type="text"
+        style={{ width }}
+        value={text}
+        autoCapitalize="none"
+        autoComplete="off"
+        spellCheck={false}
+        aria-label={object.fieldName ? t("editor.inlineText.default", { field: object.fieldName }) : t("editor.properties.barcodeValue")}
+        aria-invalid={error ? true : undefined}
+        onChange={(event) => setText(event.target.value)}
+        onKeyDown={handleKeyDown}
+        onBlur={handleBlur}
+      />
+      {error && (
+        <span className="inline-barcode-editor__error" role="alert" style={{ maxWidth: width }}>
+          {error}
+        </span>
+      )}
+    </div>
   );
 }

@@ -187,7 +187,7 @@
       "addBarcode": "Ajouter un code-barres"
     },
     "properties": {
-      "selectPrompt": "Sélectionnez un objet pour modifier ses propriétés. Double-cliquez sur un texte pour le modifier sur l’étiquette.",
+      "selectPrompt": "Sélectionnez un objet pour modifier ses propriétés. Double-cliquez sur un texte ou un code-barres pour le modifier sur l’étiquette.",
       "sectionContent": "Contenu",
       "sectionFont": "Police",
       "sectionLayout": "Taille et position",

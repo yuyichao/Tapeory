@@ -186,7 +186,7 @@
       "addBarcode": "Barcode hinzufügen"
     },
     "properties": {
-      "selectPrompt": "Wähle ein Objekt aus, um dessen Eigenschaften zu bearbeiten. Ein Doppelklick auf einen Text bearbeitet ihn direkt auf dem Etikett.",
+      "selectPrompt": "Wähle ein Objekt aus, um dessen Eigenschaften zu bearbeiten. Ein Doppelklick auf einen Text oder Barcode bearbeitet ihn direkt auf dem Etikett.",
       "sectionContent": "Inhalt",
       "sectionFont": "Schrift",
       "sectionLayout": "Größe und Position",

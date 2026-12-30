@@ -17,7 +17,7 @@ interface ObjectShapeProps {
   /** Whether a drag that starts on the object moves it. If not, a finger scrolls the page. */
   movable: boolean;
   onSelect: () => void;
-  /** A double click on a text: edit it where it is. */
+  /** A double click on a text or a code: edit it where it is. */
   onEditText?: () => void;
   /** Its text is being edited in a box over it, so it isn't drawn. */
   editing?: boolean;
@@ -259,6 +259,7 @@ export function ObjectShape({
           draggable={movable && !object.locked}
           preventDefault={movable}
           onSelect={onSelect}
+          onEdit={onEditText}
           onChange={onChange}
           registerNode={registerNode}
         />
