@@ -300,6 +300,21 @@ describe("EditorPage", () => {
     expect(number("Width (mm)")).toBe(width);
   });
 
+  it("remembers whether things snap", async () => {
+    localStorage.removeItem("tapeory.editor.snap");
+    const { unmount } = renderPage("/templates/new");
+    await screen.findByTestId("label-canvas-stub");
+    expect(canvas().snap).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Snap" }));
+    expect(canvas().snap).toBe(false);
+    unmount();
+
+    renderPage("/templates/new");
+    await screen.findByTestId("label-canvas-stub");
+    expect(canvas().snap).toBe(false);
+    localStorage.removeItem("tapeory.editor.snap");
+  });
+
   it("makes a field of a text by inserting one", async () => {
     renderPage("/templates/new");
     await screen.findByTestId("label-canvas-stub");
