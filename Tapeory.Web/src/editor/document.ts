@@ -227,6 +227,34 @@ export function moveOnto<T extends LabelObject>(object: T, point: { x: number; y
   return { ...object, x: place(point.x, width, labelWidth), y: place(point.y, height, labelHeight) };
 }
 
+export interface Outline {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** The space an object takes up on the label, rotated as it is drawn, without its stroke. */
+export function outline(object: LabelObject): Outline {
+  // Objects rotate clockwise around their origin, as Konva and the renderer do.
+  const angle = (object.rotation * Math.PI) / 180;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  // In the object's own frame: a line's points, otherwise the corners of its box.
+  const corners =
+    object.type === "line"
+      ? [object.points.slice(0, 2), object.points.slice(2)]
+      : [
+          [0, 0],
+          [object.width, 0],
+          [object.width, object.height],
+          [0, object.height],
+        ];
+  const xs = corners.map(([x, y]) => object.x + x * cos - y * sin);
+  const ys = corners.map(([x, y]) => object.y + x * sin + y * cos);
+  return { left: Math.min(...xs), top: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys) };
+}
+
 /**
  * The move that puts the object in the middle of the label along one axis: the middle of its
  * outline (rotated, as drawn) goes to the middle of the label.
@@ -237,37 +265,11 @@ export function centerOnLabel(
   labelHeight: number,
   axis: "horizontal" | "vertical",
 ): { x: number } | { y: number } {
-  // The outline in the object's own frame: a line's points, otherwise its box from the origin.
-  const [left, top, right, bottom] =
-    object.type === "line"
-      ? [
-          Math.min(object.points[0], object.points[2]),
-          Math.min(object.points[1], object.points[3]),
-          Math.max(object.points[0], object.points[2]),
-          Math.max(object.points[1], object.points[3]),
-        ]
-      : [0, 0, object.width, object.height];
-
-  // Objects rotate clockwise around their origin, as Konva and the renderer do.
-  const angle = (object.rotation * Math.PI) / 180;
-  const cos = Math.cos(angle);
-  const sin = Math.sin(angle);
-  const corners = [
-    [left, top],
-    [right, top],
-    [right, bottom],
-    [left, bottom],
-  ].map(([x, y]) => ({ x: x * cos - y * sin, y: x * sin + y * cos }));
-
+  const { left, top, right, bottom } = outline(object);
   const round = (value: number) => Math.round(value * 100) / 100;
-
-  if (axis === "horizontal") {
-    const xs = corners.map((corner) => corner.x);
-    return { x: round(labelWidth / 2 - (Math.min(...xs) + Math.max(...xs)) / 2) };
-  }
-
-  const ys = corners.map((corner) => corner.y);
-  return { y: round(labelHeight / 2 - (Math.min(...ys) + Math.max(...ys)) / 2) };
+  return axis === "horizontal"
+    ? { x: round(object.x + labelWidth / 2 - (left + right) / 2) }
+    : { y: round(object.y + labelHeight / 2 - (top + bottom) / 2) };
 }
 
 /** Gives the label another size. What is in its middle, across or up and down, stays there. */

@@ -53,6 +53,24 @@ import { LabelSizeFields } from "./LabelSizeFields";
 import { useAuth } from "../auth/AuthContext";
 import "./editor.css";
 
+const SNAP_KEY = "tapeory.editor.snap";
+
+function loadSnap(): boolean {
+  try {
+    return localStorage.getItem(SNAP_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+function keepSnap(snap: boolean) {
+  try {
+    localStorage.setItem(SNAP_KEY, snap ? "on" : "off");
+  } catch {
+    // Without storage, it is on again next time.
+  }
+}
+
 export function EditorPage() {
   const { t } = useTranslation();
   const params = useParams<{ id: string }>();
@@ -63,6 +81,7 @@ export function EditorPage() {
   const history = useHistory<LabelDocument>({ ...createEmptyDocument(62, 29), media: "DK-22210" });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [previewMode, setPreviewMode] = useState(false);
+  const [snap, setSnap] = useState(loadSnap);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [menu, setMenu] = useState<CanvasMenuRequest | null>(null);
 
@@ -543,6 +562,11 @@ export function EditorPage() {
         zoom={canvas.view.zoom}
         onZoomChange={canvas.setZoom}
         onZoomToFit={canvas.fit}
+        snap={snap}
+        onSnapChange={(next) => {
+          setSnap(next);
+          keepSnap(next);
+        }}
         previewMode={previewMode}
         onTogglePreview={() => {
           setPreviewMode((value) => !value);
@@ -596,6 +620,7 @@ export function EditorPage() {
             view={canvas.view}
             area={canvas.area}
             onStartPan={canvas.startPan}
+            snap={snap}
             onCancelPan={canvas.cancelPan}
             onMenu={setMenu}
             editingId={editingId}
