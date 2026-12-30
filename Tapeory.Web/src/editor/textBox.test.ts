@@ -62,6 +62,20 @@ describe("followText", () => {
     expect(followText(rect, rect)).toBe(rect);
   });
 
+  it("makes a larger box as large as a text that outgrows it", () => {
+    const chosen = text({ width: 30, height: 6, y: 10, verticalAlign: "middle" });
+    const after = { ...chosen, text: "Pump 3\nspare\nbroken" };
+    const { height } = textSize(after);
+    const grown = followText(chosen, after);
+    expect(grown).toMatchObject({ width: 30, height });
+    // Around the same middle.
+    expect((grown as TextObject).y).toBeCloseTo(13 - height / 2, 2);
+
+    const small = { ...chosen, height: 2 };
+    const more = { ...small, text: "Pump 3\nspare" };
+    expect(followText(small, more)).toBe(more);
+  });
+
   it("only makes the box of a field larger, up to the label", () => {
     const field = fitBox(createDynamicFieldObject({ fieldName: "port" }), "width", "height");
     const shorter = { ...field, fieldName: "n" };

@@ -92,7 +92,8 @@ versions may include breaking changes.
   reached now, too.
 - Web app: a new text or field in the editor is in the middle of the label, in a box of its own size.
   Such a box stays as large as its text when the text or its font changes, until it is given another
-  size; that of a field only grows, as its values can be longer than its name.
+  size; that of a field only grows, as its values can be longer than its name. A larger box grows once
+  the text needs more, such as another line.
 - Web app: what is in the middle of the label in the editor stays in the middle when the label gets
   another size.
 - Web app: on a touch screen, a small element in the editor shows only the handles that leave its

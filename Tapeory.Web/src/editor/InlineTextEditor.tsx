@@ -5,7 +5,7 @@ import { PT_TO_MM } from "./constants";
 import { fieldText, withFieldText } from "./fieldText";
 import { createCanvasMeasure, fitText, LINE_HEIGHT } from "./fitText";
 import { useBarcodeEncoding } from "./BarcodeShape";
-import { fitBox, followText, type TextLikeObject } from "./textBox";
+import { followText, resizeBox, textSize, type TextLikeObject } from "./textBox";
 import type { BarcodeObject, DynamicFieldObject, LabelObjectPatch, TextObject } from "./types";
 
 interface InlineTextEditorProps {
@@ -88,10 +88,13 @@ export function InlineTextEditor({ object, scale, labelWidthMm, onChange, onClos
 
   const bold = object.fontWeight === "bold";
   const fit = object.fit ?? "none";
-  // The box as it will be, and as wide as a text that runs past it.
+  // The box as it will be, and as large as a text that runs past it.
   const followed = followText(object, { ...object, ...changes(text) }, labelWidthMm) as TextLikeObject;
-  const fitted = fit === "none" ? fitBox(followed, "width") : followed;
-  const box = fitted.width > followed.width ? fitted : followed;
+  const needed = fit === "none" ? textSize(followed) : followed;
+  const box = resizeBox(followed, {
+    width: Math.max(followed.width, needed.width),
+    height: Math.max(followed.height, needed.height),
+  });
   // As on the label, the text gets smaller while it grows out of its box.
   const { fontSize, lines } = fitText(
     textAsPrinted(text, object.fontFamily, bold),

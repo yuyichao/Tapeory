@@ -69,8 +69,9 @@ export function fitBox<T extends TextLikeObject>(object: T, ...axes: BoxAxis[]):
 
 /**
  * A changed text, with a box that was as large as the text before still as large as it. A box of any
- * other size was chosen, and stays. A text that is fitted into its box keeps it, but a field,
- * which starts out that way, gets a larger one up to the width of the label.
+ * other size was chosen, and stays, unless it is larger and the text outgrows it. A text that is
+ * fitted into its box keeps it, but a field, which starts out that way, gets a larger one up to the
+ * width of the label.
  */
 export function followText(before: LabelObject, after: LabelObject, labelWidthMm = Infinity): LabelObject {
   if (!isTextLike(before) || !isTextLike(after)) return after;
@@ -83,7 +84,10 @@ export function followText(before: LabelObject, after: LabelObject, labelWidthMm
   const old = textSize(before);
   const now = textSize(after);
   const next = (axis: BoxAxis) => {
-    if (Math.abs(before[axis] - old[axis]) > SAME_MM) return before[axis];
+    if (Math.abs(before[axis] - old[axis]) > SAME_MM) {
+      // A box that held the text goes on holding it.
+      return fit === "none" && before[axis] > old[axis] ? Math.max(before[axis], now[axis]) : before[axis];
+    }
     if (!growsOnly) return now[axis];
     return Math.max(before[axis], axis === "width" ? Math.min(now.width, labelWidthMm) : now.height);
   };
