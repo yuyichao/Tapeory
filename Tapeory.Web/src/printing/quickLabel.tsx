@@ -22,8 +22,9 @@ function optionalNumber(text: string): number | undefined {
  * How a text becomes a label: on the tape that is in the printer, as large as it fits, on a label
  * as long as the text needs. Each of these can be set by hand. Shared by all tabs of the quick
  * print, so going from one to another keeps the choices.
+ * @param linkedPrinterId The printer the page was opened for, if any.
  */
-export function useQuickLabel() {
+export function useQuickLabel(linkedPrinterId: number | null) {
   const units = useUnits();
   const [fontFamily, setFontFamily] = useState<string | null>(null);
   const [bold, setBold] = useState(false);
@@ -33,7 +34,7 @@ export function useQuickLabel() {
 
   // Only a tape chosen by hand can be the wrong one, so only that is compared with the printer's.
   const chosen = getMediaPreset(chosenMedia);
-  const options = usePrintOptions(chosen?.heightMm ?? null);
+  const options = usePrintOptions(chosen?.heightMm ?? null, linkedPrinterId);
 
   const printer = options.selectedPrinter;
   const rolls = usesRolls(printer?.model);

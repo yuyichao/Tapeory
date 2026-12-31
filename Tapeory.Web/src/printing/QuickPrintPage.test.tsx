@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { resetFontCache } from "../api/fonts";
 import { QuickPrintPage } from "./QuickPrintPage";
 
@@ -93,10 +93,16 @@ function stubServer({
   return sent;
 }
 
+function Address() {
+  const { pathname, search } = useLocation();
+  return <output data-testid="address">{pathname + search}</output>;
+}
+
 function renderPage(address = "/quick-print") {
   render(
     <MemoryRouter initialEntries={[address]}>
       <QuickPrintPage />
+      <Address />
     </MemoryRouter>,
   );
 }
@@ -135,6 +141,64 @@ describe("QuickPrintPage", () => {
     expect(sent.print).toEqual([
       { label, quantity: 3, printerId: 1, printerName: null, quality: "Standard", cutMode: "AutoCut" },
     ]);
+  });
+
+  describe("opened for a printer", () => {
+    const cables = printer(2, "Cables", "PT-P750W");
+    const address = () => screen.getByTestId("address").textContent;
+    const tab = (name: RegExp) => screen.getByRole("link", { name });
+
+    it("starts with that printer and its tape instead of the default one, in every tab", async () => {
+      const sent = stubServer({ printers: [office, cables], tapes: { 1: 24, 2: 12 } });
+      renderPage("/quick-print?printer=2");
+
+      await waitFor(() => expect(screen.getByLabelText("Tape")).toHaveDisplayValue("In the printer: 12 mm"));
+      expect(screen.getByLabelText("Printer")).toHaveDisplayValue("Cables");
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+      type("Text", "Pump 3");
+      await waitFor(() => expect(printButton()).toBeEnabled());
+      fireEvent.click(printButton());
+      await waitFor(() => expect(sent.print).toMatchObject([{ printerId: 2 }]));
+
+      expect(tab(/^Several/)).toHaveAttribute("href", "/quick-print?mode=several&printer=2");
+      expect(tab(/^Design/)).toHaveAttribute("href", "/quick-print?mode=design&printer=2");
+    });
+
+    it("follows the choice of another printer", async () => {
+      stubServer({ printers: [office, cables], tapes: { 1: 24, 2: 12 } });
+      renderPage("/quick-print?mode=several&printer=2");
+      await waitFor(() => expect(screen.getByLabelText("Printer")).toHaveDisplayValue("Cables"));
+
+      type("Printer", "1");
+
+      await waitFor(() => expect(address()).toBe("/quick-print?mode=several&printer=1"));
+    });
+
+    it("leaves an address without a printer alone", async () => {
+      stubServer({ printers: [office, cables], tapes: { 1: 24, 2: 12 } });
+      renderPage();
+      await waitFor(() => expect(screen.getByLabelText("Printer")).toHaveDisplayValue(/^Office/));
+
+      type("Printer", "2");
+
+      await waitFor(() => expect(screen.getByLabelText("Tape")).toHaveDisplayValue("In the printer: 12 mm"));
+      expect(address()).toBe("/quick-print");
+    });
+
+    it.each(["7", "cables", ""])("says that the printer %j isn't there, until one is chosen", async (id) => {
+      stubServer({ printers: [office, cables], tapes: { 1: 24, 2: 12 } });
+      renderPage(`/quick-print?printer=${id}`);
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("The printer this link was made for isn’t here any more.");
+      expect(screen.getByLabelText("Printer")).toHaveDisplayValue(/^Office/);
+      expect(address()).toBe(`/quick-print?printer=${id}`);
+
+      type("Printer", "2");
+
+      await waitFor(() => expect(address()).toBe("/quick-print?printer=2"));
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
   });
 
   it("prints on the heat-shrink tube in the printer, and compares its size as the printer rounds it", async () => {

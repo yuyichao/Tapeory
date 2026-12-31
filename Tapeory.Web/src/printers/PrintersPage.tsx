@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   createPrinter,
@@ -22,6 +23,7 @@ import { LengthCorrectionFields } from "./LengthCorrectionFields";
 import { useNotifications } from "../notifications/NotificationsContext";
 import { useAuth } from "../auth/AuthContext";
 import { NetworkPrinterSearch } from "./NetworkPrinterSearch";
+import { quickPrintPath } from "../printing/quickPrintPath";
 import "./printers.css";
 
 const EMPTY_FORM: PrinterRequest = {
@@ -712,6 +714,16 @@ export function PrintersPage() {
                   <p className="printer-card__error">
                     {t("printers.elsewhereNote", { name: printer.computerName ?? "?" })}
                   </p>
+                )}
+
+                {printer.enabled && printer.onThisComputer !== false && (
+                  <Link
+                    className="printer-card__quick-print"
+                    to={quickPrintPath({ printer: printer.id })}
+                    title={t("printers.quickPrintHint")}
+                  >
+                    {t("printing.quickPrint.title")}
+                  </Link>
                 )}
 
                 {canAdminister && (

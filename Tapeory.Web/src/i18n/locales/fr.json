@@ -369,6 +369,7 @@
     "quickPrint": {
       "title": "Impression rapide",
       "another": "Nouvelle impression rapide",
+      "linkBroken": "L’imprimante pour laquelle ce lien a été créé n’est plus disponible ici. Vérifiez l’imprimante choisie avant d’imprimer.",
       "hint": "Imprime un texte sans créer de modèle.",
       "text": "Texte",
       "tape": "Ruban",
@@ -796,6 +797,7 @@
     "testConnection": "Tester la connexion",
     "testPrint": "Impression de test",
     "setDefault": "Définir par défaut",
+    "quickPrintHint": "Ouvre l’impression rapide avec cette imprimante. L’adresse du lien peut aussi servir de favori ou de code QR sur l’imprimante.",
     "testingConnection": "Test de la connexion…",
     "connectionSucceeded": "Connexion réussie.",
     "connectionSucceededWithTape": "Connexion réussie — ruban de {{tape}} mm chargé.",

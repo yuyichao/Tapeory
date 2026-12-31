@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { layOutQuickPrint, previewQuickPrint, quickPrint, type QuickLabelRequest, type QuickPreviewResponse } from "../api/printJobs";
 import { NumberInput } from "../components/NumberInput";
 import { PrinterIcon } from "../components/icons";
 import { PrintOptionsFields } from "./PrintOptions";
 import { designFromLayout, keepDesign, loadDesign } from "./quickDesign";
+import { printerInPath, quickPrintPath } from "./quickPrintPath";
 import { TapeSelect, TextStyleFields, useLayoutResult, type QuickLabel } from "./quickLabel";
 
 /** How long typing must pause before the preview re-renders. */
@@ -22,6 +23,7 @@ interface QuickTextTabProps {
 export function QuickTextTab({ label: quickLabel, text, onTextChange, heading }: QuickTextTabProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [search] = useSearchParams();
   const result = useLayoutResult();
   const { options, style } = quickLabel;
   const [quantity, setQuantity] = useState(1);
@@ -98,7 +100,7 @@ export function QuickTextTab({ label: quickLabel, text, onTextChange, heading }:
     try {
       const { design } = await layOutQuickPrint(style, [text], options.target.printerId);
       keepDesign(designFromLayout(design, text.trim()));
-      navigate("/quick-print?mode=design");
+      navigate(quickPrintPath({ mode: "design", printer: printerInPath(search) }));
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : t("printing.quickPrint.previewError"));
     }

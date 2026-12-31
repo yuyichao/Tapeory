@@ -215,13 +215,13 @@ describe("PrintJobDetailPage", () => {
   });
 
   it("lets a failed quick print be printed again, or a new one be started", async () => {
-    const quick = job({ status: "Failed", templateDeleted: true, quickPrint: true, items: [item(1, "Failed", "No tape")] });
+    const quick = job({ status: "Failed", templateDeleted: true, quickPrint: true, printerId: 2, items: [item(1, "Failed", "No tape")] });
     vi.stubGlobal("fetch", vi.fn(async () => jsonResponse(quick)));
 
     renderPage();
 
     expect(await screen.findByText("Quick print")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "New quick print" })).toHaveAttribute("href", "/quick-print");
+    expect(screen.getByRole("link", { name: "New quick print" })).toHaveAttribute("href", "/quick-print?printer=2");
     expect(screen.getByRole("button", { name: /missing row/ })).toBeInTheDocument();
   });
 });

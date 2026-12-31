@@ -254,6 +254,11 @@ details.printer-form__section > :not(summary) {
   white-space: pre-line;
 }
 
+.printer-card__quick-print {
+  align-self: flex-start;
+  font-size: var(--fs-sm);
+}
+
 .printer-card__details {
   display: flex;
   flex-direction: column;

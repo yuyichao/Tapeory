@@ -367,6 +367,7 @@
     "quickPrint": {
       "title": "Schnelldruck",
       "another": "Neuer Schnelldruck",
+      "linkBroken": "Den Drucker, für den dieser Link gemacht wurde, gibt es hier nicht mehr. Prüfe vor dem Drucken, welcher Drucker gewählt ist.",
       "hint": "Druckt einen Text, ohne eine Vorlage anzulegen.",
       "text": "Text",
       "tape": "Band",
@@ -779,6 +780,7 @@
     "testConnection": "Verbindung testen",
     "testPrint": "Testdruck",
     "setDefault": "Als Standard festlegen",
+    "quickPrintHint": "Öffnet den Schnelldruck mit diesem Drucker. Die Adresse des Links eignet sich auch als Lesezeichen oder als QR-Code am Drucker.",
     "testingConnection": "Verbindung wird getestet…",
     "connectionSucceeded": "Verbindung erfolgreich.",
     "connectionSucceededWithTape": "Verbindung erfolgreich – {{tape}}-mm-Band eingelegt.",
