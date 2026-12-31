@@ -330,6 +330,7 @@
     "quickPrint": {
       "title": "Quick print",
       "another": "New quick print",
+      "linkBroken": "The printer this link was made for isn’t here any more. Check the printer before you print.",
       "hint": "Prints a text without making a template.",
       "text": "Text",
       "tape": "Tape",
@@ -747,6 +748,7 @@
     "testConnection": "Test Connection",
     "testPrint": "Test Print",
     "setDefault": "Set Default",
+    "quickPrintHint": "Opens the quick print with this printer chosen. The link’s address also works as a bookmark or as a QR code on the printer.",
     "testingConnection": "Testing connection…",
     "connectionSucceeded": "Connection succeeded.",
     "connectionSucceededWithTape": "Connection succeeded — {{tape}} mm tape loaded.",

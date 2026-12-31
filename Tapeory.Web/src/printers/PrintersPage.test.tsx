@@ -63,6 +63,20 @@ describe("PrintersPage", () => {
     expect(screen.getByText(/192\.168\.1\.50:9100/)).toBeInTheDocument();
   });
 
+  it("links to the quick print for each printer that can print from here", async () => {
+    const others = [
+      { ...printerA, id: 2, name: "Off", isDefault: false, enabled: false },
+      { ...printerA, id: 3, name: "Elsewhere", isDefault: false, onThisComputer: false },
+    ];
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse([printerA, ...others])));
+
+    renderPage();
+
+    expect(await screen.findByText("Elsewhere")).toBeInTheDocument();
+    const links = screen.getAllByRole("link", { name: "Quick print" });
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(["/quick-print?printer=1"]);
+  });
+
   it("shows a printer's description, and sends it when the printer is saved", async () => {
     const printer = { ...printerA, description: "Room 12, usually 12 mm tape" };
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => jsonResponse([printer]));

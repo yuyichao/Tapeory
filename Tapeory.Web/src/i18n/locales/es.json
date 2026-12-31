@@ -332,6 +332,7 @@
     "quickPrint": {
       "title": "Impresión rápida",
       "another": "Nueva impresión rápida",
+      "linkBroken": "La impresora para la que se creó este enlace ya no está disponible aquí. Comprueba la impresora elegida antes de imprimir.",
       "hint": "Imprime un texto sin crear una plantilla.",
       "text": "Texto",
       "tape": "Cinta",
@@ -764,6 +765,7 @@
     "testConnection": "Probar conexión",
     "testPrint": "Impresión de prueba",
     "setDefault": "Establecer como predeterminada",
+    "quickPrintHint": "Abre la impresión rápida con esta impresora. La dirección del enlace también sirve como marcador o como código QR en la impresora.",
     "testingConnection": "Probando conexión…",
     "connectionSucceeded": "Conexión correcta.",
     "connectionSucceededWithTape": "Conexión correcta: cinta de {{tape}} mm cargada.",

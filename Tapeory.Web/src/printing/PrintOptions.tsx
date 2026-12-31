@@ -28,11 +28,14 @@ export interface PrintTarget {
  * Where and how to print: the printer (or none, for a label to print by hand), the quality and
  * the cutting option, with a warning when the printer holds a different tape than the label
  * needs. Shared by the single print and the bulk print.
+ * @param linkedPrinterId The printer to start with, where the page's address names one. Otherwise
+ * it's the default printer.
  */
-export function usePrintOptions(labelHeightMm: number | null) {
+export function usePrintOptions(labelHeightMm: number | null, linkedPrinterId: number | null = null) {
   const [printers, setPrinters] = useState<PrinterResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [printerSelection, setPrinterSelection] = useState<string>(MANUAL_PRINTER_OPTION);
+  const [linkBroken, setLinkBroken] = useState(false);
   const [manualPrinterName, setManualPrinterName] = useState("");
   const [quality, setQuality] = useState<PrintQuality>("Standard");
   const [cutMode, setCutMode] = useState<CutMode | "Custom">("AutoCut");
@@ -47,10 +50,13 @@ export function usePrintOptions(labelHeightMm: number | null) {
         if (cancelled) return;
         setPrinters(results);
         // Another computer's USB printer can't be printed to from here.
-        const defaultPrinter = results.find((p) => p.isDefault && p.onThisComputer !== false);
-        if (defaultPrinter) {
-          setPrinterSelection(String(defaultPrinter.id));
+        const usable = results.filter((p) => p.onThisComputer !== false);
+        const linked = usable.find((p) => p.id === linkedPrinterId);
+        const first = linked ?? usable.find((p) => p.isDefault);
+        if (first) {
+          setPrinterSelection(String(first.id));
         }
+        setLinkBroken(linkedPrinterId !== null && !linked);
       })
       .catch(() => {
         // Printer list is a convenience here; the manual name field still works if this fails.
@@ -62,7 +68,14 @@ export function usePrintOptions(labelHeightMm: number | null) {
     return () => {
       cancelled = true;
     };
+    // Only what the page is opened with counts; after that, the printer is chosen on the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  function choosePrinter(selection: string) {
+    setLinkBroken(false);
+    setPrinterSelection(selection);
+  }
 
   // The resolutions the selected printer's model supports; a choice the newly selected printer
   // can't do falls back to Standard.
@@ -129,6 +142,7 @@ export function usePrintOptions(labelHeightMm: number | null) {
       return;
     }
 
+    setLinkBroken(false);
     if (wanted.quality) setQuality(wanted.quality as PrintQuality);
     if (wanted.cutMode) setCutMode(wanted.cutMode);
     if (wanted.cut) setCut(wanted.cut);
@@ -178,7 +192,9 @@ export function usePrintOptions(labelHeightMm: number | null) {
     apply: setWanted,
     printers,
     printerSelection,
-    setPrinterSelection,
+    setPrinterSelection: choosePrinter,
+    /** The page was opened for a printer that isn't there, and no other has been chosen yet. */
+    linkBroken,
     manualPrinterName,
     setManualPrinterName,
     selectedPrinter,
@@ -230,6 +246,11 @@ export function PrinterSelect({ options }: { options: PrintOptions }) {
           <option value={MANUAL_PRINTER_OPTION}>{t("printing.printTemplate.manualOption")}</option>
         </select>
       </label>
+      {options.linkBroken && (
+        <p className="print-form__warning" role="alert">
+          {t("printing.quickPrint.linkBroken")}
+        </p>
+      )}
       {selectedPrinter?.description && (
         <p className="print-form__hint print-form__printer-description">{selectedPrinter.description}</p>
       )}

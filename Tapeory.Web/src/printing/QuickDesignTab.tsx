@@ -8,8 +8,7 @@ import { PrintModeSwitch } from "./PrintModeSwitch";
 import { PrintLabelForm } from "./PrintTemplatePage";
 import { emptyDesign, keepDesign, loadDesign, toLabelDesign } from "./quickDesign";
 import type { QuickLabel } from "./quickLabel";
-
-const PATH = "/quick-print?mode=design";
+import { printerInPath, quickPrintPath } from "./quickPrintPath";
 
 /** How long an empty design waits for the printer to say which tape it holds. */
 const TAPE_WAIT_MS = 3000;
@@ -19,6 +18,7 @@ export function QuickDesignTab({ label, heading }: { label: QuickLabel; heading:
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [search] = useSearchParams();
+  const path = (view?: "single" | "bulk") => quickPrintPath({ mode: "design", view, printer: printerInPath(search) });
   const [document, setDocument] = useState<LabelDocument | null>(loadDesign);
   // Counts the fresh starts, each of which needs a new editor.
   const [started, setStarted] = useState(0);
@@ -59,12 +59,12 @@ export function QuickDesignTab({ label, heading }: { label: QuickLabel; heading:
     const above = (
       <>
         {heading}
-        <Link className="btn quick-print__back" to={PATH}>
+        <Link className="btn quick-print__back" to={path()}>
           <span className="back-arrow" aria-hidden="true">←</span> {t("printing.quickPrint.backToDesign")}
         </Link>
         <PrintModeSwitch
           mode={view}
-          links={{ single: `${PATH}&view=single`, bulk: `${PATH}&view=bulk` }}
+          links={{ single: path("single"), bulk: path("bulk") }}
           bulkAvailable={design.fields.length > 0}
           bulkUnavailable={t("printing.quickPrint.bulkNeedsField")}
         />
@@ -118,7 +118,7 @@ export function QuickDesignTab({ label, heading }: { label: QuickLabel; heading:
                 type="button"
                 className="btn btn-primary editor-print"
                 disabled={empty}
-                onClick={() => navigate(`${PATH}&view=single`)}
+                onClick={() => navigate(path("single"))}
               >
                 {t("editor.print")}
               </button>

@@ -332,6 +332,7 @@
     "quickPrint": {
       "title": "Stampa rapida",
       "another": "Nuova stampa rapida",
+      "linkBroken": "La stampante per cui è stato creato questo link non è più disponibile qui. Controlla la stampante scelta prima di stampare.",
       "hint": "Stampa un testo senza creare un modello.",
       "text": "Testo",
       "tape": "Nastro",
@@ -764,6 +765,7 @@
     "testConnection": "Verifica connessione",
     "testPrint": "Stampa di prova",
     "setDefault": "Imposta come predefinita",
+    "quickPrintHint": "Apre la stampa rapida con questa stampante. L’indirizzo del link può servire anche come segnalibro o come codice QR sulla stampante.",
     "testingConnection": "Verifica della connessione…",
     "connectionSucceeded": "Connessione riuscita.",
     "connectionSucceededWithTape": "Connessione riuscita — nastro da {{tape}} mm caricato.",

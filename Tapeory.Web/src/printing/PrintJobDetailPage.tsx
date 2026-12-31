@@ -7,6 +7,7 @@ import { Pager } from "../components/Pager";
 import { ProgressBar } from "../components/ProgressBar";
 import { useUnits } from "../settings/AppSettingsContext";
 import { describeCutSettings } from "./CutSettingsFields";
+import { quickPrintPath } from "./quickPrintPath";
 import "./printing.css";
 
 const POLL_INTERVAL_MS = 1500;
@@ -105,7 +106,7 @@ export function PrintJobDetailPage() {
         <h2>{t("printing.printJobDetail.title", { id: job.id })}</h2>
         <div className="page-header__actions">
           {job.quickPrint && (
-            <Link className="btn" to="/quick-print">
+            <Link className="btn" to={quickPrintPath({ printer: job.printerId })}>
               {t("printing.quickPrint.another")}
             </Link>
           )}
